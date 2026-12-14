@@ -1,4 +1,4 @@
-﻿Splinter Cell Pandora Tomorrow (sc2.ppu.self)
+Splinter Cell Pandora Tomorrow (sc2.ppu.self)
 
 #
 Infinite Health

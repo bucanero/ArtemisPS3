@@ -10,9 +10,12 @@ Decrypt this file instead.
 Memory Infinite Ammo + No Reload
 0
 jgduff1
-0 31D6D72E 001E /*Reserve Ammo*/
-0 31DCCF46 001E /*Reserve Ammo*/
-0 31E094EB 0F /*Ammo In Clip*/
+/*Reserve Ammo*/
+0 31D6D72E 001E
+/*Reserve Ammo*/
+0 31DCCF46 001E
+/*Ammo In Clip*/
+0 31E094EB 0F
 #
 ASM Infinite Ammo + No Reload
 0
@@ -39,7 +42,7 @@ jgduff1
 ASM Rapid Fire
 0
 jgduff1
-0 001AC214 396B0000 
+0 001AC214 396B0000
 #
 Memory Infinite Saves
 0

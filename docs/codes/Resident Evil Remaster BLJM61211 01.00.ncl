@@ -71,7 +71,7 @@ $00045B4C
 OGP=	30A50001
 COP=	38A00000
 	
-Time 00’00’00	
+Time 00â€™00â€™00	
 $00F3ADC	
 OGP=	7C23252E
 COP=	7E03212E
@@ -123,7 +123,7 @@ Hiei-YYH
  Visit Homepage 
  Add as Contact 
 ??????????? 
-™™ 
+â„¢â„¢ 
 Join Date 
 Dec 2005 
 Location 

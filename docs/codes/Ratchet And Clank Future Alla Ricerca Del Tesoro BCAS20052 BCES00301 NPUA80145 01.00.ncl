@@ -2,7 +2,7 @@ Alternative Names
 0
 PARAM.SFO
 /*
-Ratchet & Clank Caça Ao Tesouro
+Ratchet & Clank CaÃ§a Ao Tesouro
 Ratchet & Clank En Busca Del Tesoro
 Ratchet & Clank Future Gaiden Kaizoku Dark Water No Hihou
 Ratchet & Clank Future Quest For Booty

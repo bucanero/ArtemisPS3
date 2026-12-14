@@ -15,7 +15,7 @@ SP (Neptune)
 Kreativity or Motivez
 0 330F8668 0000270F
 #
-Credits 
+Credits
 0
 Kreativity or Motivez
 0 330F7020 0C000000
@@ -49,7 +49,7 @@ Neptune Weapon Model
 Kreativity or Motivez
 0 330E86CC 00000431
 #
-Exp Neptune 
+Exp Neptune
 0
 Kreativity or Motivez
 0 330E8644 00000CCC
@@ -123,7 +123,7 @@ NepGEAR SP
 Kreativity or Motivez
 0 330E8B70 100004AB
 #
-All Shares 
+All Shares
 0
 Kreativity or Motivez
 0 330E860C 00000010
@@ -206,6 +206,7 @@ Kreativity or Motivez
 0 330E90E8 00000711
 #
 Plutia Accessory
+0
 0 330E90EC 00000817
 #
 Plutia Weapon Model
@@ -233,7 +234,7 @@ Noire SP
 Kreativity or Motivez
 0 330E9580 000003D9
 #
-Noire Exp 
+Noire Exp
 0
 Kreativity or Motivez
 0 330E9560 01000155
@@ -261,7 +262,7 @@ Noire Texture Model
 Kreativity or Motivez
 0 330E95F0 00000719
 #
-Noire Accessory 
+Noire Accessory
 0
 Kreativity or Motivez
 0 330E95F4 000007D9
@@ -272,6 +273,7 @@ Kreativity or Motivez
 0 330E95E4 00000431
 #
 Noire Stat Booster
+0
 0 330E95EC 000006E0
 #
 Noire Level 999
@@ -299,7 +301,7 @@ Kreativity or Motivez
 4 00000001 0C
 0 330F77CC 00000064
 #
-Shakeko 00 Days 
+Shakeko 00 Days
 0
 Kreativity or Motivez
 0 330F77C8 00000000

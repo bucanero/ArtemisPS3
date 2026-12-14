@@ -13,14 +13,18 @@ jgduff1
 Memory Infinite Energy Care
 0
 jgduff1
-0 00C415BC 00001CA5 /*Spider-Man In Future*/
-0 31A70A7C 00002710 /*Spider-Man In Present*/
+/*Spider-Man In Future*/
+0 00C415BC 00001CA5
+/*Spider-Man In Present*/
+0 31A70A7C 00002710
 #
 ASM Infinite Energy Care
 0
 jgduff1
-0 011D9C2C 60000000 /*Spider-Man In Future*/
-0 011ECFB8 60000000 /*Spider-Man In Present*/
+/*Spider-Man In Future*/
+0 011D9C2C 60000000
+/*Spider-Man In Present*/
+0 011ECFB8 60000000
 #
 Memory Lot + Infinite Gold Spider On Gain
 0
@@ -30,8 +34,10 @@ jgduff1
 ASM Lot + Infinite Gold Spider On Gain
 0
 jgduff1
-0 01362704 923D0000 /*Lot On Gain*/
-0 013627A4 60000000 /*Never Decreases*/
+/*Lot On Gain*/
+0 01362704 923D0000
+/*Never Decreases*/
+0 013627A4 60000000
 #
 Memory Infinite Bullet Time
 0

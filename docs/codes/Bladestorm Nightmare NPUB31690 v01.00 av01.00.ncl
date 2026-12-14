@@ -21,10 +21,10 @@ jgduff
 Infinite Shield Time
 0
 jgduff
-0 00110B50 60000000 
+0 00110B50 60000000
 #
 Infinite Arrow
 0
 jgduff
-0 000E1A3C 30C40000 
+0 000E1A3C 30C40000
 #

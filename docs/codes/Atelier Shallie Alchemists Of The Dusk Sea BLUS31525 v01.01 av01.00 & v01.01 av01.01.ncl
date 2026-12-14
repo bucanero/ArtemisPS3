@@ -535,7 +535,7 @@ games24
 games24
 0 001EB01C 60000000
 #
-Not a (free) attainment flag On life task 
+Not a (free) attainment flag On life task
 0
 games24
 0 000925F0 4800007C

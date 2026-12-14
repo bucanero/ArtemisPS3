@@ -75,7 +75,7 @@ Randy97Killa
 0 00C91A40 4B432B38
 0 000C4574 48BCD4B8
 #
-Max + Infinite Musou 
+Max + Infinite Musou
 0
 Randy97Killa
 0 00C91A7C 88AB0009

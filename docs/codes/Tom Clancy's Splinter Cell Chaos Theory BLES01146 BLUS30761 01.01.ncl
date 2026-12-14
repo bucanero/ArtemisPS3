@@ -1,4 +1,4 @@
-﻿Splinter Cell Chaos Theory (sc3.ppu.self)
+Splinter Cell Chaos Theory (sc3.ppu.self)
 
 #
 Infinite Health

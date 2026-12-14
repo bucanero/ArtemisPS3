@@ -16,13 +16,13 @@ dron_3
 Infinite Health (Disable Invincibility)
 0
 dron_3
-0 010DC120 3C605000 
+0 010DC120 3C605000
 0 010DC124 907F00C0
 #
 Invincibility (Disable Infinite Health)
 0
 dron_3
-0 010DC120 38603FA0 
+0 010DC120 38603FA0
 0 010DC124 B07F00B4
 #
 Infinite Special Ability

@@ -1,4 +1,4 @@
-﻿Splinter Cell (sc1.ppu.self)
+Splinter Cell (sc1.ppu.self)
 
 #
 Infinite Health

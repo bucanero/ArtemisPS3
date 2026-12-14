@@ -16,7 +16,7 @@ Randy97Killa
 0 00035484 48354C7D
 [Z]3F80=Normal;4000=2x;4040=3x;4080=4x[/Z]
 #
-Infinite Special + Infinite Arrow 
+Infinite Special + Infinite Arrow
 0
 Randy97Killa
 0 000879DC 39290000

@@ -33,7 +33,7 @@ games24.blog.fc2.com/blog-entry-114.html, ported by JorgeFFC
 Blacksmith enhance does not require Gold
 0
 games24.blog.fc2.com/blog-entry-114.html, ported by JorgeFFC
-0 00012BEC 7D605B78 
+0 00012BEC 7D605B78
 #
 Blacksmith instantly enhances item to Max
 0

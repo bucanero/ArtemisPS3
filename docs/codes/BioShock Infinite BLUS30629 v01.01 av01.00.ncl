@@ -114,7 +114,8 @@ bungholio
 0 01456DD8 409E0028
 0 01456DDC 78A40022
 0 01456DE0 48387032
-0 01456E00 3C804400 /* Change 4400 to a value of your choice to change you flying speed. */
+/* Change 4400 to a value of your choice to change you flying speed. */
+0 01456E00 3C804400
 0 01456E04 48387032
 0 0038702C 49456DAA
 0 0046A7E0 49456D7E

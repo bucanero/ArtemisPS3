@@ -2,7 +2,7 @@ Also known as
 JoJo's Bizarre Adventure All-Star Battle
 
 #
-Max Money 
+Max Money
 0
 games24.blog.fc2.com/blog-entry-190.html
 0 004D6984 2F9F0000
@@ -17,7 +17,7 @@ Infinite Special
 games24.blog.fc2.com/blog-entry-190.html
 0 007399B4 48000010
 #
-AoB Max Money 
+AoB Max Money
 0
 games24.blog.fc2.com/blog-entry-190.html
 B 00010000 04000000

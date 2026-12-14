@@ -52,7 +52,7 @@ Life task (free) progression Max
 games24
 0 0035C5D4 388003E7
 #
-Not a (free) attainment flag On life task 
+Not a (free) attainment flag On life task
 0
 games24
 0 00093020 4800007C

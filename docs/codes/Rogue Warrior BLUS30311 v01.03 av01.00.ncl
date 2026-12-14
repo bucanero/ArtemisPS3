@@ -17,7 +17,7 @@ jgduff1
 ASM Infinite Grenade
 0
 jgduff1
-0 0043D990 60000000 
+0 0043D990 60000000
 0 0043D9A0 60000000
 #
 Memory Unknown Code 1

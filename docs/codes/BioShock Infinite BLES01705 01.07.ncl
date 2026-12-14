@@ -109,7 +109,8 @@ bungholio
 0 014FA0B4 409E0028
 0 014FA0B8 78A40022
 0 014FA0BC 4838CEA2
-0 014FA0DC 3C804400 /* Change 4400 to a value of your choice to change you flying speed. */
+/* Change 4400 to a value of your choice to change you flying speed. */
+0 014FA0DC 3C804400
 0 014FA0E0 4838CEA2
 0 00471AB0 494FA05A
 0 0038CE9C 494FA08E

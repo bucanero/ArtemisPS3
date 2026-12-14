@@ -13,12 +13,12 @@ jgduff1
 ASM Infinite Health One Hit Kill
 0
 jgduff1
-0 0014DF30 EC1D0828 
+0 0014DF30 EC1D0828
 #
 Instant Full Health On Green Orbs Gain
 0
 jgduff1
-0 002337AC EFE0082A 
+0 002337AC EFE0082A
 #
 Memory Memory Max + Infinite Red Orbs On Gain
 0
@@ -28,10 +28,10 @@ jgduff1
 ASM Max + Infinite Red Orbs On Gain
 0
 jgduff1
-0 002337F0 EC20002A 
+0 002337F0 EC20002A
 #
 Max Red Orbs After Buying Anything
 0
 jgduff1
-0 001D6AC4 EC02582A 
+0 001D6AC4 EC02582A
 #

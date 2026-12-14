@@ -2,7 +2,8 @@ Memory Lot Of Money After Gain
 0
 jgduff1
 0 10B73C84 00000001
-0 13F9E8C4 0001869F /*Tony Hawk*/
+/*Tony Hawk*/
+0 13F9E8C4 0001869F
 /*
 There was some kind of
 note or warning, I cannot
