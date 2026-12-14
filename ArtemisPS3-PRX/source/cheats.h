@@ -1,0 +1,37 @@
+/*
+ * The cheat list: art.txt (ncl.h's format) split into cheats, each with a
+ * state the menu can change.
+ */
+#ifndef CHEATS_H
+#define CHEATS_H
+
+#include <stddef.h>
+
+#define CHEATS_MAX      1024    /* the table is allocated for what the file holds */
+#define CHEAT_NAME_MAX  80      /* shown in the menu (longer names are cut there) */
+
+enum {
+	CHEAT_OFF,      /* not written */
+	CHEAT_ONCE,     /* written when attaching (or when switched on while attached) */
+	CHEAT_CONST,    /* written when attaching, then again and again */
+};
+
+typedef struct {
+	char           *list;   /* this cheat alone as a code list: "name\n1\n<code>#" */
+	unsigned int    len;
+	unsigned short  name_len; /* the name is the list's first line: print with %.*s */
+	unsigned short  state;
+} cheat_t;
+
+#define CHEAT_NAME(c)   (int)(c)->name_len, (c)->list
+
+/* Read path (replacing the current list).  Initial states from the file:
+   flag 1/T -> CONST, else ONCE.  Returns the number of cheats (0 if none or
+   no file). */
+int cheats_load(const char *path);
+void cheats_free(void);
+
+int cheats_count(void);
+cheat_t *cheats_get(int i);
+
+#endif
