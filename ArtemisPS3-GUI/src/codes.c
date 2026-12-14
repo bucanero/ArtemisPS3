@@ -1470,11 +1470,10 @@ void ShrinkCode(char * buffer)
     //Strip multiline comments
     StripMultilineComments(buffer);
     
-    char * line = malloc(1000);
-    
-    //printf("----buffer = %s\n", buffer);
-    
     int x = 0, lineStart = 0, max = strlen(buffer);
+    char * line = malloc(max + 1);      // a line can be as long as the whole code
+    if (!line)
+        return;
     while (x < max)
     {
         if (buffer[x] == '\n')
