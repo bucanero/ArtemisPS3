@@ -56,7 +56,6 @@ extern u32 * font_mem;         // Pointer after font
 
 
 //Options
-extern const char * options_path;
 
 typedef struct
 {
