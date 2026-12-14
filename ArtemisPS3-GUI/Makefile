@@ -65,7 +65,7 @@ endif
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
 LIBS	:=	-ltiny3d -lfreetype -lgcm_sys -lrsx -lsysutil -lio -lnetctl -laudioplayer -lmpg123 -logg -lspu_sound -laudio -lsysmodule -lm \
-			-lcurl -lpolarssl -lnet -lzip -lz -ldbglogger -lps3mapi -lpngdec -lpng
+			-lcurl -lnet -lzip -lz -ldbglogger -lps3mapi -lpngdec -lpng -lmbedtls -lmbedx509 -lmbedcrypto
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing

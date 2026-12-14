@@ -139,6 +139,9 @@ int close_art = 0;
 png_texture * menu_textures;           // png_texture array for main menu, initialized in LoadTexture
 const int menu_size = 34;              // Size of menu png_texture array
 
+u32 * texture_mem;                          // Pointers to texture memory
+u32 * font_mem;                             // Pointer after font
+
 int screen_width = 0, screen_height = 0;    // Set to dimensions of the screen in main()
 
 int highlight_alpha = 128;                  // Alpha of the selected
@@ -277,14 +280,14 @@ char ** LoadGames_ReadDirectory(char * path, const char * param, int * ret_count
 
 	if ((d = opendir(path)))
 	{
-		while ((dir = readdir(d)) != NULL && dir->d_name != NULL && count < 1000)
+		while ((dir = readdir(d)) != NULL && count < 1000)
 		{
 			if (strcmp(dir->d_name, ".") != 0 && strcmp(dir->d_name, "..") != 0)
 			{
 				snprintf(fullPath, sizeof(fullPath)-1, "%s%s%s", path, dir->d_name, param);
 				if (file_exists(fullPath) == SUCCESS)
 				{
-					files[count] = (char*)malloc(strlen(fullPath));
+					files[count] = (char*)malloc(strlen(fullPath) + 1);
 					strcpy(files[count], (char*)fullPath);
 					count++;
 				}
@@ -906,7 +909,7 @@ void LoadTextures_Menu(void)
 		}
 	}
 
-	u32 tBytes = texture_pointer - texture_mem;
+	u32 tBytes __attribute__((unused)) = (texture_pointer - texture_mem) * sizeof(u32);   /* only logged */
 	LOG("LoadTextures_Menu() :: Allocated %db (%.02fkb, %.02fmb) for textures\n", tBytes, tBytes / (float)1024, tBytes / (float)(1024 * 1024));
 }
 

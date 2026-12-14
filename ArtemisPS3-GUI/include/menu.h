@@ -51,8 +51,8 @@ typedef struct t_png_texture
 	u32 texture_off;
 } png_texture;
 
-u32 * texture_mem;      // Pointers to texture memory
-u32 * font_mem;         // Pointer after font
+extern u32 * texture_mem;      // Pointers to texture memory (defined in main.c)
+extern u32 * font_mem;         // Pointer after font
 
 
 //Options
