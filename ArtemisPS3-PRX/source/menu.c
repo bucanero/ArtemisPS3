@@ -12,6 +12,7 @@
  * The cheats are what the GUI last wrote to art.txt: read when the menu
  * opens while not attached.
  *   Up/Down: select   Cross: change   Left/Right: state   Circle: close
+ *   START: attach, SELECT: detach (the footer shows the one that applies)
  *   (the footer shows these with the button glyphs)
  *
  * The plugin thread builds what is to be shown (view) and posts the drawing
@@ -32,7 +33,12 @@ void art_debug(const char *fmt, ...);  /* main.c */
 
 #define ROWS            11
 #define ITEM_ATTACH     0
-#define ITEM_CHEATS     1
+#define ITEM_FILES      1               /* the cheat list in use: opens the file screen */
+#define ITEM_CHEATS     2
+
+/* Screens: the cheats, or the running game's cheat files (item 0 is the
+   GUI's selection, art.txt; item i the file i - 1). */
+enum { SCREEN_CHEATS, SCREEN_FILES };
 
 /* Key repeat, when paf doesn't repeat key-down events itself. */
 #define REPEAT_FIRST_MS 400
@@ -52,12 +58,13 @@ typedef struct {
 } row_t;
 
 typedef struct {
-	char title[64], status[160], footer[96];
+	char title[64], status[160], footer[128];
 	row_t rows[ROWS];
 } view_t;
 
 static const menu_ops_t *ops;
 static int ready, is_open, sel, top;
+static int screen, nfiles, cheats_sel, cheats_top;
 static int repeat_key, paf_repeats, focused;
 static u64 repeat_at, focus_lost_at;
 static u8 key_down[KEYS];
@@ -93,11 +100,14 @@ static struct {
 #define NAME_LEFT       (ROW_LEFT + 36)
 #define ROW_RIGHT       420
 #define NAME_SHOWN      52              /* characters of a name before "..." */
+#define LABEL_SHOWN     44              /* the same for file names (wider: capitals, digits) */
 
 static const char *const state_tag[] = { "OFF", "ON", "CONST" };   /* CHEAT_ONCE shows as ON */
 
 static int item_count(void)
 {
+	if (screen == SCREEN_FILES)
+		return 1 + nfiles;
 	return ITEM_CHEATS + cheats_count();
 }
 
@@ -109,14 +119,74 @@ static void set_row(row_t *r, float red, float green, float blue, const char *te
 	r->b = blue;
 }
 
+static void select_row(row_t *r)
+{
+	snprintf(r->mark, sizeof(r->mark), "%s", SELECTED_MARK);
+	r->r = 1;
+	r->g = r->g > 0.9f ? 0.85f : r->g;
+	r->b = 0.35f;
+}
+
+static void set_name(row_t *r, const char *name, int len, int max)
+{
+	if (len > max)
+		snprintf(r->text, sizeof(r->text), "%.*s...", max - 3, name);
+	else
+		snprintf(r->text, sizeof(r->text), "%.*s", len, name);
+}
+
+/* The footer's shortcut: START attaches, SELECT detaches (only the one that
+   applies now; none without a game). */
+static const char *shortcut(void)
+{
+	if (ops->attached())
+		return "   " GLYPH_SELECT " detach";
+	if (ops->game_running())
+		return "   " GLYPH_START " attach";
+	return "";
+}
+
+static void build_files_view(void)
+{
+	int i, n = item_count(), in_use = ops->source() + 1;
+
+	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO "  cheat files");
+	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " load%s   " GLYPH_CIRCLE " back", shortcut());
+	for (i = 0; i < ROWS; i++) {
+		int item = top + i;
+		row_t *r = &view.rows[i];
+
+		if (item >= n)
+			break;
+		if (item == 0) {
+			set_row(r, 1, 1, 1, "GUI selection (" CODES_PATH ")");
+		} else {
+			const char *label = ops->file_label(item - 1);
+
+			set_row(r, 1, 1, 1, "");
+			set_name(r, label, strlen(label), LABEL_SHOWN);
+		}
+		if (item == in_use) {
+			snprintf(r->tag, sizeof(r->tag), "IN USE");
+			r->r = 0.55f; r->g = 1; r->b = 0.55f;
+		}
+		if (item == sel)
+			select_row(r);
+	}
+}
+
 static void build_view(void)
 {
 	int i, n = item_count();
 
 	memset(&view, 0, sizeof(view));
-	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO);
 	snprintf(view.status, sizeof(view.status), "%s", ops->status());
-	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select    " GLYPH_CROSS " change    " GLYPH_LEFT GLYPH_RIGHT " state    " GLYPH_CIRCLE " close");
+	if (screen == SCREEN_FILES) {
+		build_files_view();
+		return;
+	}
+	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO);
+	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " change   " GLYPH_LEFT GLYPH_RIGHT " state%s   " GLYPH_CIRCLE " close", shortcut());
 
 	for (i = 0; i < ROWS; i++) {
 		int item = top + i;
@@ -129,6 +199,21 @@ static void build_view(void)
 				set_row(r, 1, 1, 1, "Attach to the game");
 			else
 				set_row(r, 0.55f, 0.55f, 0.55f, "Attach (no game running)");
+		} else if (item == ITEM_FILES) {
+			int src = ops->source();
+			char text[CHEAT_NAME_MAX + 16];
+
+			if (src < 0)
+				snprintf(text, sizeof(text), "Source: GUI selection");
+			else
+				snprintf(text, sizeof(text), "Source: %s", ops->file_label(src));
+			if (nfiles > 0) {
+				set_row(r, 1, 1, 1, "");
+				snprintf(r->tag, sizeof(r->tag), "%d file%s", nfiles, nfiles == 1 ? "" : "s");
+			} else {
+				set_row(r, 0.55f, 0.55f, 0.55f, "");
+			}
+			set_name(r, text, strlen(text), LABEL_SHOWN);
 		} else if (item < n) {
 			cheat_t *c = cheats_get(item - ITEM_CHEATS);
 			float g = c->state == CHEAT_OFF ? 0.55f : 1;
@@ -137,20 +222,13 @@ static void build_view(void)
 				set_row(r, 0.55f, 1, 0.55f, "");
 			else
 				set_row(r, g, g, g, "");
-			if (c->name_len > NAME_SHOWN)
-				snprintf(r->text, sizeof(r->text), "%.*s...", NAME_SHOWN - 3, c->list);
-			else
-				snprintf(r->text, sizeof(r->text), "%.*s", CHEAT_NAME(c));
+			set_name(r, c->list, c->name_len, NAME_SHOWN);
 			snprintf(r->tag, sizeof(r->tag), "%s", state_tag[c->state]);
 		} else if (item == ITEM_CHEATS && !cheats_count()) {
-			set_row(r, 0.55f, 0.55f, 0.55f, "(no cheats in " CODES_PATH ")");
+			set_row(r, 0.55f, 0.55f, 0.55f, ops->source() < 0 ? "(no cheats in " CODES_PATH ")" : "(no cheats in this file)");
 		}
-		if (item == sel) {              /* the selected row: arrow, warmer */
-			snprintf(r->mark, sizeof(r->mark), "%s", SELECTED_MARK);
-			r->r = 1;
-			r->g = r->g > 0.9f ? 0.85f : r->g;
-			r->b = 0.35f;
-		}
+		if (item == sel)
+			select_row(r);
 	}
 }
 
@@ -230,6 +308,8 @@ int menu_open(void)
 {
 	if (!ready || is_open)
 		return is_open ? 0 : -1;
+	screen = SCREEN_CHEATS;
+	nfiles = ops->files();
 	if (sel >= item_count())
 		sel = top = 0;
 	build_view();
@@ -294,8 +374,38 @@ static void set_state(int item, int state)
 	ops->cheat_changed(item - ITEM_CHEATS);
 }
 
+static void show_screen(int s)
+{
+	if (s == SCREEN_FILES) {
+		cheats_sel = sel;
+		cheats_top = top;
+		nfiles = ops->files();
+		screen = SCREEN_FILES;
+		sel = ops->source() + 1;        /* the list in use */
+		top = sel >= ROWS ? sel - ROWS + 1 : 0;
+	} else {
+		screen = SCREEN_CHEATS;
+		sel = cheats_sel;
+		top = cheats_top;
+		if (sel >= item_count())
+			sel = top = 0;
+	}
+}
+
 static void activate(void)
 {
+	if (screen == SCREEN_FILES) {
+		int n = ops->load(sel - 1);     /* item 0: art.txt (-1) */
+
+		show_screen(SCREEN_CHEATS);
+		sel = n > 0 ? ITEM_CHEATS : ITEM_FILES;
+		top = 0;
+		return;
+	}
+	if (sel == ITEM_FILES) {
+		show_screen(SCREEN_FILES);
+		return;
+	}
 	if (sel == ITEM_ATTACH) {
 		if (ops->attached())
 			ops->detach();
@@ -326,7 +436,9 @@ static int key(int code, int down, u64 now_ms)
 		paf_repeats = 1;
 	switch (code) {
 	case XW_KEY_CIRCLE:
-		if (!again) {
+		if (!again && screen == SCREEN_FILES) {
+			show_screen(SCREEN_CHEATS);     /* back */
+		} else if (!again) {
 			menu_close();
 			return 0;
 		}
@@ -342,9 +454,17 @@ static int key(int code, int down, u64 now_ms)
 		if (!again)
 			activate();
 		break;
+	case XW_KEY_START:                      /* shortcuts, as in the original plugin */
+		if (!again && !ops->attached() && ops->game_running())
+			ops->attach();
+		break;
+	case XW_KEY_SELECT:
+		if (!again && ops->attached())
+			ops->detach();
+		break;
 	case XW_KEY_LEFT:
 	case XW_KEY_RIGHT:
-		if (!again && sel >= ITEM_CHEATS) {
+		if (!again && screen == SCREEN_CHEATS && sel >= ITEM_CHEATS) {
 			cheat_t *c = cheats_get(sel - ITEM_CHEATS);
 
 			if (c)

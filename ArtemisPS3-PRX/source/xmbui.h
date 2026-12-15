@@ -69,6 +69,12 @@ typedef void (*xw_key_fn)(int keycode, int down, u32 word8, u32 word12);
 #define XW_KEY_SQUARE   0x1E
 #define XW_KEY_L1       0x1F
 #define XW_KEY_R1       0x20
+#define XW_KEY_L2       0x21
+#define XW_KEY_R2       0x22
+#define XW_KEY_L3       0x23
+#define XW_KEY_R3       0x24
+#define XW_KEY_START    0x25
+#define XW_KEY_SELECT   0x26
 
 /* Give widget w (a rectangle from xw_plane) the XMB's input focus and send
    its key events to key.  The widget that had the focus is remembered.

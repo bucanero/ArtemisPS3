@@ -404,6 +404,8 @@ static uint32_t run_line(ncl_ctx_t *c, const line_t *l, const line_t *l2)
 
 	switch (l->type) {
 	case '0':
+	case '5':       /* Joker Select's "disable" code: a plain write here (turn the
+			   "(OFF) ..." cheat on to write it; the menu does the rest) */
 		type_write(c, l, addr);
 		break;
 	case '1':

@@ -1005,6 +1005,7 @@ void _unzip_cheat_db(void)
 		show_dialog(0, "Successfully installed local cheat database");
 
 	unlink_secure(ONLINE_LOCAL_CACHE "cheatdb.zip");
+	WriteCheatsIndex();             // the plugin's title ID -> files index
 }
 
 void update_callback(int index, int sel)
@@ -1888,7 +1889,7 @@ s32 main(s32 argc, const char* argv[])
     sysLv2FsMkdir(ONLINE_LOCAL_CACHE, 0777);
     sysLv2FsMkdir(USERLIST_PATH_HDD, 0777);
     
-    // Unpack cheat database on first run
+    // Unpack cheat database on first run (it writes the plugin's index too)
     if (file_exists(ONLINE_LOCAL_CACHE "cheatdb.zip") == SUCCESS)
         _unzip_cheat_db();
 

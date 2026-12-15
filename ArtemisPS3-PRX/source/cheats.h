@@ -20,7 +20,8 @@ typedef struct {
 	char           *list;   /* this cheat alone as a code list: "name\n1\n<code>#" */
 	unsigned int    len;
 	unsigned short  name_len; /* the name is the list's first line: print with %.*s */
-	unsigned short  state;
+	unsigned char   state;
+	unsigned char   constant; /* the file's constant-write flag */
 } cheat_t;
 
 #define CHEAT_NAME(c)   (int)(c)->name_len, (c)->list
@@ -29,6 +30,13 @@ typedef struct {
    flag 1/T -> CONST, else ONCE.  Returns the number of cheats (0 if none or
    no file). */
 int cheats_load(const char *path);
+
+/* Read a cheat file as the GUI keeps them (the .ncl files of docs/codes): comments,
+   author lines and option lists ([Z...]value=name;...[/Z...], the first
+   value is used).  Every cheat starts OFF.  Returns the number of cheats,
+   0 if none, or -1 if the file is too big for the plugin (NCL_FILE_MAX). */
+#define NCL_FILE_MAX    (256 * 1024)
+int cheats_load_ncl(const char *path);
 void cheats_free(void);
 
 int cheats_count(void);

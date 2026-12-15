@@ -88,6 +88,15 @@ int main(void)
 	run("Ops\n1\n01 00010010 0000000F\n02 00010010 FF00FFFF\n03 00010010 000000FF\n#\n", 0);
 	expect("0 OR, AND, XOR of 4 bytes (the original overflowed: arg-sized buffer)", 0x10010, "F000F000");
 
+	/* 5: written like 0 (Joker Select's "(OFF)" codes, issue #22) */
+	memset(mem, 0xEE, SIZE);
+	run("No Collision\n1\n0 00010008 01\n#\n(OFF) No Collision\n1\n5 00010008 00\n#\n", 0);
+	expect("5 written like 0", 0x10008, "00");
+	memset(mem, 0, SIZE);
+	put(0x10010, "F0F0F0F0");
+	run("Ops\n1\n51 00010010 0000000F\n#\n", 0);
+	expect("5 with an OR argument, like 0", 0x10010, "F0F0F0FF");
+
 	/* constant flag: 0 runs only when forced */
 	memset(mem, 0, SIZE);
 	run("Once\n0\n0 00010000 AA\n#\n", 0);

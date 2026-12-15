@@ -8,6 +8,8 @@
 #include <sysutil/video.h>
 #include <time.h>
 #include <dirent.h> 
+#include <ctype.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 
 #include "codes.h"
@@ -1020,6 +1022,69 @@ int FilterInstalledGameList(struct game_entry * games, int count, char ** instal
  *	gmc:			Set as the number of games read
  * Return:			Pointer to array of game_entry, null if failed
  */
+/*
+ * The plugin's index of the local cheat files (CHEATS_INDEX_PATH): a line
+ * "<title ID> <full path>" for each title ID in each file's name, so the
+ * plugin can list the files for the running game.  Written as the user list
+ * is read, then renamed into place.
+ */
+static void index_add(FILE *f, const char *name, const char *path)
+{
+    int i, n = strlen(name);
+
+    for (i = 0; f && i + 9 <= n; i++)
+    {
+        int k, ok = 1;
+
+        for (k = 0; k < 9 && ok; k++)
+        {
+            char c = name[i + k];
+            ok = (k < 4) ? ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) : (c >= '0' && c <= '9');
+        }
+        // a title ID on its own: not inside a longer run of letters/digits
+        if (ok && (i == 0 || !isalnum((unsigned char)name[i - 1])) &&
+            (i + 9 == n || !isalnum((unsigned char)name[i + 9])))
+        {
+            for (k = 0; k < 9; k++)
+                fputc(toupper((unsigned char)name[i + k]), f);
+            fprintf(f, " %s\n", path);
+            i += 8;
+        }
+    }
+}
+
+/* The index for the user list's folder, without reading the list itself
+   (only file names): after the cheat database is unpacked (first run,
+   Update Local Cheats); ReadUserList() rewrites it when the game list is read. */
+void WriteCheatsIndex(void)
+{
+    const char *userPath = (dir_exists(USERLIST_PATH_USB) == SUCCESS) ? USERLIST_PATH_USB : USERLIST_PATH_HDD;
+    FILE *index = fopen(CHEATS_INDEX_PATH ".tmp", "w");
+    struct dirent *dir;
+    char fullPath[256];
+    DIR *d;
+    int n = 0;
+
+    if (!index)
+        return;
+    if ((d = opendir(userPath)) != NULL)
+    {
+        while ((dir = readdir(d)) != NULL)
+        {
+            if (!EndsWith(dir->d_name, ".ncl"))
+                continue;
+            snprintf(fullPath, sizeof(fullPath), "%s%s", userPath, dir->d_name);
+            index_add(index, dir->d_name, fullPath);
+            n++;
+        }
+        closedir(d);
+    }
+    fclose(index);
+    sysLv2FsUnlink(CHEATS_INDEX_PATH);
+    sysLv2FsRename(CHEATS_INDEX_PATH ".tmp", CHEATS_INDEX_PATH);
+    LOG("WriteCheatsIndex() :: %d files in %s", n, userPath);
+}
+
 struct game_entry * ReadUserList(int * gmc)
 {
     char * userPath;
@@ -1040,6 +1105,7 @@ struct game_entry * ReadUserList(int * gmc)
     
     char fullPath[256];
     int cur_count = 0;
+    FILE *index = fopen(CHEATS_INDEX_PATH ".tmp", "w");
     
     if (d)
     {
@@ -1065,6 +1131,7 @@ struct game_entry * ReadUserList(int * gmc)
 					ret[cur_count].version = NULL;
 					ret[cur_count].title_id = NULL;
 					parseVTID(&ret[cur_count]);
+					index_add(index, dir->d_name, fullPath);
                     
                     //printf("Successfully read %d codes\n", ret[cur_count].code_count);
                     
@@ -1075,7 +1142,16 @@ struct game_entry * ReadUserList(int * gmc)
         
         closedir(d);
     }
-    
+
+    if (index)
+    {
+        fclose(index);
+        sysLv2FsUnlink(CHEATS_INDEX_PATH);
+        sysLv2FsRename(CHEATS_INDEX_PATH ".tmp", CHEATS_INDEX_PATH);
+    }
+
+    // only the .ncl files were filled in (game_count counted every entry)
+    *gmc = cur_count;
     return ret;
 }
 

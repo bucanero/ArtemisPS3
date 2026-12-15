@@ -55,6 +55,10 @@ typedef struct {
 	void (*detach)(void);
 	void (*cheat_changed)(int index);       /* its state changed */
 	const char *(*status)(void);            /* one line under the title */
+	int  (*files)(void);                    /* cheat files for the running game */
+	const char *(*file_label)(int i);
+	int  (*load)(int i);                    /* load file i, or art.txt (-1): cheats, or -1 */
+	int  (*source)(void);                   /* the list in use: -1 art.txt, else a file */
 } menu_ops_t;
 
 /* Returns 0, or -1 if the XMB's widgets can't be used (then the menu never

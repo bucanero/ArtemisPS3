@@ -11,6 +11,7 @@
  *
  * A code line is "<type><arg> <address> <value>" in hex (type 1: the value
  * is text; type 2: a decimal float).  Types 4 and B take a second line.
+ * Type 5 (Joker Select's "disable" code) is written like type 0.
  *
  * The engine has no PS3 dependency: the caller gives it functions that read
  * and write the target process's memory, so it also builds and runs on a PC

@@ -289,6 +289,145 @@ static const char *game_label(void)
 	return game.known ? game.label : "";
 }
 
+/* ------------------------------------------------------------------------- */
+/* The running game's cheat files, from the GUI's index (ArtemisPS3-GUI
+   writes it as it reads its cheat folder): a line "<title ID> <path>" for
+   each title ID in each file's name. */
+
+#define CHEATS_INDEX    "/dev_hdd0/game/ARTPS3001/USRDIR/cheats.idx"
+#define FILES_MAX       8               /* more for one game: use the GUI */
+#define FILE_PATH_MAX   256
+
+static struct {
+	u32 pid;                        /* the game they were looked up for */
+	int count;
+	char path[FILES_MAX][FILE_PATH_MAX];
+} files;
+static int source = -1;                 /* the list in use: -1 art.txt, else files.path[source] */
+
+/* The lines of the index for title_id, read 4 KB at a time. */
+static int find_files(const char *title_id)
+{
+	static char buf[4096];
+	char line[FILE_PATH_MAX + 16];
+	size_t l = 0, idlen = strlen(title_id);
+	u64 got;
+	s32 fd;
+	int n = 0;
+
+	if (idlen != 9 || sysLv2FsOpen(CHEATS_INDEX, SYS_O_RDONLY, &fd, 0, NULL, 0) != 0)
+		return 0;
+	while (n < FILES_MAX && sysLv2FsRead(fd, buf, sizeof(buf), &got) == 0 && got > 0) {
+		u64 i;
+
+		for (i = 0; i < got && n < FILES_MAX; i++) {
+			if (buf[i] != '\n') {
+				if (l < sizeof(line) - 1)
+					line[l++] = buf[i];
+				continue;
+			}
+			line[l] = 0;
+			/* "<id> <path>", the path short enough to keep whole */
+			if (l > idlen + 1 && l - idlen - 1 < FILE_PATH_MAX &&
+			    memcmp(line, title_id, idlen) == 0 && line[idlen] == ' ')
+				memcpy(files.path[n++], line + idlen + 1, l - idlen);    /* with the 0 */
+			l = 0;
+		}
+	}
+	sysLv2FsClose(fd);
+	return n;
+}
+
+/* The files for the running game (looked up once per game). */
+static int menu_files(void)
+{
+	u32 pid = vshmain_get_game_process_id();
+
+	game_label();                           /* the title ID */
+	if (!pid || !game.known)
+		return 0;
+	if (files.pid != pid) {
+		files.pid = pid;
+		files.count = find_files(game.id);
+		plog("%d cheat files for %s in %s\n", files.count, game.id, CHEATS_INDEX);
+	}
+	return files.count;
+}
+
+/* A file as the menu shows it: its name without folder, extension and title
+   IDs (the file was found by the running game's), i.e. name and version:
+   "After Burner Climax 01.00". */
+/* "XXXX00000" (4 letters, 5 digits) at p, standing alone */
+static int is_title_id(const char *p, size_t n)
+{
+	int k;
+
+	if (n < 9 || (n > 9 && p[9] != ' '))
+		return 0;
+	for (k = 0; k < 9; k++) {
+		char c = p[k];
+
+		if (k < 4 ? !((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) : !(c >= '0' && c <= '9'))
+			return 0;
+	}
+	return 1;
+}
+
+static const char *menu_file_label(int i)
+{
+	static char label[FILE_PATH_MAX];
+	const char *p, *slash;
+	size_t n, k, o = 0;
+
+	if (i < 0 || i >= files.count)
+		return "";
+	p = files.path[i];
+	slash = strrchr(p, '/');
+	if (slash)
+		p = slash + 1;
+	n = strlen(p);
+	if (n > 4 && strcmp(p + n - 4, ".ncl") == 0)
+		n -= 4;
+	for (k = 0; k < n && o < sizeof(label) - 1; ) {
+		if (is_title_id(p + k, n - k) && (k == 0 || p[k - 1] == ' ')) {
+			k += 9;                         /* a title ID and the space after it */
+			if (k < n && p[k] == ' ')
+				k++;
+			continue;
+		}
+		label[o++] = p[k++];
+	}
+	while (o > 0 && label[o - 1] == ' ')
+		o--;
+	label[o] = 0;
+	return label;
+}
+
+/* Load the list: file i, or art.txt (-1).  Returns the number of cheats, or
+   -1 if the file is too big for the plugin. */
+static int menu_load(int i)
+{
+	int n;
+
+	if (i < 0 || i >= files.count) {
+		source = -1;
+		load_cheats();
+		return cheats_count();
+	}
+	n = cheats_load_ncl(files.path[i]);
+	plog("%d cheats from %s\n", n, files.path[i]);
+	if (n < 0) {
+		notify(NOTIFY_TITLE "That file is too big for the plugin: load it with the Artemis app");
+		source = -1;
+		load_cheats();
+		return -1;
+	}
+	source = i;
+	return n;
+}
+
+static int menu_source(void) { return source; }
+
 static const char *menu_status(void)
 {
 	int n = cheats_count();
@@ -313,6 +452,10 @@ static const menu_ops_t menu_ops = {
 	.detach = menu_detach,
 	.cheat_changed = menu_cheat_changed,
 	.status = menu_status,
+	.files = menu_files,
+	.file_label = menu_file_label,
+	.load = menu_load,
+	.source = menu_source,
 };
 
 /* ------------------------------------------------------------------------- */
@@ -338,6 +481,7 @@ static int read_pad(u32 *buttons)
 /* Test build for runs without a pad (RPCS3): a scripted session. */
 static const struct { u32 at_ms, buttons; } script[] = {
 	{ 15000, PAD_L1 | PAD_R1 }, { 15300, 0 },              /* open */
+	{ 15800, PAD_DOWN }, { 15950, 0 },                      /* Cheat list */
 	{ 16500, PAD_DOWN }, { 16650, 0 },                      /* cheat 0 */
 	{ 17000, PAD_CROSS }, { 17150, 0 },                     /* ONCE -> CONST */
 	{ 17500, PAD_DOWN }, { 17650, 0 },                      /* cheat 1 */
@@ -350,6 +494,13 @@ static const struct { u32 at_ms, buttons; } script[] = {
 	{ 25000, PAD_L1 | PAD_R1 }, { 25150, 0 },               /* open again */
 	{ 26000, PAD_UP }, { 26150, 0 },                        /* wraps to the end */
 	{ 27000, PAD_CIRCLE }, { 27150, 0 },
+	{ 28000, PAD_L1 | PAD_R1 }, { 28150, 0 },               /* open */
+	{ 29000, PAD_DOWN }, { 29150, 0 },                      /* Cheat list */
+	{ 29600, PAD_CROSS }, { 29750, 0 },                     /* -> files */
+	{ 30200, PAD_DOWN }, { 30350, 0 },                      /* file 1 */
+	{ 30800, PAD_CROSS }, { 30950, 0 },                     /* load it */
+	{ 31400, PAD_CROSS }, { 31550, 0 },                     /* first cheat: OFF -> ON */
+	{ 32000, PAD_CIRCLE }, { 32150, 0 },
 };
 static u64 script_start;
 static unsigned script_pos;
@@ -372,8 +523,8 @@ static int read_pad(u32 *buttons)
 static void handle_pad(u32 pressed, u32 held, u32 pid)
 {
 	if (have_menu && (held & (PAD_L1 | PAD_R1)) == (PAD_L1 | PAD_R1) && (pressed & (PAD_L1 | PAD_R1))) {
-		if (!attached_pid)
-			load_cheats();          /* what the GUI wrote last */
+		if (!attached_pid && source < 0)
+			load_cheats();          /* what the GUI wrote last (unless a file was picked) */
 		if (menu_open() != 0)
 			notify(NOTIFY_TITLE "The menu can't be shown");
 	} else if (!have_menu && (pressed & PAD_START) && pid && !attached_pid) {
@@ -442,6 +593,10 @@ static void run(vsh_plugin_thread *t)
 		pid = vshmain_get_game_process_id();
 		if (pid != last_pid) {
 			detach(pid ? "new game" : "game exited");
+			if (source >= 0) {
+				source = -1;    /* that game's file: back to the GUI's list */
+				cheats_free();
+			}
 			last_pid = pid;
 			game_seen = ms;
 			hinted = 0;
