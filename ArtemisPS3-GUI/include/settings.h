@@ -27,7 +27,7 @@ typedef struct
     uint8_t  update_check;      // 0 on, 1 off
     uint8_t  margin_h;          // 0..100
     uint8_t  margin_v;          // 0..100
-    uint8_t  plugin;            // PLUGIN_* (main.c)
+    uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
     uint8_t  reserved[21];
 } artemis_settings_t;
 
