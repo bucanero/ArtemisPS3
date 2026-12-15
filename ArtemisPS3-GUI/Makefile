@@ -163,14 +163,12 @@ exec:
 
 #---------------------------------------------------------------------------------
 # The Artemis plugin with the in-game menu (../ArtemisPS3-PRX), built and put
-# in the package as artemis_menu.sprx (the "Artemis (menu)" option) and as
-# artemis_ps3.sprx (the file loaded; the GUI re-links it to the chosen plugin).
+# in the package as artemis_ps3.sprx.
 #---------------------------------------------------------------------------------
 PLUGIN_DIR	:=	$(CURDIR)/../ArtemisPS3-PRX
 
 plugin:
 	@$(MAKE) --no-print-directory -C $(PLUGIN_DIR)
-	@cp $(PLUGIN_DIR)/out/artemis_ps3.sprx $(PKGFILES)/USRDIR/artemis_menu.sprx
 	@cp $(PLUGIN_DIR)/out/artemis_ps3.sprx $(PKGFILES)/USRDIR/artemis_ps3.sprx
 
 #---------------------------------------------------------------------------------

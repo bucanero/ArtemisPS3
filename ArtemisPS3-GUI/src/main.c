@@ -107,12 +107,10 @@ void clearcache_callback(int index, int sel);
 #define GLYPH_L1            "\xEF\xA2\x88"
 #define GLYPH_R1            "\xEF\xA2\x8B"
 
-// The plugin is loaded from ARTEMIS_PATH "artemis_ps3.sprx", a hard link to
-// ARTEMIS_PATH "artemis_<plugin_name>.sprx" (webMAN MOD: no Artemis plugin).
-#define PLUGIN_WEBMAN       0
-#define PLUGIN_MENU         1       // the PSL1GHT plugin with the in-game menu (default)
-const char* plugin_opts[] = {"webMAN MOD", "Artemis (menu)", "Artemis r5 (legacy)", "Joker Select (legacy)", NULL};
-const char* plugin_name[] = {"", "menu", "r5", "joker"};
+// The Artemis plugin (ArtemisPS3-PRX, with the in-game menu) is loaded from
+// ARTEMIS_PATH "artemis_ps3.sprx".  Turned off, the cheats are left to another
+// tool (webMAN MOD), which reads art.txt itself.
+#define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN] == 0)     // on/off options: 0 = on
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
@@ -129,7 +127,7 @@ const option menu_options_options[] = {
 	{ .name = "Vertical Margin", .options = NULL, .type = ARTEMIS_OPTION_INC, .callback = verm_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
-	{ .name = "Artemis Plugin", .options = (char**)plugin_opts, .type = ARTEMIS_OPTION_LIST, .callback = plugin_callback },
+	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
 	{ .name = NULL }
 };
 
@@ -414,9 +412,9 @@ static void LoadOptions(void)
     menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
     menu_options_selections[OPT_MARGIN_H] = s.margin_h <= 100 ? s.margin_h : 0;
     menu_options_selections[OPT_MARGIN_V] = s.margin_v <= 100 ? s.margin_v : 0;
-    menu_options_selections[OPT_PLUGIN] = s.plugin < menu_options_maxsel[OPT_PLUGIN] ? s.plugin : PLUGIN_MENU;
-    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin %d",
-        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin);
+    menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
+    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin off %d",
+        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin_off);
 }
 
 static void SaveOptions(void)
@@ -430,7 +428,7 @@ static void SaveOptions(void)
     s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
     s.margin_h = menu_options_selections[OPT_MARGIN_H];
     s.margin_v = menu_options_selections[OPT_MARGIN_V];
-    s.plugin = menu_options_selections[OPT_PLUGIN];
+    s.plugin_off = menu_options_selections[OPT_PLUGIN];
     if (settings_save(&s) != 0)
         LOG("settings: can't start saving");
 }
@@ -438,7 +436,7 @@ static void SaveOptions(void)
 int isArtemisLoaded(void)
 {
     //if user selects wMM skip the plugin check
-    if (menu_options_selections[OPT_PLUGIN] == PLUGIN_WEBMAN)
+    if (!USE_PLUGIN())
         return ARTEMIS_PLUGIN_LOADED;
 
     //Check if COBRA+PS3MAPI is installed
@@ -978,20 +976,7 @@ void ani_callback(int index, int sel)
 
 void plugin_callback(int index, int sel)
 {
-    if (sel < 0)
-        sel = 0;
-    if (sel > 3)
-        sel = 3;
-
-    menu_options_selections[index] = sel;
-    if (!sel)
-        return;
-
-    char tmp[128];
-    snprintf(tmp, sizeof(tmp), ARTEMIS_PATH "artemis_%s.sprx", plugin_name[sel]);
-
-    sysLv2FsUnlink(ARTEMIS_PATH "artemis_ps3.sprx");
-    sysLv2FsLink(tmp, ARTEMIS_PATH "artemis_ps3.sprx");
+    menu_options_selections[index] = sel ? 1 : 0;
 }
 
 void horm_callback(int index, int sel)
@@ -1414,7 +1399,7 @@ void drawScene(void)
                             }
 
                             // The menu plugin attaches from its own menu (no START in game)
-                            if (plugin_ok && menu_options_selections[OPT_PLUGIN] == PLUGIN_MENU)
+                            if (plugin_ok && USE_PLUGIN())
                                 show_dialog(0, "Cheats saved. Start your game, then press "
                                                GLYPH_PS " to open the XMB and " GLYPH_L1 " + " GLYPH_R1
                                                " for the Artemis menu: turn cheats on or off and attach to the game.");
@@ -1875,7 +1860,6 @@ s32 main(s32 argc, const char* argv[])
     
     menu_options_maxsel = (int *)calloc(menu_options_maxopt, sizeof(int));
     menu_options_selections = (int *)calloc(menu_options_maxopt, sizeof(int));    
-    menu_options_selections[OPT_PLUGIN] = PLUGIN_MENU; // default plugin: Artemis with the in-game menu
     
     int i = 0;
     for (i = 0; i < menu_options_maxopt; i++)

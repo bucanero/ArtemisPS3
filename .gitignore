@@ -61,4 +61,4 @@ ArtemisPS3-PRX/tests/ncl_test
 ArtemisPS3-PRX/tests/ncl_diff
 ArtemisPS3-PRX/out/
 # built by "make plugin" (ArtemisPS3-GUI) from ArtemisPS3-PRX
-ArtemisPS3-GUI/pkgfiles/USRDIR/artemis_menu.sprx
+ArtemisPS3-GUI/pkgfiles/USRDIR/artemis_ps3.sprx
