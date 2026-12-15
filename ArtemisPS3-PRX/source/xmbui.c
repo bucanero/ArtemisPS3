@@ -244,18 +244,33 @@ static int check_layouts(u32 plane)
 /* ------------------------------------------------------------------------- */
 /* Widgets */
 
-int xw_begin(void)
+int xw_begin(int game_running)
 {
 	void *system_plugin = paf_View_Find("system_plugin");
 
+	int surf_w = paf_GetDrawSurfW(), surf_h = paf_GetDrawSurfH();
+
 	parent = system_plugin ? addr_of(paf_View_FindWidget(system_plugin, "page_notification")) : 0;
-	sx = paf_GetDrawSurfW() / 1280.0f;
-	sy = paf_GetDrawSurfH() / 720.0f;
-	if (sx <= 0 || sy <= 0)
-		sx = sy = 1;
-	if (!parent)
+	if (!parent) {
 		ulog("xmbui: no system_plugin/page_notification\n");
-	return parent ? 0 : -1;
+		return -1;
+	}
+	/* Positions are pixels of a 1280x720 screen.  On the home screen the
+	   page lays out in draw-surface pixels (x1.5 at 1080p); over a running
+	   game the in-game XMB's page stays in 720p units whatever the game's
+	   surface (1280x720, 1280x1080 for 1080p games, 1920x1080), so no
+	   scaling there (scaling made the menu huge over 1080p games). */
+	if (game_running) {
+		sx = sy = 1;
+	} else {
+		sx = surf_w / 1280.0f;
+		sy = surf_h / 720.0f;
+		if (sx <= 0 || sy <= 0)
+			sx = sy = 1;
+	}
+	ulog("xmbui: surface %dx%d, game %s, scale %.3f x %.3f\n",
+	     surf_w, surf_h, game_running ? "running" : "none", (double)sx, (double)sy);
+	return 0;
 }
 
 static u32 new_widget(int text)

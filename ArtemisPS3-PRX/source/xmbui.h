@@ -29,8 +29,10 @@ void xmbui_input_unlock(void);
 /* Coordinates are in a 1280x720 screen, origin at the centre, y up. */
 
 /* Find the parent widget (system_plugin's page_notification) and the screen
-   scale.  Returns 0, or -1 (nothing can be drawn). */
-int xw_begin(void);
+   scale: the draw surface's on the home screen, 1 over a running game (the
+   in-game XMB lays out in 720p units).  Returns 0, or -1 (nothing can be
+   drawn). */
+int xw_begin(int game_running);
 
 /* A plain rectangle.  The first one also checks paf's layouts (vtable slots,
    widget fields, string layout); if they don't match, it is not created and

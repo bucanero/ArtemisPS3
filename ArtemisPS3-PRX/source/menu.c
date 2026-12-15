@@ -177,7 +177,7 @@ static void ui_create(void *unused)
 {
 	int i;
 
-	if (xw_begin() != 0)
+	if (xw_begin(ops->game_running()) != 0)
 		return;
 	w.panel = xw_plane(0, 0, 900, 580, 0.03f, 0.03f, 0.07f, 0.90f);
 	if (!w.panel)
