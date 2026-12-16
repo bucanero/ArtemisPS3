@@ -37,7 +37,7 @@ ASM Infinite Potion
 0
 jgduff1
 0 001A5E20 30840000
-0 001A5E2C 90850010 
+0 001A5E2C 90850010
 #
 Memory Instant Max + Infinite Special (Instant Max With Potion Only)
 0
@@ -48,8 +48,12 @@ jgduff1
 ASM Instant Max + Infinite Special (Instant Max With Potion Only)
 0
 jgduff1
-0 000B5FFC EC20107A /*On Increase*/
-0 000B6018 EC5F317A /*On Increase*/
-0 000B601C EC4020BA /*On Increase*/
-0 004112C4 60000000 /*On Decrease*/
+/*On Increase*/
+0 000B5FFC EC20107A
+/*On Increase*/
+0 000B6018 EC5F317A
+/*On Increase*/
+0 000B601C EC4020BA
+/*On Decrease*/
+0 004112C4 60000000
 #

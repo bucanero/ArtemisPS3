@@ -65,12 +65,6 @@ Star Cop Never Increase
 /0 0022B954 917F0068
 /0 0022BA14 917F0068
 #
-
-
-
-
-
-
 1P Invincible Mode
 0
 xtatu

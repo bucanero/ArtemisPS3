@@ -15,7 +15,7 @@ jgduff1
 ASM Lot Of Money On Gain
 0
 jgduff1
-0 0018C5D0 7C001214 
+0 0018C5D0 7C001214
 0 0018C5D8 92F904D0
 #
 Memory Reserve Ammo + Ammo In Clip Never Decrease
@@ -26,10 +26,10 @@ jgduff1
 ASM Reserve Ammo + Ammo In Clip Never Decrease
 0
 jgduff1
-0 0066BFD4 380B0000 
-0 0066BFDC 60000000 
-0 0066BFE4 39290000 
-0 0066BFF4 60000000 
+0 0066BFD4 380B0000
+0 0066BFDC 60000000
+0 0066BFE4 39290000
+0 0066BFF4 60000000
 #
 Memory Stars Never Increase
 0

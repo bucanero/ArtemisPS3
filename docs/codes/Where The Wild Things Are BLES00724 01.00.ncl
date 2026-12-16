@@ -69,7 +69,7 @@ Memory Stones Pyramids x60 On Gain
 0
 jgduff1
 0 00B8BC33 02
-0 00273044 3929003C 
+0 00273044 3929003C
 0 00273000 3929003C
 #
 Memory Unknown Code 1

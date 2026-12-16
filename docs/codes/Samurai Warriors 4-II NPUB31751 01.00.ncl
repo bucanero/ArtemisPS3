@@ -16,7 +16,7 @@ jgduff1
 ASM Infinite Special Attack
 0
 jgduff1
-0 000E0774 60000000 
+0 000E0774 60000000
 #
 Memory Special Attack + Fury Instant Recharge
 0

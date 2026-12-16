@@ -23,7 +23,7 @@ xtatu
 Infinite Health
 0
 xtatu
-F2 10F6366E 10F6366C 
+F2 10F6366E 10F6366C
 #
 Infinite God Blinks
 0

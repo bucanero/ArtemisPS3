@@ -43,8 +43,6 @@ ASM Infinite Bullet Time Slot
 jgduff1
 0 005B3F40 39290000
 #
-
-
 /*Prince Of Persia 2*/
 
 
@@ -79,8 +77,6 @@ ASM Infinite Rewind
 jgduff1
 0 00A3F260 60000000
 #
-
-
 /*Prince Of Persia 3*/
 
 

@@ -34,7 +34,7 @@ in game music.
 Infinite MP
 0
 games24.blog.fc2.com/blog-entry-178.html
-0 000B9784 60000000 
+0 000B9784 60000000
 #
 Max Quality During Synthesis
 0

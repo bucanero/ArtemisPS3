@@ -39,7 +39,7 @@ EXP x2 per enemy unit
 Abc
 0 0005A650 1FBD0002
 #
-Max XP Sea Exploration 
+Max XP Sea Exploration
 0
 Abc
 0 001E2730 60000000

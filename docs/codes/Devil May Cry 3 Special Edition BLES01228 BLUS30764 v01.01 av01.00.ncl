@@ -126,17 +126,24 @@ jgduff1
 Memory Infinite Items
 0
 jgduff1
-0 31952D80 62 /*B Health Star*/
-0 31952D81 62 /*S Health Star*/
-0 31952D83 62 /*Holy Water*/
-0 305D0467 62 /*Holy Water*/
+/*B Health Star*/
+0 31952D80 62
+/*S Health Star*/
+0 31952D81 62
+/*Holy Water*/
+0 31952D83 62
+/*Holy Water*/
+0 305D0467 62
 #
 ASM Infinite Items
 0
 jgduff1
-0 0045A1EC 396B0000 /*S Health Star*/
-0 0045A2CC 396B0000 /*Holy Water*/
-0 0045A2E8 396B0000 /*B Health Star*/
+/*S Health Star*/
+0 0045A1EC 396B0000
+/*Holy Water*/
+0 0045A2CC 396B0000
+/*B Health Star*/
+0 0045A2E8 396B0000
 #
 Infinite Jumps (AirHike)
 0

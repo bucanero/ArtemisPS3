@@ -53,12 +53,12 @@ jgduff1
 0 006D324C 7C024A14
 0 006D3254 905F0004
 #
-Memory Many + Infinite Points 
+Memory Many + Infinite Points
 0
 jgduff1
 0 35ABBAC4 00000008
 #
-ASM Many + Infinite Points 
+ASM Many + Infinite Points
 0
 jgduff1
 0 0047D80C 90491734

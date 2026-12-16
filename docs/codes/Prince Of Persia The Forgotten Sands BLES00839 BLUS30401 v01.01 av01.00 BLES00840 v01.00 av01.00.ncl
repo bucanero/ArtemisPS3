@@ -5,7 +5,7 @@ PARAM.SFO
 Prince Of Persia Boukyaku No Suna
 Prince Of Persia Las Arenas Olvidadas
 Prince Of Persia Le Sabbie Dimenticate
-Prince Of Persia Les Sables Oubliés
+Prince Of Persia Les Sables OubliÃ©s
 */
 #
 Infinite HP

@@ -160,7 +160,8 @@ GuitarMan
 0 01413210 82114024
 0 01413214 8A100005
 0 01413218 3E200194
-0 0141321C 3C003E80 /* 3E80 is the float for 0.25 which is how much the speed is increased or decreased by. Change as needed. */
+/* 3E80 is the float for 0.25 which is how much the speed is increased or decreased by. Change as needed. */
+0 0141321C 3C003E80
 0 01413220 9011F000
 0 01413224 C211F000
 0 01413228 C2240814

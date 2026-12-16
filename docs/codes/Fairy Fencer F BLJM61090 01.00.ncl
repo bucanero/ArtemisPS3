@@ -51,7 +51,7 @@ Fang Total EXP
 JorgeFFC
 0 3217A004 3B9AC9FF
 #
-Fang Max Tension 
+Fang Max Tension
 0
 JorgeFFC
 0 3217A008 000003E8

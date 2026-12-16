@@ -1777,34 +1777,6 @@ Fire Demon
 089D = Burning Fever = Magichange: ATK Where is my doctor-prescribed cowbell?. (Fire)
 089E = Flare Circle = Magichange: ATK Two hearts on fire is the same as one. (Fire)
 #
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 AoB Infinite Actions In Battle
 0
 bungholio

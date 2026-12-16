@@ -64,7 +64,7 @@ Max Xp On Kill
 GuitarMan
 0 00386A78 48000008
 #
-Infinite Health 
+Infinite Health
 0
 Randy97Killa
 0 00140940 60000000

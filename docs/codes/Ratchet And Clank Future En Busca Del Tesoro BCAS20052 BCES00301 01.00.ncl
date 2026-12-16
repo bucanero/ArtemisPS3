@@ -4,7 +4,7 @@ PARAM.SFO
 /*
 Ratchet & Clank Future Gaiden Kaizoku Dark Water No Hihou
 Ratchet & Clank Alla Ricerca Del Tesoro
-Ratchet & Clank Caça Ao Tesouro
+Ratchet & Clank CaÃ§a Ao Tesouro
 Ratchet & Clank Future Quest For Booty
 */
 #

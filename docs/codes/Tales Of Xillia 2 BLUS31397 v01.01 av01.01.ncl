@@ -198,7 +198,7 @@ All Gradeshops Options
 0
 aoshi22
 0 13726F74 02FFFFFF
-0 13726F78 FFFFFF00 
+0 13726F78 FFFFFF00
 #
 Wilted Filiforlia 14 Times Fought
 0

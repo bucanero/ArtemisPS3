@@ -42,6 +42,7 @@ asd from games24.blog.fc2.com/blog-entry-247.html
 0 001CAFA8 60000000
 #
 Max Item Use (Excluding Valuables)
+0
 0 01A85050 3B40000F
 0 01A85054 2C050040
 0 01A85058 4180000C

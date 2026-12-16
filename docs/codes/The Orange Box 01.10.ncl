@@ -26,22 +26,34 @@ jgduff1
 Memory Infinite Ammo + No Reload
 0
 jgduff1
-0 501C6850 0000000F /*Beretta*/
-0 501C6930 0000000F /*Beretta*/
-0 503A3198 0000000F /*Beretta*/
-0 51650C78 0000000F /*Beretta*/
-0 52F92940 0000000F /*Beretta*/
-0 501C6850 00000022 /*Rifle*/
-0 501C6930 00000022 /*Rifle*/
-0 503A3198 00000022 /*Rifle*/
-0 514A6A78 00000022 /*Rifle*/
-0 52FDC910 00000022 /*Rifle*/
+/*Beretta*/
+0 501C6850 0000000F
+/*Beretta*/
+0 501C6930 0000000F
+/*Beretta*/
+0 503A3198 0000000F
+/*Beretta*/
+0 51650C78 0000000F
+/*Beretta*/
+0 52F92940 0000000F
+/*Rifle*/
+0 501C6850 00000022
+/*Rifle*/
+0 501C6930 00000022
+/*Rifle*/
+0 503A3198 00000022
+/*Rifle*/
+0 514A6A78 00000022
+/*Rifle*/
+0 52FDC910 00000022
 #
 ASM Infinite Ammo + No Reload
 0
 jgduff1
-0 00177E4C 60000000 /*Beretta*/
-0 0050E898 60000000 /*Rifle*/
+/*Beretta*/
+0 00177E4C 60000000
+/*Rifle*/
+0 0050E898 60000000
 #
 Memory Torch + Running Time Never Decrease
 0
@@ -53,8 +65,6 @@ ASM Torch + Running Time Never Decrease
 jgduff1
 0 00568E54 60000000
 #
-
-
 /*Half-Life 2 Episodes 1 + 2*/
 
 
@@ -96,20 +106,32 @@ jgduff1
 Memory Infinite Ammo + No Reload
 0
 jgduff1
-0 501C69F0 00000010 /*Beretta*/
-0 501C6AD0 00000010 /*Beretta*/
-0 50402D18 00000010 /*Beretta*/
-0 51F52878 00000010 /*Beretta*/
-0 55467B30 00000010 /*Beretta*/
-0 501C69F0 0000000A /*Shotgun*/
-0 501C6AD0 0000000A /*Shotgun*/
-0 50402D18 0000000A /*Shotgun*/
-0 51F48878 0000000A /*Shotgun*/
-0 556C1E00 0000000A /*Shotgun*/
+/*Beretta*/
+0 501C69F0 00000010
+/*Beretta*/
+0 501C6AD0 00000010
+/*Beretta*/
+0 50402D18 00000010
+/*Beretta*/
+0 51F52878 00000010
+/*Beretta*/
+0 55467B30 00000010
+/*Shotgun*/
+0 501C69F0 0000000A
+/*Shotgun*/
+0 501C6AD0 0000000A
+/*Shotgun*/
+0 50402D18 0000000A
+/*Shotgun*/
+0 51F48878 0000000A
+/*Shotgun*/
+0 556C1E00 0000000A
 #
 ASM Infinite Ammo + No Reload
 0
 jgduff1
-0 0067FCAC 60000000 /*Beretta*/
-0 00CF1880 60000000 /*Shotgun*/
+/*Beretta*/
+0 0067FCAC 60000000
+/*Shotgun*/
+0 00CF1880 60000000
 #

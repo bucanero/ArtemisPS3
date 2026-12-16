@@ -41,18 +41,30 @@ jgduff1
 Memory Have All Items + Infinite Items
 0
 jgduff1
-0 023B6D22 0001 /*Have Medkit*/
-0 023B6D22 0002 /*Have Steroids*/
-0 023B6D22 0003 /*Have Holo Duke*/
-0 023B6D22 0004 /*Have Jet Pack*/
-0 023B6D22 0005 /*Have Night Vision*/
-0 023B6D22 0006 /*Have Swim Suit*/
-0 023B6D22 0007 /*Have Boot*/
-0 023B6D22 0008 /*Have ???*/
-0 023B6C90 0064 /*Infinite Medkits*/
-0 023B6CE0 1900 /*Infinite Swim Suit*/
-0 023B6CE2 0640 /*Infinite Jet Pack*/
-0 023B6CF6 00C8 /*Infinite Security Boots*/
+/*Have Medkit*/
+0 023B6D22 0001
+/*Have Steroids*/
+0 023B6D22 0002
+/*Have Holo Duke*/
+0 023B6D22 0003
+/*Have Jet Pack*/
+0 023B6D22 0004
+/*Have Night Vision*/
+0 023B6D22 0005
+/*Have Swim Suit*/
+0 023B6D22 0006
+/*Have Boot*/
+0 023B6D22 0007
+/*Have ???*/
+0 023B6D22 0008
+/*Infinite Medkits*/
+0 023B6C90 0064
+/*Infinite Swim Suit*/
+0 023B6CE0 1900
+/*Infinite Jet Pack*/
+0 023B6CE2 0640
+/*Infinite Security Boots*/
+0 023B6CF6 00C8
 /*
 You'll need to remove
 certain lines with

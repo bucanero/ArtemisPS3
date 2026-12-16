@@ -41,7 +41,7 @@ Randy97Killa
 0 00ABC1FC 4E800020
 0 002AADF4 488113FD
 #
-AoB Infinite Health 
+AoB Infinite Health
 0
 Randy97Killa
 B 00010000 04000000
