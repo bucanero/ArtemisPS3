@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * Artemis PS3 PRX, PSL1GHT port: a VSH plugin that applies NetCheat PS3
  * codes (ncl.h) to the running game, with an on-screen menu.
@@ -14,8 +16,9 @@
  * changed one by one, and attaches or detaches.  START/SELECT (attach,
  * detach in game) are only used when the menu can't be shown (no XMB
  * widgets): with the menu, games keep those buttons to themselves.  A cheat switched on while
- * attached is written at once.  Each cheat runs as a code list of its own
- * (cheats.h).
+ * attached is written at once, and one switched OFF while attached gets the
+ * game's own bytes back (backup.h).  Detaching leaves the game as it is.
+ * Each cheat runs as a code list of its own (cheats.h).
  *
  * Changed from the original:
  *  - built with PSL1GHT (PRX support, libvsh, ps3mapi-lib) instead of the
@@ -45,6 +48,7 @@
 #include "cheats.h"
 #include "menu.h"
 #include "xmbui.h"
+#include "trophies.h"
 
 SYS_MODULE_INFO(ART, 0, 1, 0);
 SYS_MODULE_START(art_start);
@@ -65,11 +69,14 @@ SYS_MODULE_STOP(art_stop);
 #define MENU_TICK_MS    16              /* pad polling while the menu is open */
 #define CONST_MS        100             /* constant writes */
 #define NEW_GAME_MS     10000           /* let a game start before the hint */
+#define TROPHIES_MS     250             /* the trophy agent's mailbox, while the menu is open */
+#define TROPHIES_BUSY_MS 100            /* the same while it starts or reads */
 
 static vsh_plugin_thread worker;
 static ncl_ctx_t engine;
 
 static u32 attached_pid;
+static cheat_t *recording;              /* the cheat being written: its backup gets each write */
 static int use_dex, use_ccapi;
 static int have_menu;
 static char status_line[160];
@@ -121,6 +128,17 @@ static void notify(const char *text)
 	vshNotify(text);
 }
 
+/* A warning: the default notification, like the others.  (With
+   -DXMBUI_NOTIFY_ICON, xmbui_notify can show system_plugin's caution icon
+   instead:
+	if (!have_menu || xmbui_notify("tex_notification_caution", text) < 0)
+		vshNotify(text);
+   see xmbui.c.) */
+static void warn(const char *text)
+{
+	vshNotify(text);
+}
+
 static int file_exists(const char *path)
 {
 	sysFSStat st;
@@ -143,6 +161,9 @@ static int game_read(void *user, uint64_t addr, void *buf, uint32_t size)
 
 static int game_write(void *user, uint64_t addr, const void *buf, uint32_t size)
 {
+	if (recording && !recording->backup.full &&
+	    backup_write(&recording->backup, addr, buf, size, game_read, user) < 0)
+		plog("\"%.*s\": too much to back up, it can't be restored\n", CHEAT_NAME(recording));
 	return set_process_mem(attached_pid, addr, (char *)buf, size, use_dex, use_ccapi);
 }
 
@@ -164,7 +185,25 @@ static void pick_memory_api(void)
 static void run_cheat(cheat_t *c, int force)
 {
 	engine.force_write = force;
+	recording = c;
 	ncl_run(&engine, c->list, c->len);
+	recording = NULL;
+}
+
+/* A cheat switched OFF while attached: put back what it overwrote. */
+static void restore_cheat(cheat_t *c)
+{
+	int skipped, n;
+
+	if (!c->backup.len && !c->backup.full)
+		return;                         /* it wrote nothing (yet) */
+	n = backup_restore(&c->backup, game_read, game_write, NULL, &skipped);
+	if (n < 0) {
+		plog("\"%.*s\": not restored (too big)\n", CHEAT_NAME(c));
+		warn(NOTIFY_TITLE "Too big to restore: the game keeps that cheat's values");
+		return;
+	}
+	plog("\"%.*s\": %d writes restored, %d left (changed since)\n", CHEAT_NAME(c), n, skipped);
 }
 
 /* Write every cheat that is on (attach). */
@@ -206,13 +245,13 @@ static void attach(int fresh)
 	u32 pid = vshmain_get_game_process_id();
 
 	if (!pid) {
-		notify(NOTIFY_TITLE "No game running");
+		warn(NOTIFY_TITLE "No game running");
 		return;
 	}
 	if (fresh || !cheats_count())
 		load_cheats();
 	if (!cheats_count()) {
-		notify(NOTIFY_TITLE "No codes (" CODES_PATH ")");
+		warn(NOTIFY_TITLE "No codes (" CODES_PATH ")");
 		return;
 	}
 	attached_pid = pid;
@@ -241,7 +280,11 @@ static void menu_cheat_changed(int i)
 	cheat_t *c = cheats_get(i);
 
 	plog("cheat %d \"%.*s\" -> %d\n", i, CHEAT_NAME(c), c->state);
-	if (attached_pid && c->state != CHEAT_OFF)
+	if (!attached_pid)
+		return;
+	if (c->state == CHEAT_OFF)
+		restore_cheat(c);
+	else
 		run_cheat(c, 1);                /* write it now */
 }
 
@@ -417,7 +460,7 @@ static int menu_load(int i)
 	n = cheats_load_ncl(files.path[i]);
 	plog("%d cheats from %s\n", n, files.path[i]);
 	if (n < 0) {
-		notify(NOTIFY_TITLE "That file is too big for the plugin: load it with the Artemis app");
+		warn(NOTIFY_TITLE "That file is too big for the plugin: load it with the Artemis app");
 		source = -1;
 		load_cheats();
 		return -1;
@@ -445,6 +488,30 @@ static const char *menu_status(void)
 	return status_line;
 }
 
+/* The running game's trophies (trophies.h): the Trophies screen. */
+static void trophy_notify(const char *text, int warning)
+{
+	char line[240];
+
+	snprintf(line, sizeof(line), NOTIFY_TITLE "%s", text);
+	if (warning)
+		warn(line);
+	else
+		notify(line);
+}
+
+static int menu_trophies_open(void)
+{
+	u32 pid = vshmain_get_game_process_id();
+
+	if (!pid) {
+		warn(NOTIFY_TITLE "No game running");
+		return -1;
+	}
+	game_label();                           /* the title ID, for the trophy files */
+	return trophies_start(pid, game.known ? game.id : "");
+}
+
 static const menu_ops_t menu_ops = {
 	.game_running = game_running,
 	.attached = is_attached,
@@ -456,6 +523,11 @@ static const menu_ops_t menu_ops = {
 	.file_label = menu_file_label,
 	.load = menu_load,
 	.source = menu_source,
+	.trophies_open = menu_trophies_open,
+	.trophies = trophies_data,
+	.trophies_status = trophies_status,
+	.trophy_unlock = trophies_unlock,
+	.trophy_describe = trophies_describe,
 };
 
 /* ------------------------------------------------------------------------- */
@@ -526,7 +598,7 @@ static void handle_pad(u32 pressed, u32 held, u32 pid)
 		if (!attached_pid && source < 0)
 			load_cheats();          /* what the GUI wrote last (unless a file was picked) */
 		if (menu_open() != 0)
-			notify(NOTIFY_TITLE "The menu can't be shown");
+			warn(NOTIFY_TITLE "The menu can't be shown");
 	} else if (!have_menu && (pressed & PAD_START) && pid && !attached_pid) {
 		attach(1);
 	} else if (!have_menu && (pressed & PAD_SELECT) && attached_pid) {
@@ -558,13 +630,14 @@ static void inject_keys(u32 old, u32 now)
 static void run(vsh_plugin_thread *t)
 {
 	u32 pid, last_pid = 0, held = 0, now;
-	u64 game_seen = 0, last_const = 0, last_turnoff = 0;
+	u64 game_seen = 0, last_const = 0, last_turnoff = 0, last_trophies = 0;
 	int hinted = 0, drained, menu_was_open = 0;
 
 	sysLv2FsUnlink(LOG_PATH);
 	plog("%s started\n", VERSION);
 	engine.read = game_read;
 	engine.write = game_write;
+	trophies_init(plog, trophy_notify);
 	have_menu = xmbui_init(log_line) == 0 && menu_init(&menu_ops) == 0;
 	plog("menu %s\n", have_menu ? "available" : "NOT available (XMB widgets not found)");
 #ifdef ART_MENU_AUTO
@@ -586,6 +659,10 @@ static void run(vsh_plugin_thread *t)
 			plog("notify: glyphs\n");
 			auto_notes = 2;
 			plog("game: %s\n", game_label());     /* no game in RPCS3: "" */
+		} else if (auto_notes == 2 && ms - auto_start > 14000) {
+			warn(NOTIFY_TITLE "Test warning");
+			plog("notify: warning\n");
+			auto_notes = 3;
 		}
 #endif
 
@@ -593,6 +670,8 @@ static void run(vsh_plugin_thread *t)
 		pid = vshmain_get_game_process_id();
 		if (pid != last_pid) {
 			detach(pid ? "new game" : "game exited");
+			trophies_forget();
+			cheats_drop_backups();  /* they were that game's bytes */
 			if (source >= 0) {
 				source = -1;    /* that game's file: back to the GUI's list */
 				cheats_free();
@@ -645,6 +724,10 @@ static void run(vsh_plugin_thread *t)
 		if (menu_was_open && !menu_is_open())
 			held = 0xFFFF;
 		menu_was_open = menu_is_open();
+		if (menu_is_open() && ms - last_trophies >= (trophies_busy() ? TROPHIES_BUSY_MS : TROPHIES_MS)) {
+			last_trophies = ms;
+			trophies_poll();                /* what the agent read (Trophies screen) */
+		}
 
 		/* constant writes */
 		if (attached_pid && ms - last_const >= CONST_MS) {
@@ -652,6 +735,8 @@ static void run(vsh_plugin_thread *t)
 			apply_constant();
 		}
 		menu_refresh();                         /* status changes (attach, game exit) */
+		if (menu_is_open())
+			trophies_work();                /* after drawing: "Starting the trophy agent" shows first */
 		sysUsleep((menu_is_open() ? MENU_TICK_MS : TICK_MS) * 1000);
 	}
 	menu_close();

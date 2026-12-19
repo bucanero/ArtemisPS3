@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * The on-screen menu (menu.h).
  *
@@ -34,11 +36,12 @@ void art_debug(const char *fmt, ...);  /* main.c */
 #define ROWS            11
 #define ITEM_ATTACH     0
 #define ITEM_FILES      1               /* the cheat list in use: opens the file screen */
-#define ITEM_CHEATS     2
+#define ITEM_TROPHIES   2               /* the running game's trophies: opens the trophy screen */
+#define ITEM_CHEATS     3
 
-/* Screens: the cheats, or the running game's cheat files (item 0 is the
-   GUI's selection, art.txt; item i the file i - 1). */
-enum { SCREEN_CHEATS, SCREEN_FILES };
+/* Screens: the cheats, the running game's cheat files (item 0 is the GUI's
+   selection, art.txt; item i the file i - 1), or its trophies. */
+enum { SCREEN_CHEATS, SCREEN_FILES, SCREEN_TROPHIES };
 
 /* Key repeat, when paf doesn't repeat key-down events itself. */
 #define REPEAT_FIRST_MS 400
@@ -53,7 +56,7 @@ enum { SCREEN_CHEATS, SCREEN_FILES };
 typedef struct {
 	char text[CHEAT_NAME_MAX + 16];
 	char mark[4];                   /* the selection column */
-	char tag[8];                    /* the state column (cheats only) */
+	char tag[8];                    /* the right column: cheat state, IN USE, "n files", "n/m", a star */
 	float r, g, b;
 } row_t;
 
@@ -106,8 +109,12 @@ static const char *const state_tag[] = { "OFF", "ON", "CONST" };   /* CHEAT_ONCE
 
 static int item_count(void)
 {
+	const tm_mailbox_t *t;
+
 	if (screen == SCREEN_FILES)
 		return 1 + nfiles;
+	if (screen == SCREEN_TROPHIES)
+		return (t = ops->trophies()) && t->count ? (int)t->count : 1;
 	return ITEM_CHEATS + cheats_count();
 }
 
@@ -175,6 +182,83 @@ static void build_files_view(void)
 	}
 }
 
+/* The Trophies screen's own line (a confirmation, a description) instead of
+   the agent's status, until the selection moves. */
+static int confirm = -1;                /* the trophy a second Cross unlocks */
+static char note[160];
+
+static void clear_note(void)
+{
+	confirm = -1;
+	note[0] = 0;
+}
+
+/* text into note, cut (on a UTF-8 boundary) to fit the line. */
+#define NOTE_SHOWN      90
+static void set_note(const char *text)
+{
+	int n = strlen(text);
+
+	if (n <= NOTE_SHOWN) {
+		snprintf(note, sizeof(note), "%s", text);
+		return;
+	}
+	n = NOTE_SHOWN - 3;
+	while (n > 0 && (text[n] & 0xC0) == 0x80)
+		n--;
+	snprintf(note, sizeof(note), "%.*s...", n, text);
+}
+
+static const char *grade_glyph(int grade)
+{
+	switch (grade) {
+	case 1: return GLYPH_PLATINUM;
+	case 2: return GLYPH_GOLD;
+	case 3: return GLYPH_SILVER;
+	case 4: return GLYPH_BRONZE;
+	}
+	return " ";
+}
+
+/* The running game's trophies: a grade icon and the name; unlocked ones
+   bright with a star on the right, locked ones dim. */
+static void build_trophies_view(void)
+{
+	const tm_mailbox_t *t = ops->trophies();
+	int i, n = item_count();
+
+	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO "  trophies");
+	snprintf(view.status, sizeof(view.status), "%s", note[0] ? note : ops->trophies_status());
+	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " unlock   "
+		 GLYPH_TRIANGLE " details   " GLYPH_CIRCLE " back");
+	for (i = 0; i < ROWS; i++) {
+		int item = top + i;
+		row_t *r = &view.rows[i];
+		const tm_trophy_t *tr;
+		char text[TM_NAME + 16];
+
+		if (item >= n)
+			break;
+		if (!t || !t->count) {
+			if (item == 0)
+				set_row(r, 0.55f, 0.55f, 0.55f, t ? "(this game has no trophies)" : "(waiting for the game's trophies)");
+			continue;
+		}
+		tr = &t->trophy[item];
+		snprintf(text, sizeof(text), "%s  %s", grade_glyph(tr->grade),
+			 tr->info_ok && tr->name[0] ? tr->name : "(hidden trophy)");
+		if (tr->unlocked) {
+			set_row(r, 1, 1, 1, "");
+			snprintf(r->tag, sizeof(r->tag), GLYPH_STAR);
+		} else {
+			set_row(r, 0.55f, 0.55f, 0.55f, "");
+		}
+		set_name(r, text, strlen(text), NAME_SHOWN + 4);
+		if (item == sel)
+			select_row(r);
+	}
+}
+
 static void build_view(void)
 {
 	int i, n = item_count();
@@ -183,6 +267,10 @@ static void build_view(void)
 	snprintf(view.status, sizeof(view.status), "%s", ops->status());
 	if (screen == SCREEN_FILES) {
 		build_files_view();
+		return;
+	}
+	if (screen == SCREEN_TROPHIES) {
+		build_trophies_view();
 		return;
 	}
 	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO);
@@ -214,6 +302,16 @@ static void build_view(void)
 				set_row(r, 0.55f, 0.55f, 0.55f, "");
 			}
 			set_name(r, text, strlen(text), LABEL_SHOWN);
+		} else if (item == ITEM_TROPHIES) {
+			const tm_mailbox_t *t = ops->trophies();
+
+			if (!ops->game_running()) {
+				set_row(r, 0.55f, 0.55f, 0.55f, "Trophies (no game running)");
+			} else {
+				set_row(r, 1, 1, 1, "Trophies");
+				if (t)
+					snprintf(r->tag, sizeof(r->tag), "%u/%u", (unsigned)t->unlocked[0], (unsigned)t->total[0]);
+			}
 		} else if (item < n) {
 			cheat_t *c = cheats_get(item - ITEM_CHEATS);
 			float g = c->state == CHEAT_OFF ? 0.55f : 1;
@@ -353,6 +451,7 @@ static void move(int delta)
 {
 	int n = item_count();
 
+	clear_note();
 	sel += delta;
 	if (sel < 0)
 		sel = n - 1;            /* wrap */
@@ -376,6 +475,17 @@ static void set_state(int item, int state)
 
 static void show_screen(int s)
 {
+	if (s == SCREEN_TROPHIES) {
+		if (screen == SCREEN_CHEATS) {
+			cheats_sel = sel;
+			cheats_top = top;
+		}
+		screen = SCREEN_TROPHIES;
+		sel = top = 0;
+		clear_note();
+		ops->trophies_open();           /* finds or loads the agent: may take a moment */
+		return;
+	}
 	if (s == SCREEN_FILES) {
 		cheats_sel = sel;
 		cheats_top = top;
@@ -392,6 +502,52 @@ static void show_screen(int s)
 	}
 }
 
+/* Cross on a trophy: the first press asks, the second unlocks. */
+static void trophy_cross(void)
+{
+	const tm_mailbox_t *t = ops->trophies();
+	const tm_trophy_t *tr;
+	char text[200];
+
+	if (!t || sel < 0 || (u32)sel >= t->count)
+		return;
+	tr = &t->trophy[sel];
+	if (t->state != TM_READY || !t->states_seq) {
+		set_note("Wait for the trophies' states");
+		return;
+	}
+	if (tr->unlocked) {
+		set_note("Already unlocked");
+		return;
+	}
+	if (tr->grade == 1) {
+		set_note("The platinum comes with the last trophy");
+		return;
+	}
+	if (confirm != sel) {
+		confirm = sel;
+		snprintf(text, sizeof(text), GLYPH_CROSS " again to unlock: %s", tr->name[0] ? tr->name : "(hidden trophy)");
+		set_note(text);
+		return;
+	}
+	clear_note();
+	if (ops->trophy_unlock(sel) != 0)
+		set_note("Can't unlock now (another one on its way?)");
+}
+
+/* Triangle on a trophy: its description. */
+static void trophy_triangle(void)
+{
+	const tm_mailbox_t *t = ops->trophies();
+	const char *d;
+
+	if (!t || sel < 0 || (u32)sel >= t->count)
+		return;
+	confirm = -1;
+	d = ops->trophy_describe(sel);
+	set_note(d && d[0] ? d : "(no description)");
+}
+
 static void activate(void)
 {
 	if (screen == SCREEN_FILES) {
@@ -402,8 +558,19 @@ static void activate(void)
 		top = 0;
 		return;
 	}
+	if (screen == SCREEN_TROPHIES) {
+		trophy_cross();
+		return;
+	}
 	if (sel == ITEM_FILES) {
 		show_screen(SCREEN_FILES);
+		return;
+	}
+	if (sel == ITEM_TROPHIES) {
+		if (ops->game_running())
+			show_screen(SCREEN_TROPHIES);
+		else
+			ops->trophies_open();   /* no game: it says so, as Attach does */
 		return;
 	}
 	if (sel == ITEM_ATTACH) {
@@ -436,7 +603,7 @@ static int key(int code, int down, u64 now_ms)
 		paf_repeats = 1;
 	switch (code) {
 	case XW_KEY_CIRCLE:
-		if (!again && screen == SCREEN_FILES) {
+		if (!again && screen != SCREEN_CHEATS) {
 			show_screen(SCREEN_CHEATS);     /* back */
 		} else if (!again) {
 			menu_close();
@@ -453,6 +620,10 @@ static int key(int code, int down, u64 now_ms)
 	case XW_KEY_CROSS:
 		if (!again)
 			activate();
+		break;
+	case XW_KEY_TRIANGLE:
+		if (!again && screen == SCREEN_TROPHIES)
+			trophy_triangle();
 		break;
 	case XW_KEY_START:                      /* shortcuts, as in the original plugin */
 		if (!again && !ops->attached() && ops->game_running())

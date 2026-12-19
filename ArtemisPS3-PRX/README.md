@@ -16,7 +16,7 @@ That covers:
 
     source/          the plugin: menu, XMB widgets, cheats, backups, trophies
     agent/           the trophy agent loaded into the running game
-    paf/, vshcommon/ the XMB import tables
+    paf/             the XMB's paf import table
     tests/           the host tests
     Makefile         the PSL1GHT build
 

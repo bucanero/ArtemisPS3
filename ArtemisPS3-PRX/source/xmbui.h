@@ -1,6 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * xmbui: drawing with the XMB's own widgets (paf) from a VSH plugin.
- * See menu-poc/PAF-NOTES.md for how paf works and what is checked.
+ * See PAF-NOTES.md for how paf works and what is checked.
  *
  * Threads: xmbui_init and xmbui_run are for the plugin's own thread.
  * Widget functions (xw_*) may only run on paf's UI thread: call them from a
@@ -21,6 +23,14 @@ int xmbui_init(xmbui_log_fn log);
 int xmbui_run(void (*fn)(void *arg), void *arg);
 
 /* Mute / unmute the XMB's handling of the pad (nested). */
+#ifdef XMBUI_NOTIFY_ICON
+/* A notification with one of system_plugin's icons, e.g.
+   "tex_notification_caution" (the plugin's own thread).  -1 if it couldn't
+   be shown (then use vshNotify).  Kept for reference: the plugin uses the
+   default notification. */
+int xmbui_notify(const char *texture, const char *utf8);
+#endif
+
 void xmbui_input_lock(void);
 void xmbui_input_unlock(void);
 

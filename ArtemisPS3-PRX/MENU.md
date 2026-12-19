@@ -91,7 +91,8 @@ The GUI works as before: pick the game and its codes, Start (it writes
   `ShowNotificationBySurfaceTexture` does (vshtask's notify is the same call
   with `tex_notification_info`); its 12 arguments need the stub that copies
   stack arguments (`EXPORT_VA`).  The code is kept in xmbui.c behind
-  `-DXMBUI_NOTIFY_ICON`.
+  `-DXMBUI_NOTIFY_ICON`; it calls `vshNotifyIcon`, which needs a PSL1GHT
+  whose libvsh has vshcommon.
 
 ## Trophies
 

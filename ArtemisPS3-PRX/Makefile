@@ -86,11 +86,12 @@ DEPENDS	:=	$(OFILES:.o=.d)
 
 all: $(OUTPUT).sprx
 
-$(OUTPUT).prx: $(OFILES) paf.o vshcommon.o
+$(OUTPUT).prx: $(OFILES) paf.o
 
 # Import stubs for the XMB's paf functions (paf/exports.h), built like
 # PSL1GHT's libvsh: the stubs and the import record, linked into one object.
-# The plugin imports paf only from these, never from libvsh's paf.
+# The plugin imports paf only from these; only a -DXMBUI_NOTIFY_ICON build
+# also takes paf_view_get_texture from libvsh (a second paf import record).
 STUB_SRC	:=	$(PSL1GHT)/ppu/share/prx-stub
 
 paf.o: $(PLUGINDIR)/paf/exports.h $(PLUGINDIR)/paf/config.h
@@ -100,17 +101,6 @@ paf.o: $(PLUGINDIR)/paf/exports.h $(PLUGINDIR)/paf/config.h
 	@$(CC) -w -iquote $(PLUGINDIR)/paf $(LIBPSL1GHT_INC) -S -m32 $(STUB_SRC)/libexport.c -o paf-libexport.s
 	@$(CC) -c paf-libexport.s -o paf-libexport.o
 	@$(PREFIX)ld -r paf-exports.o paf-libexport.o -o $@
-
-# vshcommon (vshcommon/exports.h): the notification with an icon, only used
-# with -DXMBUI_NOTIFY_ICON (else --gc-sections drops it, import record
-# included).  Not in PSL1GHT's libvsh; built the same way.
-vshcommon.o: $(PLUGINDIR)/vshcommon/exports.h $(PLUGINDIR)/vshcommon/config.h
-	@echo vshcommon stubs
-	@$(CC) $(MACHDEP) -mregnames -mcpu=cell -D__ASSEMBLY__ -Wa,-mcell -iquote $(PLUGINDIR)/vshcommon \
-		$(LIBPSL1GHT_INC) -c $(STUB_SRC)/exports.S -o vshcommon-exports.o
-	@$(CC) -w -iquote $(PLUGINDIR)/vshcommon $(LIBPSL1GHT_INC) -S -m32 $(STUB_SRC)/libexport.c -o vshcommon-libexport.s
-	@$(CC) -c vshcommon-libexport.s -o vshcommon-libexport.o
-	@$(PREFIX)ld -r vshcommon-exports.o vshcommon-libexport.o -o $@
 
 -include $(DEPENDS)
 

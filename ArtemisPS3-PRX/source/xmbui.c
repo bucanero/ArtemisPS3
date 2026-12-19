@@ -1,6 +1,8 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * xmbui: drawing with the XMB's own widgets (paf).  See xmbui.h, and
- * menu-poc/PAF-NOTES.md for the facts used here (all checked on FW 4.92's
+ * PAF-NOTES.md for the facts used here (all checked on FW 4.92's
  * vsh.self, and checked again at run time where they are guesses).
  */
 #include <stdio.h>
@@ -30,6 +32,9 @@ void paf_InputDevice_Lock(void);
 void paf_InputDevice_Unlock(void);
 int paf_PhHandler_SetCallBack(void *w, int id, void *fn_desc32, void *data);
 void *paf_GetFocusedWidget(void);
+#ifdef XMBUI_NOTIFY_ICON
+#include <vsh/vsh.h>                    /* paf_view_get_texture, vshNotifyIcon: need a PSL1GHT whose libvsh has them */
+#endif
 
 /* Each import's slot holds the address of the XMB's function descriptor. */
 extern const u32 paf_PhWidget_DestroyWidget_stub, paf_PhWidget_SetLayoutPos_stub,
@@ -355,16 +360,14 @@ u32 xw_text(float x, float y, int align, float height)
 /* The XMB's std::wstring (UTF-16), pointing at our own buffer. */
 #define TEXT_MAX 120
 
-void xw_set_text(u32 t, const char *utf8)
+/* UTF-8 (up to 3-byte sequences: the button glyphs) to paf's UTF-16, at most
+   max characters and a 0.  Returns the length. */
+static u32 utf16(u16 *buf, u32 max, const char *utf8)
 {
-	u32 obj[8];
-	u16 buf[TEXT_MAX + 1];
 	const u8 *s = (const u8 *)utf8;
 	u32 n = 0;
 
-	if (!t || !chk.ok)
-		return;
-	while (*s && n < TEXT_MAX) {
+	while (*s && n < max) {
 		u32 c = *s++;
 
 		if (c >= 0xE0 && s[0] && s[1]) {
@@ -379,6 +382,18 @@ void xw_set_text(u32 t, const char *utf8)
 		buf[n++] = (u16)c;
 	}
 	buf[n] = 0;
+	return n;
+}
+
+void xw_set_text(u32 t, const char *utf8)
+{
+	u32 obj[8];
+	u16 buf[TEXT_MAX + 1];
+	u32 n;
+
+	if (!t || !chk.ok)
+		return;
+	n = utf16(buf, TEXT_MAX, utf8);
 	memset(obj, 0, sizeof(obj));
 	obj[chk.ptr_word] = addr_of(buf);
 	obj[chk.size_word] = n;
@@ -495,3 +510,50 @@ int xw_game_info(char *title_id, int id_size, char *name, int name_size)
 	snprintf(name, name_size, "%s", (const char *)info + GAME_INFO_NAME);
 	return title_id[0] ? 0 : -1;
 }
+
+#ifdef XMBUI_NOTIFY_ICON
+/* Kept for reference (the plugin uses the default notification): build with
+   -DXMBUI_NOTIFY_ICON to have it.  Tested on the PS3 (caution icon). */
+/* ------------------------------------------------------------------------- */
+/* A notification with another icon (VirtualShell's vshcommon.hpp,
+   ShowNotificationBySurfaceTexture).  vshtask's notify (vsh.self 0x16dd1c)
+   makes the same call: GetTexture(&tex, system_plugin,
+   "tex_notification_info"), a null second texture, "" strings, 0.0f, the
+   UTF-16 text, then 0, 0, 0; afterwards it releases both texture handles
+   (a SurfaceRCPtr destructor with no export: here the system texture keeps
+   one more reference per warning).  The text is read during the call (vsh
+   passes a stack buffer).  Run on the UI thread.  Both calls are PSL1GHT
+   libvsh's (paf_view_get_texture, vshNotifyIcon). */
+
+static struct {
+	const char *texture, *utf8;
+	int ret;
+} note;
+
+static void notify_on_ui(void *unused)
+{
+	static u16 text[256];
+	void *system_plugin = paf_View_Find("system_plugin");
+	u32 tex = 0;
+
+	note.ret = -1;
+	if (!system_plugin)
+		return;
+	paf_view_get_texture(&tex, (u32)(u64)system_plugin, note.texture);
+	if (!tex)
+		return;                         /* no such texture: the caller falls back */
+	utf16(text, 255, note.utf8);
+	note.ret = vshNotifyIcon(tex, text);
+}
+
+int xmbui_notify(const char *texture, const char *utf8)
+{
+	note.texture = texture;
+	note.utf8 = utf8;
+	note.ret = -1;
+	if (xmbui_run(notify_on_ui, NULL) < 0)
+		return -1;
+	ulog("xmbui: notify with %s: %d\n", texture, note.ret);
+	return note.ret < 0 ? -1 : 0;
+}
+#endif /* XMBUI_NOTIFY_ICON */
