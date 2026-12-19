@@ -15,6 +15,8 @@ jobs:
     - name: Set env vars
       run: |
         echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_ENV
+        sudo apt-get update
+        sudo apt-get -y install zip
 
       # Pre-built SDK: the newest ps3dev/ps3dev nightly (a pre-release) with a
       # package for this runner: GCC 13 toolchain, PSL1GHT and portlibs.
