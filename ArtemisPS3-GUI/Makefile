@@ -163,13 +163,15 @@ exec:
 
 #---------------------------------------------------------------------------------
 # The Artemis plugin with the in-game menu (../ArtemisPS3-PRX), built and put
-# in the package as artemis_ps3.sprx.
+# in the package as artemis_ps3.sprx, with the trophy agent next to it
+# (artemis_trophy.sprx, loaded into the running game for the Trophies screen).
 #---------------------------------------------------------------------------------
 PLUGIN_DIR	:=	$(CURDIR)/../ArtemisPS3-PRX
 
 plugin:
 	@$(MAKE) --no-print-directory -C $(PLUGIN_DIR)
 	@cp $(PLUGIN_DIR)/out/artemis_ps3.sprx $(PKGFILES)/USRDIR/artemis_ps3.sprx
+	@cp $(PLUGIN_DIR)/agent/out/artemis_trophy.sprx $(PKGFILES)/USRDIR/artemis_trophy.sprx
 
 #---------------------------------------------------------------------------------
 pkg:	plugin $(BUILD) $(OUTPUT).pkg

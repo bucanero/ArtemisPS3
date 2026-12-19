@@ -56,6 +56,14 @@ Credits
     Bucanero        -   Network code
 	
 
+License
+-------
+
+ArtemisPS3 is under the [MIT License](LICENSE), except the PSL1GHT plugin in
+[ArtemisPS3-PRX](ArtemisPS3-PRX) (XMB menu, cheats and trophy unlocker), which
+is under the [GPL-3.0-or-later](ArtemisPS3-PRX/LICENSE); see
+[its README](ArtemisPS3-PRX/README.md#license).
+
 Dependancies
 ------------
 

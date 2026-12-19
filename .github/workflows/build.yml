@@ -46,7 +46,8 @@ jobs:
         echo "${GITHUB_WORKSPACE}/ps3dev/bin:${GITHUB_WORKSPACE}/ps3dev/ppu/bin:${GITHUB_WORKSPACE}/ps3dev/spu/bin" >> $GITHUB_PATH
 
       # Newer than the SDK nightly, until a nightly includes them:
-      # - PSL1GHT master: PRX module support and libvsh (the plugin);
+      # - PSL1GHT master: PRX module support and libvsh (the plugin),
+      #   libsystrophy and sysutil/trophy.h (the trophy agent);
       # - tiny3d: aligned stores to RSX memory (GCC 13 builds hang on a PS3
       #   without it);
       # - ps3soundlib: 128-byte aligned SPU voice buffer (sound thread spins
@@ -73,7 +74,7 @@ jobs:
       working-directory: ArtemisPS3-PRX
       run: |
         make
-        ls -l out/artemis_ps3.sprx
+        ls -l out/artemis_ps3.sprx agent/out/artemis_trophy.sprx
 
     - name: Build Artemis App Package
       working-directory: ArtemisPS3-GUI
@@ -88,4 +89,5 @@ jobs:
         path: |
           ArtemisPS3-GUI/ArtemisPS3-GUI.pkg
           ArtemisPS3-PRX/out/artemis_ps3.sprx
+          ArtemisPS3-PRX/agent/out/artemis_trophy.sprx
         if-no-files-found: error

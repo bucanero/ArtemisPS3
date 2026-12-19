@@ -245,7 +245,8 @@ All on the UI thread (posted with `xmbui_run`):
 - XMB notifications (`vshtask_notify`, UTF-8) draw the same glyphs: L1
   U+F888 (`EF A2 88`) and R1 U+F88B (`EF A2 8B`) verified in RPCS3.
 
-The full glyph list (333, with pictures): `GLYPHS.md` and `glyphs/`.
+The full glyph list (333): `GLYPHS.md`; pictures on the
+[PS3 Dev Wiki](https://www.psdevwiki.com/ps3/XMB_Fonts#imagefont.bin).
 
 ## 9. The running game (game_plugin)
 

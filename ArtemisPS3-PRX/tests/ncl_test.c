@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /* Tests for the code engine (ncl.c): each code type against a fake 64 KB
    game memory at 0x10000. */
 #include <stdio.h>

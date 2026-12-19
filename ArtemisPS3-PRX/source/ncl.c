@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * ncl: the Artemis PS3 code engine (see ncl.h).
  *

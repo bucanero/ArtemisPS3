@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /* Host stand-in for PSL1GHT's <sys/file.h>: just what cheats.c uses. */
 #ifndef SHIM_SYS_FILE_H
 #define SHIM_SYS_FILE_H

@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * Loads every .ncl file of a folder with cheats_load_ncl() (../source/cheats.c)
  * and checks what the engine would get: cheats, runnable lines (ncl.c's

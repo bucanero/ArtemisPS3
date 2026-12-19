@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /* The paf (XMB widget toolkit) functions the plugin imports (xmbui.c).
    NIDs and names from VirtualShell's paf.hpp (demangled names in comments).
    The plugin imports paf only from here, not from PSL1GHT's libvsh, so the
@@ -24,3 +26,4 @@ EXPORT(paf_PhWidget_SetFocus, 0xd2649242);       /* paf::PhWidget::SetFocus(PhEv
 EXPORT(paf_PhHandler_SetCallBack, 0x986427a7);   /* paf::PhHandler::SetCallBack(int, void (*)(PhWidget*, PhEvent*, void*), void*) */
 EXPORT(paf_GetFocusedWidget, 0x9a482757);        /* the widget with the input focus (focus table entry) */
 EXPORT(paf_View_GetInterface, 0x23afb290);       /* paf::View::GetInterface(int) const */
+EXPORT(paf_View_GetTexture, 0x3a8454fc);        /* paf::View::GetTexture(char const*) const (returns a SurfaceRCPtr: hidden first argument) */

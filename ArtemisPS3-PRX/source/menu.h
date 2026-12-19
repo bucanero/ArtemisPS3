@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * The on-screen menu: the cheat list with each cheat's state, attach/detach
  drawn with the XMB's widgets (xmbui.h).  Called from the
@@ -8,6 +10,7 @@
 #define MENU_H
 
 #include <ppu-types.h>
+#include "trophy_mailbox.h"
 
 /* Sony's private-use glyphs for the pad buttons (UTF-8); paf text and XMB
    notifications draw them */
@@ -29,7 +32,13 @@
 #define GLYPH_START     "\xEF\xA2\x8F"
 #define GLYPH_PS        "\xEF\xA2\x92"   /* the PS button */
 #define GLYPH_PS3_LOGO  "\xEF\xA2\x97"   /* "PS3" logo */
-/* the full list: menu-poc/GLYPHS.md (ArtemisPS3 repo) */
+#define GLYPH_BRONZE    "\xEF\xA2\xAC"   /* trophy grades (firmware 2.50+) */
+#define GLYPH_SILVER    "\xEF\xA2\xAD"
+#define GLYPH_GOLD      "\xEF\xA2\xAE"
+#define GLYPH_PLATINUM  "\xEF\xA2\xAF"
+#define GLYPH_STAR      "\xE2\x98\x85"   /* U+2605 black star: an unlocked trophy */
+/* the full list: GLYPHS.md, pictures:
+   https://www.psdevwiki.com/ps3/XMB_Fonts#imagefont.bin */
 
 /* Pad bits: digital word 1 (button[2]) | digital word 2 (button[3]) << 8. */
 #define PAD_SELECT      (1 << 0)
@@ -59,6 +68,13 @@ typedef struct {
 	const char *(*file_label)(int i);
 	int  (*load)(int i);                    /* load file i, or art.txt (-1): cheats, or -1 */
 	int  (*source)(void);                   /* the list in use: -1 art.txt, else a file */
+	/* the running game's trophies (trophies.h) */
+	int  (*trophies_open)(void);            /* the screen opens: find or load the agent;
+	                                           no game: warns, -1 */
+	const tm_mailbox_t *(*trophies)(void);  /* the trophies once read, or NULL */
+	const char *(*trophies_status)(void);   /* one line: the agent's state or the progress */
+	int  (*trophy_unlock)(int i);           /* unlock trophy i; the result comes as a notification */
+	const char *(*trophy_describe)(int i);  /* trophy i's description, or NULL */
 } menu_ops_t;
 
 /* Returns 0, or -1 if the XMB's widgets can't be used (then the menu never

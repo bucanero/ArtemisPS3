@@ -1,7 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Damián Parrino (bucanero)
 #---------------------------------------------------------------------------------
 # Artemis PS3 PRX (VSH plugin), PSL1GHT build.  `make' builds
 #   out/artemis_ps3.sprx   the signed, padded plugin the GUI loads into the XMB
 #   out/artemis_ps3.prx    the module before signing
+#   agent/out/artemis_trophy.sprx  the trophy agent (agent/), which the plugin
+#                          loads into the running game for the Trophies screen
 # (in out/: artemis_ps3.sprx/.prx next to this Makefile are the original
 # r5 binaries, kept in git)
 # Needs a PSL1GHT with PRX support (prxgen, lv2-prx.ld, libvsh) and
@@ -66,6 +70,7 @@ $(BUILD):
 	@[ -d $@ ] || mkdir -p $@
 	@[ -d out ] || mkdir -p out
 	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+	@$(MAKE) --no-print-directory -C agent
 
 test:
 	@$(MAKE) --no-print-directory -C tests
@@ -73,6 +78,7 @@ test:
 clean:
 	@echo clean ...
 	@rm -fr $(BUILD) $(OUTPUT).prx $(OUTPUT).prx.elf $(OUTPUT).sprx
+	@$(MAKE) --no-print-directory -C agent clean
 
 else
 
@@ -80,7 +86,7 @@ DEPENDS	:=	$(OFILES:.o=.d)
 
 all: $(OUTPUT).sprx
 
-$(OUTPUT).prx: $(OFILES) paf.o
+$(OUTPUT).prx: $(OFILES) paf.o vshcommon.o
 
 # Import stubs for the XMB's paf functions (paf/exports.h), built like
 # PSL1GHT's libvsh: the stubs and the import record, linked into one object.
@@ -94,6 +100,17 @@ paf.o: $(PLUGINDIR)/paf/exports.h $(PLUGINDIR)/paf/config.h
 	@$(CC) -w -iquote $(PLUGINDIR)/paf $(LIBPSL1GHT_INC) -S -m32 $(STUB_SRC)/libexport.c -o paf-libexport.s
 	@$(CC) -c paf-libexport.s -o paf-libexport.o
 	@$(PREFIX)ld -r paf-exports.o paf-libexport.o -o $@
+
+# vshcommon (vshcommon/exports.h): the notification with an icon, only used
+# with -DXMBUI_NOTIFY_ICON (else --gc-sections drops it, import record
+# included).  Not in PSL1GHT's libvsh; built the same way.
+vshcommon.o: $(PLUGINDIR)/vshcommon/exports.h $(PLUGINDIR)/vshcommon/config.h
+	@echo vshcommon stubs
+	@$(CC) $(MACHDEP) -mregnames -mcpu=cell -D__ASSEMBLY__ -Wa,-mcell -iquote $(PLUGINDIR)/vshcommon \
+		$(LIBPSL1GHT_INC) -c $(STUB_SRC)/exports.S -o vshcommon-exports.o
+	@$(CC) -w -iquote $(PLUGINDIR)/vshcommon $(LIBPSL1GHT_INC) -S -m32 $(STUB_SRC)/libexport.c -o vshcommon-libexport.s
+	@$(CC) -c vshcommon-libexport.s -o vshcommon-libexport.o
+	@$(PREFIX)ld -r vshcommon-exports.o vshcommon-libexport.o -o $@
 
 -include $(DEPENDS)
 

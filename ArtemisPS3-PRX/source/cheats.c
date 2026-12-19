@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * The cheat list (cheats.h).  A code list is
  *
@@ -26,11 +28,21 @@ void cheats_free(void)
 {
 	int i;
 
-	for (i = 0; i < count; i++)
+	for (i = 0; i < count; i++) {
 		free(cheats[i].list);
+		backup_free(&cheats[i].backup);
+	}
 	free(cheats);
 	cheats = NULL;
 	count = 0;
+}
+
+void cheats_drop_backups(void)
+{
+	int i;
+
+	for (i = 0; i < count; i++)
+		backup_free(&cheats[i].backup);
 }
 
 int cheats_count(void) { return count; }
@@ -172,6 +184,7 @@ static void add_cheat(const char *name, size_t name_len, int constant, const cha
 {
 	cheat_t *c = &cheats[count];
 
+	memset(&c->backup, 0, sizeof(c->backup));
 	if (name_len > 0xFFFF)
 		name_len = 0xFFFF;
 	/* name \n 1 \n body (code lines, then the "#" line) */

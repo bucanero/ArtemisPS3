@@ -59,8 +59,12 @@ ArtemisPS3-PRX/build/
 ArtemisPS3-PRX/artemis_ps3.prx.elf
 ArtemisPS3-PRX/tests/ncl_test
 ArtemisPS3-PRX/tests/cheats_test
+ArtemisPS3-PRX/tests/backup_test
 ArtemisPS3-PRX/tests/*.dSYM/
 ArtemisPS3-PRX/tests/ncl_diff
 ArtemisPS3-PRX/out/
 # built by "make plugin" (ArtemisPS3-GUI) from ArtemisPS3-PRX
 ArtemisPS3-GUI/pkgfiles/USRDIR/artemis_ps3.sprx
+ArtemisPS3-GUI/pkgfiles/USRDIR/artemis_trophy.sprx
+ArtemisPS3-PRX/agent/build/
+ArtemisPS3-PRX/agent/out/

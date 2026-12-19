@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
  * xmb_call(desc32, a1, ..., a7): call an XMB function through its 32-bit
  * function descriptor { u32 entry, u32 toc } (a vtable entry, an export).
