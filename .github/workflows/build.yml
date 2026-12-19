@@ -15,11 +15,12 @@ jobs:
     - name: Set env vars
       run: |
         echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_ENV
-        sudo apt-get update
-        sudo apt-get -y install autoconf automake bison flex gcc libelf-dev make texinfo patch zlib1g-dev libtool-bin pkg-config libgmp-dev libssl-dev zip
 
       # Pre-built SDK: the newest ps3dev/ps3dev nightly (a pre-release) with a
       # package for this runner: GCC 13 toolchain, PSL1GHT and portlibs.
+      # Needs nightly-2026-12-18 or later: PSL1GHT with PRX modules, libvsh,
+      # libsystrophy, sysutil/trophy.h and make_sprx --game, and the tiny3d
+      # and spu_soundlib fixes for GCC 13.
     - name: Download PS3DEV SDK
       env:
         GH_TOKEN: ${{ github.token }}
@@ -45,25 +46,8 @@ jobs:
         echo "PORTLIBS=${GITHUB_WORKSPACE}/ps3dev/portlibs/ppu" >> $GITHUB_ENV
         echo "${GITHUB_WORKSPACE}/ps3dev/bin:${GITHUB_WORKSPACE}/ps3dev/ppu/bin:${GITHUB_WORKSPACE}/ps3dev/spu/bin" >> $GITHUB_PATH
 
-      # Newer than the SDK nightly, until a nightly includes them:
-      # - PSL1GHT master: PRX module support and libvsh (the plugin),
-      #   libsystrophy and sysutil/trophy.h (the trophy agent);
-      # - tiny3d: aligned stores to RSX memory (GCC 13 builds hang on a PS3
-      #   without it);
-      # - ps3soundlib: 128-byte aligned SPU voice buffer (sound thread spins
-      #   and the app hangs on exit without it).
-    - name: Update PSL1GHT, tiny3d and spu_soundlib
-      run: |
-        git clone --depth 1 https://github.com/ps3dev/PSL1GHT.git
-        git clone --depth 1 https://github.com/wargio/tiny3d.git
-        git clone --depth 1 https://github.com/wargio/ps3soundlib.git
-        make -C PSL1GHT install-ctrl
-        make -C PSL1GHT
-        make -C PSL1GHT install
-        make -C tiny3d/lib install
-        make -C ps3soundlib/libs/spu_soundlib install
-
-      # dbglogger comes with the SDK; ps3mapi-lib's VSH link library is newer.
+      # ps3mapi-lib is not in the SDK (the plugin's PS3MAPI calls and the
+      # GUI's VSH link).
     - name: Install ps3mapi-lib
       run: |
         git clone --depth 1 https://github.com/bucanero/ps3mapi-lib.git
