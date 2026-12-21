@@ -140,7 +140,7 @@ int menu_options_maxopt = 0;
 int * menu_options_maxsel;
 int * menu_options_selections;
 
-const char * VERSION = "r6.4";              //Artemis PS3 version (about menu)
+const char * VERSION = "r7.0";              //Artemis PS3 version (about menu)
 const int MENU_TITLE_OFF = 30;              //Offset of menu title text from menu mini icon
 const int MENU_ICON_OFF = 70;               //X Offset to start printing menu mini icon
 const int MENU_ANI_MAX = 0x80;              //Max animation number
@@ -168,7 +168,7 @@ const char * menu_main_description = "PlayStation 3 Hacking System";
 const char * menu_about_strings[] = { "Berion", "Designer",
 									"NzV", "PS3MAPI",
 									"Dnawrkshp", "Programmer",
-									"Bucanero", "Network code",
+									"Bucanero", "Network / Plugins",
 									NULL, NULL };
 
 const char * menu_about_strings_project[] = { "Lazy Bastard", "Project Founder",
