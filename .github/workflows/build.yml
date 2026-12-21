@@ -4,7 +4,7 @@ on: [ push, pull_request, workflow_dispatch ]
 
 jobs:
   build_pkg:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
 
     - name: Checkout
@@ -12,68 +12,36 @@ jobs:
       with:
         fetch-depth: 1
 
-    - name: Set env vars
+    - name: Checkout Dependecies
       run: |
-        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_ENV
-        sudo apt-get update
-        sudo apt-get -y install autoconf automake bison flex gcc libelf-dev make texinfo patch zlib1g-dev libtool-bin pkg-config libgmp-dev libssl-dev zip
+        git clone https://github.com/bucanero/dbglogger.git       --depth 1
+        git clone https://github.com/bucanero/ps3mapi-lib.git     --depth 1
 
-      # Pre-built SDK: the newest ps3dev/ps3dev nightly (a pre-release) with a
-      # package for this runner: GCC 13 toolchain, PSL1GHT and portlibs.
-    - name: Download PS3DEV SDK
-      env:
-        GH_TOKEN: ${{ github.token }}
+    - name: Set env vars
+      id: slug
       run: |
-        set -euo pipefail
-        asset="ps3dev-linux-${{ runner.arch }}.tar.gz"
-        release=$(gh api repos/ps3dev/ps3dev/releases --jq "
-          map(select(.prerelease and (.draft | not)))
-          | sort_by(.published_at) | reverse
-          | map(select(any(.assets[]; .name == \"$asset\")))
-          | .[0] // empty
-          | \"\\(.tag_name) \\(.assets[] | select(.name == \"$asset\") | .browser_download_url)\"")
-        if [ -z "$release" ]; then
-          echo "::error::no ps3dev/ps3dev pre-release has $asset"
-          exit 1
-        fi
-        set -- $release
-        echo "Using ps3dev $1: $2"
-        curl -fsSL "$2" | tar xz -C ./
-        ./ps3dev/ppu/bin/ppu-gcc --version | head -1
+        echo "::set-output name=sha8::$(echo ${GITHUB_SHA} | cut -c1-8)"
+        echo "pkg_file=ArtemisPS3-GUI/ArtemisPS3-GUI.pkg" >> $GITHUB_ENV
+        sudo apt install python2.7
+
+      # using pre-compiled sdk
+    - name: Download PSL1GHT Toolchain
+      run: |
+        curl -sL https://github.com/bucanero/ps3toolchain/releases/download/ubuntu-latest-fad3b5fb/ps3dev-ubuntu-latest-2020-08-31.tar.gz | tar xvz -C ./
         echo "PS3DEV=${GITHUB_WORKSPACE}/ps3dev" >> $GITHUB_ENV
         echo "PSL1GHT=${GITHUB_WORKSPACE}/ps3dev" >> $GITHUB_ENV
-        echo "PORTLIBS=${GITHUB_WORKSPACE}/ps3dev/portlibs/ppu" >> $GITHUB_ENV
-        echo "${GITHUB_WORKSPACE}/ps3dev/bin:${GITHUB_WORKSPACE}/ps3dev/ppu/bin:${GITHUB_WORKSPACE}/ps3dev/spu/bin" >> $GITHUB_PATH
 
-      # Newer than the SDK nightly, until a nightly includes them:
-      # - PSL1GHT master: PRX module support and libvsh (the plugin);
-      # - tiny3d: aligned stores to RSX memory (GCC 13 builds hang on a PS3
-      #   without it);
-      # - ps3soundlib: 128-byte aligned SPU voice buffer (sound thread spins
-      #   and the app hangs on exit without it).
-    - name: Update PSL1GHT, tiny3d and spu_soundlib
-      run: |
-        git clone --depth 1 https://github.com/ps3dev/PSL1GHT.git
-        git clone --depth 1 https://github.com/wargio/tiny3d.git
-        git clone --depth 1 https://github.com/wargio/ps3soundlib.git
-        make -C PSL1GHT install-ctrl
-        make -C PSL1GHT
-        make -C PSL1GHT install
-        make -C tiny3d/lib install
-        make -C ps3soundlib/libs/spu_soundlib install
-
-      # dbglogger comes with the SDK; ps3mapi-lib's VSH link library is newer.
-    - name: Install ps3mapi-lib
-      run: |
-        git clone --depth 1 https://github.com/bucanero/ps3mapi-lib.git
-        make -C ps3mapi-lib
-        make -C ps3mapi-lib install
-
-    - name: Build Artemis plugin
-      working-directory: ArtemisPS3-PRX
+    - name: Install dbglogger
+      working-directory: dbglogger
       run: |
         make
-        ls -l out/artemis_ps3.sprx
+        make install
+
+    - name: Install ps3mapi-lib
+      working-directory: ps3mapi-lib
+      run: |
+        make
+        make install
 
     - name: Build Artemis App Package
       working-directory: ArtemisPS3-GUI
@@ -84,8 +52,6 @@ jobs:
     - name: Push package artifact
       uses: actions/upload-artifact@v4
       with:
-        name: artemis-ps3-build_${{ env.sha8 }}
-        path: |
-          ArtemisPS3-GUI/ArtemisPS3-GUI.pkg
-          ArtemisPS3-PRX/out/artemis_ps3.sprx
+        name: artemis-ps3-build_${{ steps.slug.outputs.sha8 }}
+        path: ${{ env.pkg_file }}
         if-no-files-found: error

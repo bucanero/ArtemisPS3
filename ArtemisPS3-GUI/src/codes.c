@@ -1302,6 +1302,40 @@ int isCodeLineValid(char * line)
 }
 
 /*
+ * Function:        replace_str_count()
+ * File:            codes.c
+ * Project:         ArtemisPS3-GUI
+ * Description:     Returns the number of instances of substring found within buffer (specifically for Options)
+ * Arguments:
+ *	buffer:			String
+ *	substring:		Searched for within buffer
+ * Return:          Number of times the instance of substring occurs
+ */
+int replace_str_count(char *buffer, char *substring)
+{
+    if (!buffer || !substring)
+        return 0;
+    
+    int count = 0, inc = strlen(substring), len = strlen(buffer), off = 0;
+    const char *tmp = buffer;
+    while((off < len) && (tmp = strstr(tmp, substring)))
+    {
+        if (tmp[strlen(substring)] != 'Z')
+        {
+            count++;
+            tmp += inc;
+            off += inc;
+        }
+        else
+        {
+            while (off < len && tmp[0] == 'Z') { off++; tmp++; }
+        }
+    }
+    
+    return count;
+}
+
+/*
  * Function:        replace_str_id()
  * File:            codes.c
  * Project:         ArtemisPS3-GUI
@@ -1316,52 +1350,34 @@ char *replace_str_id(char *str, char *orig, char *rep)
 {
     if (!str || !orig || !rep)
         return str;
-
+        
     LOG("replace_str_id()");
-
-    /* A tag is a run of exactly strlen(orig) 'Z's: longer or shorter runs
-     * belong to other options and are left alone.  Count them, then build
-     * the result in a new buffer (the old code copied the string onto
-     * itself, which broke when rep was longer than orig). */
-    size_t id = strlen(orig), nrep = strlen(rep), len = strlen(str), i, run, out = 0;
-    int count = 0;
-
-    for (i = 0; i < len; i += run ? run : 1)
-    {
-        for (run = 0; str[i + run] == 'Z'; run++)
-            ;
-        if (run == id)
-            count++;
-    }
+    
+    char *p;
+    int index = 0, len = strlen(str), pass = 0, count = replace_str_count(str, orig);
     if (count <= 0)
         return str;
-
-    char *buffer = malloc(len - count * id + count * nrep + 1);
-    if (!buffer)
-        return str;
-
-    for (i = 0; i < len; )
+    char * buffer = calloc(1, (len + 1) + ((strlen(rep) - strlen(orig)) * count));
+    strcpy(buffer, str);
+    free (str);
+    
+    while (index < strlen(buffer))
     {
-        for (run = 0; str[i + run] == 'Z'; run++)
-            ;
-        if (run == id)
+        if(!(p = strstr(buffer + index, orig)))  // Is 'orig' even in 'str'?
+            break;
+        
+        if (p[strlen(rep)] != 'Z') 
         {
-            memcpy(buffer + out, rep, nrep);
-            out += nrep;
-            i += run;
+            strncpy(buffer, buffer, p-buffer); // Copy characters from 'str' start to 'orig' st$
+            buffer[p-buffer] = '\0';
+            
+            sprintf(buffer+(p-buffer), "%s%s", rep, p+strlen(orig));
         }
-        else if (run)
-        {
-            memcpy(buffer + out, str + i, run);
-            out += run;
-            i += run;
-        }
-        else
-            buffer[out++] = str[i++];
+        
+        index = (p - buffer) + strlen(rep);
+        pass++;
     }
-    buffer[out] = 0;
-
-    free(str);
+    
     return buffer;
 }
 
@@ -1470,10 +1486,11 @@ void ShrinkCode(char * buffer)
     //Strip multiline comments
     StripMultilineComments(buffer);
     
+    char * line = malloc(1000);
+    
+    //printf("----buffer = %s\n", buffer);
+    
     int x = 0, lineStart = 0, max = strlen(buffer);
-    char * line = malloc(max + 1);      // a line can be as long as the whole code
-    if (!line)
-        return;
     while (x < max)
     {
         if (buffer[x] == '\n')

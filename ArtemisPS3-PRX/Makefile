@@ -1,100 +1,54 @@
-#---------------------------------------------------------------------------------
-# Artemis PS3 PRX (VSH plugin), PSL1GHT build.  `make' builds
-#   out/artemis_ps3.sprx   the signed, padded plugin the GUI loads into the XMB
-#   out/artemis_ps3.prx    the module before signing
-# (in out/: artemis_ps3.sprx/.prx next to this Makefile are the original
-# r5 binaries, kept in git)
-# Needs a PSL1GHT with PRX support (prxgen, lv2-prx.ld, libvsh) and
-# ps3mapi-lib installed in portlibs.  The Cell SDK build is Makefile.cellsdk.
-# `make test' builds and runs the code engine's tests on this computer.
-#---------------------------------------------------------------------------------
-.SUFFIXES:
-ifeq ($(strip $(PSL1GHT)),)
-$(error "Please set PSL1GHT in your environment. export PSL1GHT=<path>")
+CELL_MK_DIR = $(CELL_SDK)/samples/mk
+include $(CELL_MK_DIR)/sdk.makedef.mk
+
+BUILD_TYPE     	= release
+
+LIBSTUB_DIR		= ./lib
+PRX_DIR			= .
+INSTALL			= cp
+PEXPORTPICKUP		= ppu-lv2-prx-exportpickup
+PRX_LDFLAGS_EXTRA	= -L ./lib -Wl,--strip-unused-data
+
+CRT_HEAD                += $(shell ppu-lv2-gcc -print-file-name'='ecrti.o)
+CRT_HEAD                += $(shell ppu-lv2-gcc -print-file-name'='crtbegin.o)
+CRT_TAIL                += $(shell ppu-lv2-gcc -print-file-name'='crtend.o)
+CRT_HEAD                += $(shell ppu-lv2-gcc -print-file-name'='ecrtn.o)
+
+PPU_PRX_EXLIBS =	-lstdc_export_stub \
+          		 	-lsysPrxForUser_export_stub \
+             	 	-lvsh_export_stub \
+               		-lpaf_export_stub \
+               		-lvshmain_export_stub \
+               		-lvshtask_export_stub \
+              		-lallocator_export_stub \
+               		-lsdk_export_stub \
+               		-lxsetting_export_stub \
+               		-lsys_io_export_stub \
+               		-lpngdec_ppuonly_export_stub
+
+OBJS_DIR = obj
+PPU_SRCS = printf.c libc.c main.c ps3mapi_ps3_lib.c mem.c misc.c
+PPU_PRX_TARGET = artemis_ps3.prx
+PPU_PRX_LDFLAGS += $(PRX_LDFLAGS_EXTRA)
+PPU_PRX_STRIP_FLAGS = -s
+PPU_PRX_LDLIBS 	= $(PPU_PRX_EXLIBS) -lfs_stub -lnet_stub -lrtc_stub -lio_stub
+
+PPU_CFLAGS += -Os -ffunction-sections -fdata-sections -fno-builtin-printf -nodefaultlibs -std=gnu99 -Wno-shadow -Wno-unused-parameter
+
+ifeq ($(BUILD_TYPE), debug)
+PPU_CFLAGS += -DDEBUG -DDEBUG_FILE
 endif
 
-include $(PSL1GHT)/ppu_rules
+CLEANFILES = $(PRX_DIR)/$(PPU_SPRX_TARGET)
 
-TARGET		:=	artemis_ps3
-BUILD		:=	build
-SOURCES		:=	source
-INCLUDES	:=	source
+all:
+	$(MAKE) $(PPU_OBJS_DEPENDS)
+	$(PPU_PRX_STRIP) --strip-debug --strip-section-header $(PPU_PRX_TARGET)
+	#make_self_wc2 a -c -k04 -034100 -a1070000052000001 -s3.40.0 -x40 -z02 -o/d/mm/multiman/release/sec_pad.bin -p/d/mm/multiman/release/cap_flag.bin $(PPU_PRX_TARGET) $(PPU_SPRX_TARGET)
+	scetool -0 SELF -1 TRUE -s FALSE -2 04 -3 1070000052000001 -4 01000002 -5 APP -6 0003004000000000 -A 0001000000000000 -e $(PPU_PRX_TARGET) $(PPU_SPRX_TARGET)
+	
+include $(CELL_MK_DIR)/sdk.target.mk
 
-# -O2, not -Os: GCC 13 (PSL1GHT's) crashes on -Os here (an internal compiler
-# error in the PowerPC out-of-line register save/restore routines).
-CFLAGS		=	-O2 -Wall -mcpu=cell $(MACHDEP) $(INCLUDE) -I$(PORTLIBS)/include
-CXXFLAGS	=	$(CFLAGS)
-ASFLAGS		=	$(MACHDEP) $(INCLUDE)
 
-# -nostdlib: no newlib, no libgcc unless listed in LIBS, no start files.
-# --gc-sections: drop the parts of ps3mapi-lib (and our own code) that are
-# never called; VSH memory is small.
-LDFLAGS		=	$(MACHDEP) -nostdlib -Wl,--gc-sections -Wl,-Map,$(notdir $@).map
 
-# ps3mapi-lib (process memory), pads (the XMB's sys_io), lv2 calls, the XMB's
-# exports (libvsh: stdc, allocator, vshmain, vshtask), then libgcc
-LIBS		:=	-L$(PORTLIBS)/lib -lps3mapi -lio -llv2 -lvsh -lgcc
 
-# HEN/Cobra load a VSH plugin only if the file is at least as long as its SCE
-# header says (header + ELF size); a signed module is shorter, so pad it.
-SPRX_FLAGS	:=	--pad
-
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-
-export OUTPUT	:=	$(CURDIR)/out/$(TARGET)
-export PLUGINDIR	:=	$(CURDIR)
-export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
-export DEPSDIR	:=	$(CURDIR)/$(BUILD)
-export BUILDDIR	:=	$(CURDIR)/$(BUILD)
-
-CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.S)))
-
-export LD	:=	$(CC)
-
-export OFILES	:=	$(CFILES:.c=.o) $(SFILES:.S=.o)
-
-export INCLUDE	:=	$(foreach dir,$(INCLUDES), -I$(CURDIR)/$(dir)) \
-					$(LIBPSL1GHT_INC) \
-					-I$(CURDIR)/$(BUILD)
-
-export LIBPATHS	:=	$(LIBPSL1GHT_LIB)
-
-.PHONY: $(BUILD) clean test
-
-$(BUILD):
-	@[ -d $@ ] || mkdir -p $@
-	@[ -d out ] || mkdir -p out
-	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
-
-test:
-	@$(MAKE) --no-print-directory -C tests
-
-clean:
-	@echo clean ...
-	@rm -fr $(BUILD) $(OUTPUT).prx $(OUTPUT).prx.elf $(OUTPUT).sprx
-
-else
-
-DEPENDS	:=	$(OFILES:.o=.d)
-
-all: $(OUTPUT).sprx
-
-$(OUTPUT).prx: $(OFILES) paf.o
-
-# Import stubs for the XMB's paf functions (paf/exports.h), built like
-# PSL1GHT's libvsh: the stubs and the import record, linked into one object.
-# The plugin imports paf only from these, never from libvsh's paf.
-STUB_SRC	:=	$(PSL1GHT)/ppu/share/prx-stub
-
-paf.o: $(PLUGINDIR)/paf/exports.h $(PLUGINDIR)/paf/config.h
-	@echo paf stubs
-	@$(CC) $(MACHDEP) -mregnames -mcpu=cell -D__ASSEMBLY__ -Wa,-mcell -iquote $(PLUGINDIR)/paf \
-		$(LIBPSL1GHT_INC) -c $(STUB_SRC)/exports.S -o paf-exports.o
-	@$(CC) -w -iquote $(PLUGINDIR)/paf $(LIBPSL1GHT_INC) -S -m32 $(STUB_SRC)/libexport.c -o paf-libexport.s
-	@$(CC) -c paf-libexport.s -o paf-libexport.o
-	@$(PREFIX)ld -r paf-exports.o paf-libexport.o -o $@
-
--include $(DEPENDS)
-
-endif
