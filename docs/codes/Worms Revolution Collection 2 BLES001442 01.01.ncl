@@ -12,7 +12,7 @@ jgduff1
 ASM Time Chrono Never Increase
 0
 jgduff1
-0 01045354 60000000 
+0 01045354 60000000
 #
 Memory Unknown Code 1
 0

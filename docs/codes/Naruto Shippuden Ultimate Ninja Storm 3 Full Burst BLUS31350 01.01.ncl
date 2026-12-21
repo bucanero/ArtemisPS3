@@ -1,4 +1,4 @@
-1P Infinite Health,Cakra,Substitution 
+1P Infinite Health,Cakra,Substitution
 0
 Jordy_Indo
 0 0118AFC0 3F800155

@@ -5,14 +5,18 @@
 Memory Infinite Ammo
 0
 jgduff1
-0 30BEA6AC 0000003C /*Arcade Mode*/
-0 31ACF2D4 0000003C /*Story Mode*/
+/*Arcade Mode*/
+0 30BEA6AC 0000003C
+/*Story Mode*/
+0 31ACF2D4 0000003C
 #
 ASM Infinite Ammo
 0
 jgduff1
-0 0038DC80 60000000 /*Arcade Mode*/
-0 004DE494 7C003850 /*Story Mode*/
+/*Arcade Mode*/
+0 0038DC80 60000000
+/*Story Mode*/
+0 004DE494 7C003850
 #
 Memory No Reload + Infinite Grenade
 0
@@ -27,14 +31,18 @@ jgduff1
 Memory Infinite Health
 0
 jgduff1
-0 30BE9628 41100000 /*Arcade Mode*/
-0 31AAA238 43480000 /*Story Mode*/
+/*Arcade Mode*/
+0 30BE9628 41100000
+/*Story Mode*/
+0 31AAA238 43480000
 #
 ASM Infinite Health
 0
 jgduff1
-0 003E22C0 60000000 /*Arcade Mode*/
-0 004C65E4 C3C307F8 /*Story Mode*/
+/*Arcade Mode*/
+0 003E22C0 60000000
+/*Story Mode*/
+0 004C65E4 C3C307F8
 /*
 Big explosions can kill
 you.
@@ -43,22 +51,26 @@ you.
 Memory Max Score On 1 Kill
 0
 jgduff1
-0 3005BEA4 05F5E0FF /*Checkpoint Scores*/
+/*Checkpoint Scores*/
+0 3005BEA4 05F5E0FF
 0 30BEB020 00000001
 0 30BEB110 05F5E0FF
-0 3005C180 05F5E0FF /*Stage Complete Scores*/
-0 30BEB01C 05F5E0FF /*Stage Complete Scores*/
-0 3234BE38 05F5E0FF /*Stage Complete Scores*/
+/*Stage Complete Scores*/
+0 3005C180 05F5E0FF
+/*Stage Complete Scores*/
+0 30BEB01C 05F5E0FF
+/*Stage Complete Scores*/
+0 3234BE38 05F5E0FF
 #
 ASM Max Score On 1 Kill
 0
 jgduff1
-0 0038A540 913F0000 /*Checkpoint Scores*/
+/*Checkpoint Scores*/
+0 0038A540 913F0000
 0 0038A564 913F0008
-0 003C51A4 911B002C /*Stage Complete Scores*/
+/*Stage Complete Scores*/
+0 003C51A4 911B002C
 #
-
-
 /*Time Crisis 4*/
 
 
@@ -93,8 +105,6 @@ ASM Max Scores On 1 Kil
 jgduff1
 0 0017B71C 91BF0220
 #
-
-
 /*Deadstorm Pirates*/
 
 

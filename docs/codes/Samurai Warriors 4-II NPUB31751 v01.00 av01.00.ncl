@@ -22,7 +22,7 @@ Randy97Killa
 0 0088889C 4E800020
 0 000B3FB4 487D48D9
 #
-Max + Infinite Rage 
+Max + Infinite Rage
 0
 Randy97Killa
 0 00888878 C03C0040
@@ -58,7 +58,7 @@ jgduff1
 ASM Infinite Special Attack
 0
 jgduff1
-0 000E0774 60000000 
+0 000E0774 60000000
 #
 Memory Special Attack + Fury Instant Recharge
 0

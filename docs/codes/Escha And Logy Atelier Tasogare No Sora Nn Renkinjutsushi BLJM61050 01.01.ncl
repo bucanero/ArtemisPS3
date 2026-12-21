@@ -8,9 +8,12 @@ Atelier Escha & Logy Alchemists Of The Dusk Sky
 Infinite Items
 0
 games24.blog.fc2.com/blog-entry-181.html
-0 0024D814 60000000 /* In battle */
-0 00287130 60000000 /* Outside of battle */
-0 0024D714 7D054378 /* Synthesis */
+/* In battle */
+0 0024D814 60000000
+/* Outside of battle */
+0 00287130 60000000
+/* Synthesis */
+0 0024D714 7D054378
 #
 Infinite MP
 0

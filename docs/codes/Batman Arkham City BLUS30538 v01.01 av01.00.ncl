@@ -182,6 +182,7 @@ bungholio
 [Z]4120=10x;42C8=100x;447A=1000x[/Z]
 #
 Timers Never Decrease
+0
 0 005213DC 60000000
 /*
 Useful for the Cold Call

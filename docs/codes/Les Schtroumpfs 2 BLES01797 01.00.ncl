@@ -21,5 +21,5 @@ jgduff1
 ASM Infinite Health
 0
 jgduff1
-0 001A3AAC D08302AC 
+0 001A3AAC D08302AC
 #

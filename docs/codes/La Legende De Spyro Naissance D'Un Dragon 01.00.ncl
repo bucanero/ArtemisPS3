@@ -26,8 +26,8 @@ jgduff1
 ASM Max + Infinite Health On Change For Spyro
 0
 jgduff1
-0 004FDA7C 9043004C 
-0 004FE05C 903D004C 
+0 004FDA7C 9043004C
+0 004FE05C 903D004C
 #
 Memory Max + Infinite Health On Change For Cinder
 0

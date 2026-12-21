@@ -180,6 +180,7 @@ bungholio
 0 001D0140 499270E2
 #
 Spirit Chain Always Empty For Everyone Except You
+0
 0 019270E0 FC24186E
 0 019270E4 3D2001A9
 0 019270E8 8129C9F4
@@ -348,43 +349,6 @@ and 00391EDC.
 0 00391EDC C383030C lfs f28,0x030C(r3) = 0x01A9030C
 */
 #
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 HP Will Not Decrease At Break Soul
 0
 GuitarMan
@@ -444,22 +408,6 @@ GuitarMan
 0 0005A650 1FBDZ
 [Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 #
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 The Mess
 0
 tamae.2ch.net/test/read.cgi/gameurawaza/1395654864/710-n
@@ -591,7 +539,7 @@ Seoul movement
 Abc
 2016/08/29 (Monday) 20: 55: 39.84 ID: 0 RhLz 8 wh
 It is 789.
-Addition & correction · · ·
+Addition & correction Â· Â· Â·
 
 Soul gauge maximum value (8 gauge)
 0 001D3EAC 60000000
@@ -605,7 +553,7 @@ MAX by Seoul Changes
 0 001D0108 499D3EF8
 
 ? Because the experience value of different field exploration is not so much, the display may not be reflected
-Experience value should be doubled properly · · ·
+Experience value should be doubled properly Â· Â· Â·
 Differential exploration experience value x 2 (doubling at selection, not changing during departure, display reflected)
 0 001E080C 1C7E0002
 

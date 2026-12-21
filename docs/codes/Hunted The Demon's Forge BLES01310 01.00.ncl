@@ -8,6 +8,7 @@ It also affects enemies.
 */
 #
 ASM Die From 1 Hit
+0
 0 00BA9084 60000000
 0 00BA9C54 60000000
 0 00BA9CC4 60000000

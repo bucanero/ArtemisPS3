@@ -1,9 +1,12 @@
 Memory Infinite Health
 0
 jgduff1
-0 0082AAF4 0000199E /*In Map*/
-0 0082AAF8 0000199E /*In Map*/
-0 3441EF40 0000199E /*In Battle*/
+/*In Map*/
+0 0082AAF4 0000199E
+/*In Map*/
+0 0082AAF8 0000199E
+/*In Battle*/
+0 3441EF40 0000199E
 #
 ASM Character 1 Infinite Health
 0

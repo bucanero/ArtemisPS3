@@ -16,8 +16,10 @@ jgduff1
 Resources Never Decrease
 0
 jgduff1
-0 002B9E9C 30A50000 /*In Inventory*/
-0 002E3FA8 60000000 /*In game*/
+/*In Inventory*/
+0 002B9E9C 30A50000
+/*In game*/
+0 002E3FA8 60000000
 #
 Infinite Food
 0

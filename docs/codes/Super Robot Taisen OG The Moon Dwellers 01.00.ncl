@@ -175,6 +175,7 @@ nichecode.blog.fc2.com/blog-category-12.html
 0 008DE74C 3BA00001
 #
 All Units Weapon Gauge 999
+0
 0 002067B8 386003E7
 /*
 It will show when loading
@@ -258,8 +259,10 @@ nichecode.blog.fc2.com/blog-category-12.html
 Memory Total Number Of Abilities
 0
 nichecode.blog.fc2.com/blog-category-12.html
-0 300D0BD6 7F7F /* Fighting */
-0 300D0BFE 7F7F /* Range */
+/* Fighting */
+0 300D0BD6 7F7F
+/* Range */
+0 300D0BFE 7F7F
 /*
 Add 0x2 to the addresses
 to get to the next
@@ -274,8 +277,10 @@ the purchase screen.
 Memory Number Of Abilities Not Equipped
 0
 nichecode.blog.fc2.com/blog-category-12.html
-0 300D0AB2 7F7F /* Fighting */
-0 300D0ADA 7F7F /* Range */
+/* Fighting */
+0 300D0AB2 7F7F
+/* Range */
+0 300D0ADA 7F7F
 /*
 Add 0x2 to the addresses
 to get to the next

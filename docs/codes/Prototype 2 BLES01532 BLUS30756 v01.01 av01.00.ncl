@@ -43,40 +43,48 @@ bungholio
 0 00C855EC 7C630378
 0 00C855F0 B07DF000
 0 00C855F4 A06DF000
-0 00C855F8 70631000 /* Button Combo 1 */
+/* Button Combo 1 */
+0 00C855F8 70631000
 0 00C855FC A01DF008
 0 00C85600 B07DF008
-0 00C85604 2B831000 /* Button Combo 1 */
+/* Button Combo 1 */
+0 00C85604 2B831000
 0 00C85608 409E0018
 0 00C8560C 7F830040
 0 00C85610 419E0010
 0 00C85614 A07DF002
 0 00C85618 68630001
 0 00C8561C B07FF002
-0 00C85620 70632000 /* Button Combo 2 */
+/* Button Combo 2 */
+0 00C85620 70632000
 0 00C85624 A01DF00A
 0 00C85628 B07DF00A
-0 00C8562C 2B832000 /* Button Combo 2 */
+/* Button Combo 2 */
+0 00C8562C 2B832000
 0 00C85630 409E0018
 0 00C85634 7F830040
 0 00C85638 419E0010
 0 00C8563C A07DF002
 0 00C85640 68630002
 0 00C85644 B07FF002
-0 00C85648 70634000 /* Button Combo 3 */
+/* Button Combo 3 */
+0 00C85648 70634000
 0 00C8564C A01DF00C
 0 00C85650 B07DF00C
-0 00C85654 2B834000 /* Button Combo 3 */
+/* Button Combo 3 */
+0 00C85654 2B834000
 0 00C85658 409E0018
 0 00C8565C 7F830040
 0 00C85660 419E0010
 0 00C85664 A07DF002
 0 00C85668 68630004
 0 00C8566C B07FF002
-0 00C85670 70638000 /* Button Combo 4 */
+/* Button Combo 4 */
+0 00C85670 70638000
 0 00C85674 A01DF00E
 0 00C85678 B07DF00E
-0 00C8567C 2B838000 /* Button Combo 4 */
+/* Button Combo 4 */
+0 00C8567C 2B838000
 0 00C85680 409E0018
 0 00C85684 7F830040
 0 00C85688 419E0010
@@ -1585,321 +1593,637 @@ Finishers
 Requires either Armor 1 for level 1 or Helicopter level 1 for level 2.
 0 30902700 00000002
 
-0 309210B0 0F /* Claws 2 */
-0 309210B1 0F /* Claws 1 */
-0 309210B2 0F /*  */
-0 309210B3 0F /*  */
-0 309210B4 0F /* Whipfist 2 */
-0 309210B5 0F /* Whipfist 1 */
-0 309210B6 0F /* Claws 4 */
-0 309210B7 0F /* Claws 3 */
-0 309210B8 0F /* Blade 2 */
-0 309210B9 0F /* Blade 1 */
-0 309210BA 0F /* Whipfist 4 */
-0 309210BB 0F /* Whipfist 3 */
-0 309210BC 0F /* Tendrils 2 */
-0 309210BD 0F /* Tendrils 1 */
-0 309210BE 0F /* Blade 4 */
-0 309210BF 0F /* Blade 3 */
-0 309210C0 0F /* Hammerfist 2 */
-0 309210C1 0F /* Hammerfist 1 */
-0 309210C2 0F /* Tendrils 4 */
-0 309210C3 0F /* Tendrils 3 */
-0 309210C4 0F /*  */
-0 309210C5 0F /*  */
-0 309210C6 0F /* Hammerfist 4 */
-0 309210C7 0F /* Hammerfist 3 */
-0 309210C8 0F /*  */
-0 309210C9 0F /*  */
-0 309210CA 0F /*  */
-0 309210CB 0F /* Can do air dashes */
-0 309210CC 0F /* Seems identical to jumping higher 3, but I'd assume this must add some little change to jumping that I'm not noticing */
-0 309210CD 0F /* Can jump a little higher 3 */
-0 309210CE 0F /* Can jump a little higher 2 */
-0 309210CF 0F /* Can jump a little higher 1 */
-0 309210D0 0F /*  */
-0 309210D1 0F /*  */
-0 309210D2 0F /*  */
-0 309210D3 0F /*  */
-0 309210D4 0F /*  */
-0 309210D5 0F /*  */
-0 309210D6 0F /*  */
-0 309210D7 0F /*  */
-0 309210D8 0F /*  */
-0 309210D9 0F /*  */
-0 309210DA 0F /*  */
-0 309210DB 0F /*  */
-0 309210DC 0F /*  */
-0 309210DD 0F /*  */
-0 309210DE 0F /*  */
-0 309210DF 0F /*  */
-0 309210E0 0F /* 1 of these 4 changed after the alpha juggernaut scene, but changing them outside of the mission affected nothing */
-0 309210E1 0F /*  */
-0 309210E2 0F /*  */
-0 309210E3 0F /*  */
-0 309210E4 0F /*  */
-0 309210E5 0F /* Can finish tanks and apcs */
-0 309210E6 0F /* Can finish helicopters */
-0 309210E7 0F /*  */
-0 309210E8 0F /* Helicopters 3 */
-0 309210E9 0F /* Helicopters 2 */
-0 309210EA 0F /* Helicopters 1, which also unlocks Finishers to level 2 under Evolution. */
-0 309210EB 0F /*  */
-0 309210EC 0F /* Armor 3 */
-0 309210ED 0F /* Armor 2 */
-0 309210EE 0F /* Armor 1, which also unlocks Finishers to level 1 under Evolution. */
-0 309210EF 0F /* Helicopters 4 */
-0 309210F0 0F /* Rifles 3 */
-0 309210F1 0F /* Rifles 2 */
-0 309210F2 0F /* Rifles 1 */
-0 309210F3 0F /* Armor 4 */
-0 309210F4 0F /*  */
-0 309210F5 0F /* Launchers 3 */
-0 309210F6 0F /* Launchers 2 */
-0 309210F7 0F /* Launchers 1 */
-0 309210F8 0F /* Pack Leader 3 */
-0 309210F9 0F /* Pack Leader 2 */
-0 309210FA 0F /* Pack Leader 1 */
-0 309210FB 0F /*  */
-0 309210FC 0F /* Bio-Bomb 2 */
-0 309210FD 0F /* Bio-Bomb 1 */
-0 309210FE 0F /* Pack Leader 5 */
-0 309210FF 0F /* Pack Leader 4 */
-0 30921100 0F /* Unlocks Mass in Evolution */
-0 30921101 0F /* Bio-Bomb 5 */
-0 30921102 0F /* Bio-Bomb 4 */
-0 30921103 0F /* Bio-Bomb 3 */
-0 30921104 0F /* Shields 2 */
-0 30921105 0F /* Shields 1 */
-0 30921106 0F /* Can weaponize tanks and apcs */
-0 30921107 0F /* Can weaponize helicopters */
-0 30921108 0F /*  */
-0 30921109 0F /* Can change between normal Heller, mutated Heller, and your disguise */
-0 3092110A 0F /* Can do stealth consuming around soldiers, otherwise you do a normal grab and immediately alert them */
-0 3092110B 0F /*  */
-0 3092110C 0F /* Can grab and consume things you have grabbed, and button display appears while holding something, and the buttons appear when you can consume large enemies like brawlers so you can consume them */
-0 3092110D 0F /* Can run up buildings */
-0 3092110E 0F /*  */
-0 3092110F 0F /*  */
-0 30921110 0F /* Can grab, throw, and Bio-Bomb enemies, but not consume them */
-0 30921111 0F /* Can do air glides */
-0 30921112 0F /* Can run, but not up buildings */
-0 30921113 0F /* Can do small jumps */
-0 30921114 0F /*  */
-0 30921115 0F /*  */
-0 30921116 0F /*  */
-0 30921117 0F /* Can grab things and hijack helicopters */
-0 30921118 0F /* Offensive Mutation Melee Expert */
-0 30921119 0F /* Offensive Mutation Death From Above */
-0 3092111A 0F /*  */
-0 3092111B 0F /*  */
-0 3092111C 0F /* Offensive Mutation Good Little Soldier */
-0 3092111D 0F /* Offensive Mutation Strike Force */
-0 3092111E 0F /* Offensive Mutation Devastatingly Beautiful */
-0 3092111F 0F /* Offensive Mutation Rocket Arm */
-0 30921120 0F /*  */
-0 30921121 0F /* Offensive Mutation Revenge Boost */
-0 30921122 0F /* Offensive Mutation Darwinism */
-0 30921123 0F /* Offensive Mutation Heller's Angels */
-0 30921124 0F /* Locomotion Mutation God Speed */
-0 30921125 0F /* Locomotion Mutation Dashing */
-0 30921126 0F /* Locomotion Mutation Jumpy */
-0 30921127 0F /*  */
-0 30921128 0F /*  */
-0 30921129 0F /* Locomotion Mutation Extra Dashing */
-0 3092112A 0F /* Locomotion Mutation Jet Propulsion */
-0 3092112B 0F /* Locomotion Mutation Cheetah */
-0 3092112C 0F /* Defensive Mutation Shields Up */
-0 3092112D 0F /* Defensive Mutation Hard Boiled */
-0 3092112E 0F /* Defensive Mutation Bulletproof */
-0 3092112F 0F /*  */
-0 30921130 0F /*  */
-0 30921131 0F /* Defensive Mutation Healthy Appetite */
-0 30921132 0F /* Defensive Mutation Impaler */
-0 30921133 0F /* Defensive Mutation Personal Space1 */
-0 30921134 0F /* Predator Mutation Hungry Boy */
-0 30921135 0F /* Predator Mutation Inconspicuous */
-0 30921136 0F /* Predator Mutation Protein Boost */
-0 30921137 0F /*  */
-0 30921138 0F /* Predator Mutation Speedy Recovery */
-0 30921139 0F /* Predator Mutation The Big Bang */
-0 3092113A 0F /* Predator Mutation Mass-terful Strikes */
-0 3092113B 0F /* Predator Mutation Submission Specialist */
-0 3092113C 0F /* Power Specialist Mutation Jungle Cat */
-0 3092113D 0F /* Power Specialist Mutation Eventful Horizon */
-0 3092113E 0F /*  */
-0 3092113F 0F /*  */
-0 30921140 0F /*  */
-0 30921141 0F /* Power Specialist Mutation Twisted */
-0 30921142 0F /* Power Specialist Mutation Spiked Punch */
-0 30921143 0F /* Power Specialist Mutation Go Ballistic */
-0 30921144 0F /* 1 of these 4 changed after the alpha juggernaut scene, but changing them outside of the mission affected nothing */
-0 30921145 0F /*  */
-0 30921146 0F /*  */
-0 30921147 0F /*  */
-0 30921148 0F /*  */
-0 30921149 0F /*  */
-0 3092114A 0F /*  */
-0 3092114B 0F /*  */
-0 3092114C 0F /*  */
-0 3092114D 0F /*  */
-0 3092114E 0F /* Can jump higher, and while running you will automcatically jump over vehicles when running into them */
-0 3092114F 0F /*  */
-0 30921150 0F /*  */
-0 30921151 0F /*  */
-0 30921152 0F /*  */
-0 30921153 0F /*  */
-0 30921154 0F /*  */
-0 30921155 0F /*  */
-0 30921156 0F /*  */
-0 30921157 0F /*  */
-0 30921158 0F /*  */
-0 30921159 0F /*  */
-0 3092115A 0F /*  */
-0 3092115B 0F /*  */
-0 3092115C 0F /*  */
-0 3092115D 0F /*  */
-0 3092115E 0F /*  */
-0 3092115F 0F /*  */
-0 30921160 0F /*  */
-0 30921161 0F /*  */
-0 30921162 0F /*  */
-0 30921163 0F /*  */
-0 30921164 0F /*  */
-0 30921165 0F /*  */
-0 30921166 0F /*  */
-0 30921167 0F /*  */
-0 30921168 0F /*  */
-0 30921169 0F /*  */
-0 3092116A 0F /*  */
-0 3092116B 0F /*  */
-0 3092116C 0F /*  */
-0 3092116D 0F /*  */
-0 3092116E 0F /*  */
-0 3092116F 0F /*  */
-0 30921170 0F /*  */
-0 30921171 0F /*  */
-0 30921172 0F /*  */
-0 30921173 0F /*  */
-0 30921174 0F /*  */
-0 30921175 0F /*  */
-0 30921176 0F /*  */
-0 30921177 0F /*  */
-0 30921178 0F /*  */
-0 30921179 0F /*  */
-0 3092117A 0F /*  */
-0 3092117B 0F /*  */
-0 3092117C 0F /*  */
-0 3092117D 0F /*  */
-0 3092117E 0F /*  */
-0 3092117F 0F /*  */
-0 30921180 0F /*  */
-0 30921181 0F /*  */
-0 30921182 0F /*  */
-0 30921183 0F /*  */
-0 30921184 0F /*  */
-0 30921185 0F /*  */
-0 30921186 0F /*  */
-0 30921187 0F /*  */
-0 30921188 0F /*  */
-0 30921189 0F /*  */
-0 3092118A 0F /*  */
-0 3092118B 0F /*  */
-0 3092118C 0F /*  */
-0 3092118D 0F /*  */
-0 3092118E 0F /*  */
-0 3092118F 0F /*  */
-0 30921190 0F /*  */
-0 30921191 0F /*  */
-0 30921192 0F /*  */
-0 30921193 0F /*  */
-0 30921194 0F /*  */
-0 30921195 0F /*  */
-0 30921196 0F /*  */
-0 30921197 0F /*  */
-0 30921198 0F /*  */
-0 30921199 0F /*  */
-0 3092119A 0F /*  */
-0 3092119B 0F /*  */
-0 3092119C 0F /*  */
-0 3092119D 0F /*  */
-0 3092119E 0F /*  */
-0 3092119F 0F /*  */
-0 309211A0 0F /*  */
-0 309211A1 0F /*  */
-0 309211A2 0F /*  */
-0 309211A3 0F /*  */
-0 309211A4 0F /*  */
-0 309211A5 0F /*  */
-0 309211A6 0F /*  */
-0 309211A7 0F /*  */
-0 309211A8 0F /*  */
-0 309211A9 0F /*  */
-0 309211AA 0F /*  */
-0 309211AB 0F /*  */
-0 309211AC 0F /*  */
-0 309211AD 0F /*  */
-0 309211AE 0F /*  */
-0 309211AF 0F /*  */
-0 309211B0 0F /*  */
-0 309211B1 0F /*  */
-0 309211B2 0F /*  */
-0 309211B3 0F /*  */
-0 309211B4 0F /*  */
-0 309211B5 0F /*  */
-0 309211B6 0F /*  */
-0 309211B7 0F /*  */
-0 309213F0 0F /*  */
-0 309213F1 0F /*  */
-0 309213F2 0F /*  */
-0 309213F3 0F /*  */
-0 309213F4 0F /*  */
-0 309213F5 0F /*  */
-0 309213F6 0F /*  */
-0 309213F7 0F /*  */
-0 309213F8 0F /*  */
-0 309213F9 0F /*  */
-0 309213FA 0F /*  */
-0 309213FB 0F /*  */
-0 309213FC 0F /*  */
-0 309213FD 0F /*  */
-0 309213FE 0F /*  */
-0 309213FF 0F /*  */
-0 30921400 0F /*  */
-0 30921401 0F /* Radnet Rewards Themes Heller */
-0 30921402 0F /*  */
-0 30921403 0F /*  */
-0 30921404 0F /* Radnet Rewards Themes Blackwatch */
-0 30921405 0F /* Radnet Rewards Themes Welcome To NYZ */
-0 30921406 0F /* Radnet Rewards Themes You Have Been Warned */
-0 30921407 0F /* Radnet Rewards Themes Heller Vs Mercer */
-0 30921408 0F /* Radnet Rewards Force Multipliers Anti Gravity Field */
-0 30921409 0F /* Radnet Rewards Force Multipliers Air Time */
-0 3092140A 0F /* Radnet Rewards Force Multipliers Chaos Creator */
-0 3092140B 0F /* Radnet Rewards Force Multipliers Warp Vortex */
-0 3092140C 0F /* Radnet Rewards Force Multipliers Shockwave */
-0 3092140D 0F /* Radnet Rewards Force Multipliers Weapon Boomstick */
-0 3092140E 0F /* Radnet Rewards Force Multipliers Weapon Grenade Launcher */
-0 3092140F 0F /* Radnet Rewards Force Multipliers Medusa's Wrath, and it changed when I commanded 2 juggernauts to attack a tank, but changing them outside of the mission affected nothing */
-0 30921410 0F /* Radnet Rewards Player Skins James Heller */
-0 30921411 0F /* Radnet Rewards Player Skins Armored Heller */
-0 30921412 0F /* Radnet Rewards Player Skins Infected Heller */
-0 30921413 0F /* Radnet Rewards Player Skins Infantry Heller */
-0 30921414 0F /* Radnet Rewards Player Skins Heller Test Subject */
-0 30921415 0F /* Radnet Rewards Player Skins Alex Mercer */
-0 30921416 0F /* Radnet Rewards Player Skins Zombie Mercer */
-0 30921417 0F /* Radnet Rewards Player Skins Agile Armor Alex Mercer */
-0 30921418 0F /* Radnet Rewards Preorder Incentives Butt Kicker */
-0 30921419 0F /* Radnet Rewards Preorder Incentives Flesh Cleaver */
-0 3092141A 0F /* Radnet Rewards Preorder Incentives Mercer Bullet-Dive */
-0 3092141B 0F /* Radnet Rewards Preorder Incentives Human Wrecking Ball */
-0 3092141C 0F /* Radnet Rewards Preorder Incentives Hardened Steel */
-0 3092141D 0F /*  */
-0 3092141E 0F /*  */
-0 3092141F 0F /*  */
-0 30921420 0F /*  */
-0 30921421 0F /*  */
-0 30921422 0F /*  */
-0 30921423 0F /*  */
+/* Claws 2 */
+0 309210B0 0F
+/* Claws 1 */
+0 309210B1 0F
+/*  */
+0 309210B2 0F
+/*  */
+0 309210B3 0F
+/* Whipfist 2 */
+0 309210B4 0F
+/* Whipfist 1 */
+0 309210B5 0F
+/* Claws 4 */
+0 309210B6 0F
+/* Claws 3 */
+0 309210B7 0F
+/* Blade 2 */
+0 309210B8 0F
+/* Blade 1 */
+0 309210B9 0F
+/* Whipfist 4 */
+0 309210BA 0F
+/* Whipfist 3 */
+0 309210BB 0F
+/* Tendrils 2 */
+0 309210BC 0F
+/* Tendrils 1 */
+0 309210BD 0F
+/* Blade 4 */
+0 309210BE 0F
+/* Blade 3 */
+0 309210BF 0F
+/* Hammerfist 2 */
+0 309210C0 0F
+/* Hammerfist 1 */
+0 309210C1 0F
+/* Tendrils 4 */
+0 309210C2 0F
+/* Tendrils 3 */
+0 309210C3 0F
+/*  */
+0 309210C4 0F
+/*  */
+0 309210C5 0F
+/* Hammerfist 4 */
+0 309210C6 0F
+/* Hammerfist 3 */
+0 309210C7 0F
+/*  */
+0 309210C8 0F
+/*  */
+0 309210C9 0F
+/*  */
+0 309210CA 0F
+/* Can do air dashes */
+0 309210CB 0F
+/* Seems identical to jumping higher 3, but I'd assume this must add some little change to jumping that I'm not noticing */
+0 309210CC 0F
+/* Can jump a little higher 3 */
+0 309210CD 0F
+/* Can jump a little higher 2 */
+0 309210CE 0F
+/* Can jump a little higher 1 */
+0 309210CF 0F
+/*  */
+0 309210D0 0F
+/*  */
+0 309210D1 0F
+/*  */
+0 309210D2 0F
+/*  */
+0 309210D3 0F
+/*  */
+0 309210D4 0F
+/*  */
+0 309210D5 0F
+/*  */
+0 309210D6 0F
+/*  */
+0 309210D7 0F
+/*  */
+0 309210D8 0F
+/*  */
+0 309210D9 0F
+/*  */
+0 309210DA 0F
+/*  */
+0 309210DB 0F
+/*  */
+0 309210DC 0F
+/*  */
+0 309210DD 0F
+/*  */
+0 309210DE 0F
+/*  */
+0 309210DF 0F
+/* 1 of these 4 changed after the alpha juggernaut scene, but changing them outside of the mission affected nothing */
+0 309210E0 0F
+/*  */
+0 309210E1 0F
+/*  */
+0 309210E2 0F
+/*  */
+0 309210E3 0F
+/*  */
+0 309210E4 0F
+/* Can finish tanks and apcs */
+0 309210E5 0F
+/* Can finish helicopters */
+0 309210E6 0F
+/*  */
+0 309210E7 0F
+/* Helicopters 3 */
+0 309210E8 0F
+/* Helicopters 2 */
+0 309210E9 0F
+/* Helicopters 1, which also unlocks Finishers to level 2 under Evolution. */
+0 309210EA 0F
+/*  */
+0 309210EB 0F
+/* Armor 3 */
+0 309210EC 0F
+/* Armor 2 */
+0 309210ED 0F
+/* Armor 1, which also unlocks Finishers to level 1 under Evolution. */
+0 309210EE 0F
+/* Helicopters 4 */
+0 309210EF 0F
+/* Rifles 3 */
+0 309210F0 0F
+/* Rifles 2 */
+0 309210F1 0F
+/* Rifles 1 */
+0 309210F2 0F
+/* Armor 4 */
+0 309210F3 0F
+/*  */
+0 309210F4 0F
+/* Launchers 3 */
+0 309210F5 0F
+/* Launchers 2 */
+0 309210F6 0F
+/* Launchers 1 */
+0 309210F7 0F
+/* Pack Leader 3 */
+0 309210F8 0F
+/* Pack Leader 2 */
+0 309210F9 0F
+/* Pack Leader 1 */
+0 309210FA 0F
+/*  */
+0 309210FB 0F
+/* Bio-Bomb 2 */
+0 309210FC 0F
+/* Bio-Bomb 1 */
+0 309210FD 0F
+/* Pack Leader 5 */
+0 309210FE 0F
+/* Pack Leader 4 */
+0 309210FF 0F
+/* Unlocks Mass in Evolution */
+0 30921100 0F
+/* Bio-Bomb 5 */
+0 30921101 0F
+/* Bio-Bomb 4 */
+0 30921102 0F
+/* Bio-Bomb 3 */
+0 30921103 0F
+/* Shields 2 */
+0 30921104 0F
+/* Shields 1 */
+0 30921105 0F
+/* Can weaponize tanks and apcs */
+0 30921106 0F
+/* Can weaponize helicopters */
+0 30921107 0F
+/*  */
+0 30921108 0F
+/* Can change between normal Heller, mutated Heller, and your disguise */
+0 30921109 0F
+/* Can do stealth consuming around soldiers, otherwise you do a normal grab and immediately alert them */
+0 3092110A 0F
+/*  */
+0 3092110B 0F
+/* Can grab and consume things you have grabbed, and button display appears while holding something, and the buttons appear when you can consume large enemies like brawlers so you can consume them */
+0 3092110C 0F
+/* Can run up buildings */
+0 3092110D 0F
+/*  */
+0 3092110E 0F
+/*  */
+0 3092110F 0F
+/* Can grab, throw, and Bio-Bomb enemies, but not consume them */
+0 30921110 0F
+/* Can do air glides */
+0 30921111 0F
+/* Can run, but not up buildings */
+0 30921112 0F
+/* Can do small jumps */
+0 30921113 0F
+/*  */
+0 30921114 0F
+/*  */
+0 30921115 0F
+/*  */
+0 30921116 0F
+/* Can grab things and hijack helicopters */
+0 30921117 0F
+/* Offensive Mutation Melee Expert */
+0 30921118 0F
+/* Offensive Mutation Death From Above */
+0 30921119 0F
+/*  */
+0 3092111A 0F
+/*  */
+0 3092111B 0F
+/* Offensive Mutation Good Little Soldier */
+0 3092111C 0F
+/* Offensive Mutation Strike Force */
+0 3092111D 0F
+/* Offensive Mutation Devastatingly Beautiful */
+0 3092111E 0F
+/* Offensive Mutation Rocket Arm */
+0 3092111F 0F
+/*  */
+0 30921120 0F
+/* Offensive Mutation Revenge Boost */
+0 30921121 0F
+/* Offensive Mutation Darwinism */
+0 30921122 0F
+/* Offensive Mutation Heller's Angels */
+0 30921123 0F
+/* Locomotion Mutation God Speed */
+0 30921124 0F
+/* Locomotion Mutation Dashing */
+0 30921125 0F
+/* Locomotion Mutation Jumpy */
+0 30921126 0F
+/*  */
+0 30921127 0F
+/*  */
+0 30921128 0F
+/* Locomotion Mutation Extra Dashing */
+0 30921129 0F
+/* Locomotion Mutation Jet Propulsion */
+0 3092112A 0F
+/* Locomotion Mutation Cheetah */
+0 3092112B 0F
+/* Defensive Mutation Shields Up */
+0 3092112C 0F
+/* Defensive Mutation Hard Boiled */
+0 3092112D 0F
+/* Defensive Mutation Bulletproof */
+0 3092112E 0F
+/*  */
+0 3092112F 0F
+/*  */
+0 30921130 0F
+/* Defensive Mutation Healthy Appetite */
+0 30921131 0F
+/* Defensive Mutation Impaler */
+0 30921132 0F
+/* Defensive Mutation Personal Space1 */
+0 30921133 0F
+/* Predator Mutation Hungry Boy */
+0 30921134 0F
+/* Predator Mutation Inconspicuous */
+0 30921135 0F
+/* Predator Mutation Protein Boost */
+0 30921136 0F
+/*  */
+0 30921137 0F
+/* Predator Mutation Speedy Recovery */
+0 30921138 0F
+/* Predator Mutation The Big Bang */
+0 30921139 0F
+/* Predator Mutation Mass-terful Strikes */
+0 3092113A 0F
+/* Predator Mutation Submission Specialist */
+0 3092113B 0F
+/* Power Specialist Mutation Jungle Cat */
+0 3092113C 0F
+/* Power Specialist Mutation Eventful Horizon */
+0 3092113D 0F
+/*  */
+0 3092113E 0F
+/*  */
+0 3092113F 0F
+/*  */
+0 30921140 0F
+/* Power Specialist Mutation Twisted */
+0 30921141 0F
+/* Power Specialist Mutation Spiked Punch */
+0 30921142 0F
+/* Power Specialist Mutation Go Ballistic */
+0 30921143 0F
+/* 1 of these 4 changed after the alpha juggernaut scene, but changing them outside of the mission affected nothing */
+0 30921144 0F
+/*  */
+0 30921145 0F
+/*  */
+0 30921146 0F
+/*  */
+0 30921147 0F
+/*  */
+0 30921148 0F
+/*  */
+0 30921149 0F
+/*  */
+0 3092114A 0F
+/*  */
+0 3092114B 0F
+/*  */
+0 3092114C 0F
+/*  */
+0 3092114D 0F
+/* Can jump higher, and while running you will automcatically jump over vehicles when running into them */
+0 3092114E 0F
+/*  */
+0 3092114F 0F
+/*  */
+0 30921150 0F
+/*  */
+0 30921151 0F
+/*  */
+0 30921152 0F
+/*  */
+0 30921153 0F
+/*  */
+0 30921154 0F
+/*  */
+0 30921155 0F
+/*  */
+0 30921156 0F
+/*  */
+0 30921157 0F
+/*  */
+0 30921158 0F
+/*  */
+0 30921159 0F
+/*  */
+0 3092115A 0F
+/*  */
+0 3092115B 0F
+/*  */
+0 3092115C 0F
+/*  */
+0 3092115D 0F
+/*  */
+0 3092115E 0F
+/*  */
+0 3092115F 0F
+/*  */
+0 30921160 0F
+/*  */
+0 30921161 0F
+/*  */
+0 30921162 0F
+/*  */
+0 30921163 0F
+/*  */
+0 30921164 0F
+/*  */
+0 30921165 0F
+/*  */
+0 30921166 0F
+/*  */
+0 30921167 0F
+/*  */
+0 30921168 0F
+/*  */
+0 30921169 0F
+/*  */
+0 3092116A 0F
+/*  */
+0 3092116B 0F
+/*  */
+0 3092116C 0F
+/*  */
+0 3092116D 0F
+/*  */
+0 3092116E 0F
+/*  */
+0 3092116F 0F
+/*  */
+0 30921170 0F
+/*  */
+0 30921171 0F
+/*  */
+0 30921172 0F
+/*  */
+0 30921173 0F
+/*  */
+0 30921174 0F
+/*  */
+0 30921175 0F
+/*  */
+0 30921176 0F
+/*  */
+0 30921177 0F
+/*  */
+0 30921178 0F
+/*  */
+0 30921179 0F
+/*  */
+0 3092117A 0F
+/*  */
+0 3092117B 0F
+/*  */
+0 3092117C 0F
+/*  */
+0 3092117D 0F
+/*  */
+0 3092117E 0F
+/*  */
+0 3092117F 0F
+/*  */
+0 30921180 0F
+/*  */
+0 30921181 0F
+/*  */
+0 30921182 0F
+/*  */
+0 30921183 0F
+/*  */
+0 30921184 0F
+/*  */
+0 30921185 0F
+/*  */
+0 30921186 0F
+/*  */
+0 30921187 0F
+/*  */
+0 30921188 0F
+/*  */
+0 30921189 0F
+/*  */
+0 3092118A 0F
+/*  */
+0 3092118B 0F
+/*  */
+0 3092118C 0F
+/*  */
+0 3092118D 0F
+/*  */
+0 3092118E 0F
+/*  */
+0 3092118F 0F
+/*  */
+0 30921190 0F
+/*  */
+0 30921191 0F
+/*  */
+0 30921192 0F
+/*  */
+0 30921193 0F
+/*  */
+0 30921194 0F
+/*  */
+0 30921195 0F
+/*  */
+0 30921196 0F
+/*  */
+0 30921197 0F
+/*  */
+0 30921198 0F
+/*  */
+0 30921199 0F
+/*  */
+0 3092119A 0F
+/*  */
+0 3092119B 0F
+/*  */
+0 3092119C 0F
+/*  */
+0 3092119D 0F
+/*  */
+0 3092119E 0F
+/*  */
+0 3092119F 0F
+/*  */
+0 309211A0 0F
+/*  */
+0 309211A1 0F
+/*  */
+0 309211A2 0F
+/*  */
+0 309211A3 0F
+/*  */
+0 309211A4 0F
+/*  */
+0 309211A5 0F
+/*  */
+0 309211A6 0F
+/*  */
+0 309211A7 0F
+/*  */
+0 309211A8 0F
+/*  */
+0 309211A9 0F
+/*  */
+0 309211AA 0F
+/*  */
+0 309211AB 0F
+/*  */
+0 309211AC 0F
+/*  */
+0 309211AD 0F
+/*  */
+0 309211AE 0F
+/*  */
+0 309211AF 0F
+/*  */
+0 309211B0 0F
+/*  */
+0 309211B1 0F
+/*  */
+0 309211B2 0F
+/*  */
+0 309211B3 0F
+/*  */
+0 309211B4 0F
+/*  */
+0 309211B5 0F
+/*  */
+0 309211B6 0F
+/*  */
+0 309211B7 0F
+/*  */
+0 309213F0 0F
+/*  */
+0 309213F1 0F
+/*  */
+0 309213F2 0F
+/*  */
+0 309213F3 0F
+/*  */
+0 309213F4 0F
+/*  */
+0 309213F5 0F
+/*  */
+0 309213F6 0F
+/*  */
+0 309213F7 0F
+/*  */
+0 309213F8 0F
+/*  */
+0 309213F9 0F
+/*  */
+0 309213FA 0F
+/*  */
+0 309213FB 0F
+/*  */
+0 309213FC 0F
+/*  */
+0 309213FD 0F
+/*  */
+0 309213FE 0F
+/*  */
+0 309213FF 0F
+/*  */
+0 30921400 0F
+/* Radnet Rewards Themes Heller */
+0 30921401 0F
+/*  */
+0 30921402 0F
+/*  */
+0 30921403 0F
+/* Radnet Rewards Themes Blackwatch */
+0 30921404 0F
+/* Radnet Rewards Themes Welcome To NYZ */
+0 30921405 0F
+/* Radnet Rewards Themes You Have Been Warned */
+0 30921406 0F
+/* Radnet Rewards Themes Heller Vs Mercer */
+0 30921407 0F
+/* Radnet Rewards Force Multipliers Anti Gravity Field */
+0 30921408 0F
+/* Radnet Rewards Force Multipliers Air Time */
+0 30921409 0F
+/* Radnet Rewards Force Multipliers Chaos Creator */
+0 3092140A 0F
+/* Radnet Rewards Force Multipliers Warp Vortex */
+0 3092140B 0F
+/* Radnet Rewards Force Multipliers Shockwave */
+0 3092140C 0F
+/* Radnet Rewards Force Multipliers Weapon Boomstick */
+0 3092140D 0F
+/* Radnet Rewards Force Multipliers Weapon Grenade Launcher */
+0 3092140E 0F
+/* Radnet Rewards Force Multipliers Medusa's Wrath, and it changed when I commanded 2 juggernauts to attack a tank, but changing them outside of the mission affected nothing */
+0 3092140F 0F
+/* Radnet Rewards Player Skins James Heller */
+0 30921410 0F
+/* Radnet Rewards Player Skins Armored Heller */
+0 30921411 0F
+/* Radnet Rewards Player Skins Infected Heller */
+0 30921412 0F
+/* Radnet Rewards Player Skins Infantry Heller */
+0 30921413 0F
+/* Radnet Rewards Player Skins Heller Test Subject */
+0 30921414 0F
+/* Radnet Rewards Player Skins Alex Mercer */
+0 30921415 0F
+/* Radnet Rewards Player Skins Zombie Mercer */
+0 30921416 0F
+/* Radnet Rewards Player Skins Agile Armor Alex Mercer */
+0 30921417 0F
+/* Radnet Rewards Preorder Incentives Butt Kicker */
+0 30921418 0F
+/* Radnet Rewards Preorder Incentives Flesh Cleaver */
+0 30921419 0F
+/* Radnet Rewards Preorder Incentives Mercer Bullet-Dive */
+0 3092141A 0F
+/* Radnet Rewards Preorder Incentives Human Wrecking Ball */
+0 3092141B 0F
+/* Radnet Rewards Preorder Incentives Hardened Steel */
+0 3092141C 0F
+/*  */
+0 3092141D 0F
+/*  */
+0 3092141E 0F
+/*  */
+0 3092141F 0F
+/*  */
+0 30921420 0F
+/*  */
+0 30921421 0F
+/*  */
+0 30921422 0F
+/*  */
+0 30921423 0F
 */
 #

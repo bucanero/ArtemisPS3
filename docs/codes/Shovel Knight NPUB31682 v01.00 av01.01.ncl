@@ -41,8 +41,8 @@ It also affects enemies.
 ASM Infinite Health V2
 0
 jgduff1
-0 00282CF4 D03D0454 
-0 00282CE4 EC22E828 
+0 00282CF4 D03D0454
+0 00282CE4 EC22E828
 /*
 No details on whether
 this works or if it also

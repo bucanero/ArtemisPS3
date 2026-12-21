@@ -12,7 +12,7 @@ Infinite Ammo Usage
 Randy97Killa
 0 008916A0 3BE003E7
 #
-Infinite Ammo + No Reload + Infinite Grenades 
+Infinite Ammo + No Reload + Infinite Grenades
 0
 Randy97Killa
 0 00899304 38800000
@@ -29,7 +29,7 @@ Randy97Killa
 B 00010000 04000000
 B F8010090FBC10070FBE10078607E0000609F0000 F8010090FBC10070FBE10078607E00003BE003E7
 #
-AoB Infinite Ammo + No Reload + Infinite Grenades 
+AoB Infinite Ammo + No Reload + Infinite Grenades
 0
 Randy97Killa
 B 00010000 04000000

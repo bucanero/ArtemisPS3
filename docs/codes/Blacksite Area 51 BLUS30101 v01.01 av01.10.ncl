@@ -20,13 +20,13 @@ Randy97Killa
 Infinite Ammo + No Reload
 0
 Randy97Killa
-0 0005768C 48000008 
+0 0005768C 48000008
 0 000576AC 48000010
 #
 Infinite Grenades
 0
 Randy97Killa
-0 0067C484 48000060 
+0 0067C484 48000060
 0 0067C4BC 4800003C
 #
 AoB Infinite Health

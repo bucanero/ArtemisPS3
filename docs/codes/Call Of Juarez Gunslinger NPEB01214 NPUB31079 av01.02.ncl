@@ -7,7 +7,7 @@ Apply the code before the
 1st logo appears.
 */
 #
-Infinite Health 
+Infinite Health
 0
 Randy97Killa
 0 00AD8830 EC3F0828
@@ -36,7 +36,7 @@ Infinite Dynamite
 Randy97Killa
 0 00B60CA0 38600064
 #
-Max EXP On Gain 
+Max EXP On Gain
 0
 Randy97Killa
 0 00B2DE5C 81A3003C

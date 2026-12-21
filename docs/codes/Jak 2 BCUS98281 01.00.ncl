@@ -21,8 +21,12 @@ Dnawrkshp
 Infinite Ammo
 0
 Dnawrkshp
-0 20A38ED4 003C1C46 /*Blaster*/
-0 20A38ED8 003C1C46 /*Scatter Gun*/
-0 20A38EDC 003C1C46 /*Vulcan Barrel*/
-0 20A38EE0 003C1C46 /*Peace Maker*/
+/*Blaster*/
+0 20A38ED4 003C1C46
+/*Scatter Gun*/
+0 20A38ED8 003C1C46
+/*Vulcan Barrel*/
+0 20A38EDC 003C1C46
+/*Peace Maker*/
+0 20A38EE0 003C1C46
 #

@@ -3,7 +3,7 @@ Alternative Names
 PARAM.SFO
 /*
 Ratchet And Clank Future Armi Di Distruzione
-Ratchet And Clank Future Opération Destruction
+Ratchet And Clank Future OpÃ©ration Destruction
 Ratchet And Clank Future Tools Of Destruction
 */
 #

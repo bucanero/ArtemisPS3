@@ -17,8 +17,10 @@ Decrypt this file instead.
 Memory Infinite Health
 0
 jgduff1
-0 10BB2A3E 03E8 /*Numeric On Start Menu*/
-0 10CDCF96 03E8 /*On Game Bar Health*/
+/*Numeric On Start Menu*/
+0 10BB2A3E 03E8
+/*On Game Bar Health*/
+0 10CDCF96 03E8
 #
 ASM Infinite Health
 0
@@ -28,7 +30,8 @@ jgduff1
 Memory Max Level + Energy + Sub Energy On One Kill
 0
 jgduff1
-0 10B1A76C 00000BE5 /*Numeric On Start Menu*/
+/*Numeric On Start Menu*/
+0 10B1A76C 00000BE5
 0 11B87F7C 00000BE6
 #
 ASM Max Level + Energy + Sub Energy On One Kill

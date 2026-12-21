@@ -14,8 +14,10 @@ the same for both.
 Memory Infinite Ammo + No Reload
 0
 jgduff1
-0 35B6CE20 0000000A /*Reserve*/
-0 35C7ED24 00000003 /*In Clip*/
+/*Reserve*/
+0 35B6CE20 0000000A
+/*In Clip*/
+0 35C7ED24 00000003
 #
 ASM Reserve Ammo Never Decreases
 0

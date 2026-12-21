@@ -1,0 +1,81 @@
+name: Publish cheat codes
+
+# Publishes docs/ on GitHub Pages (https://bucanero.github.io/ArtemisPS3/),
+# with the files the Artemis GUI downloads generated from docs/codes:
+#   games.txt    the list of code files (Online Cheats menu)
+#   cheatdb.zip  every code file (Update Local Cheats)
+#   codes/*.ncl  each game's codes
+#
+# Needs Settings > Pages > Build and deployment > Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [ master ]
+    paths: [ 'docs/**', 'tools/check_codes.py', '.github/workflows/pages.yml' ]
+  pull_request:
+    paths: [ 'docs/**', 'tools/check_codes.py', '.github/workflows/pages.yml' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+    - name: Checkout
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 1
+
+      # errors: what breaks the GUI or makes it misread a file (see the
+      # script); warnings (codes that do nothing) are only listed
+    - name: Check the cheat files
+      run: python3 tools/check_codes.py --summary docs/codes
+
+    - name: Generate games.txt and cheatdb.zip
+      working-directory: docs
+      run: |
+        set -euo pipefail
+        (cd codes && ls -1 | LC_ALL=C sort) > games.txt
+        rm -f cheatdb.zip
+        (cd codes && zip -q -X ../cheatdb.zip *.*)
+        echo "$(wc -l < games.txt) code files"
+        unzip -l cheatdb.zip | tail -1
+
+    - name: Build site
+      uses: actions/jekyll-build-pages@v1
+      with:
+        source: ./docs
+        destination: ./_site
+
+    - name: Check generated files
+      run: |
+        test -s _site/games.txt
+        test -s _site/cheatdb.zip
+        test "$(ls _site/codes | wc -l)" -eq "$(wc -l < _site/games.txt)"
+
+    - name: Upload site
+      if: github.event_name != 'pull_request'
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./_site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4

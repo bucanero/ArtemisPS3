@@ -3,7 +3,7 @@ Max Money
 JorgeFFC
 0 3217B888 3B9AC9FF
 #
-Fang Max Tension 
+Fang Max Tension
 0
 JorgeFFC
 0 3217A008 000003E8
@@ -885,7 +885,7 @@ Super Speedy Challenge Clear Message
 Unknown
 0 0028EF2C 40820020
 #
-Fairy Max Lv Battle 
+Fairy Max Lv Battle
 0
 Unknown
 0 002A4458 409D0058

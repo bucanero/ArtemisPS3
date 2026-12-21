@@ -16,7 +16,8 @@ Max Items On Change Or Gain
 0
 Hiei-YYH
 0 002619F0 48000008
-0 00261B38 48000008 /* This line affects Skill Cards. */
+/* This line affects Skill Cards. */
+0 00261B38 48000008
 /*
 It also affects rented
 stuff in the story, and
@@ -85,7 +86,7 @@ Arcana Experience Multiplier (Vows And Friendship)
 0
 Hiei-YYH
 0 00549D2C 1C84Z
-[Z]10x=000A;100x=0064;1,000x=03E8;10,000x=2710[/Z]
+[Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 /*
 Only tested to x16 times,
 it boosts friendship
@@ -109,7 +110,7 @@ Money Gained Per Battle Multiplier
 0
 Hiei-YYH
 0 0073F81C 1C63Z
-[Z]10x=000A;100x=0064;1,000x=03E8;10,000x=2710[/Z]
+[Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 /*
 This one shows the amount gained after battle(already multiplied).
 */
@@ -371,7 +372,7 @@ AoB Arcana Experience Multiplier (Vows And Friendship)
 Hiei-YYH
 B 00010000 04000000
 B 8081001C5484043E7C632014B07E0008 8081001C1C84Z7C632014B07E0008
-[Z]10x=000A;100x=0064;1,000x=03E8;10,000x=2710[/Z]
+[Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 /*
 Only tested to x16 times,
 it boosts friendship
@@ -397,7 +398,7 @@ AoB Money Gained Per Battle Multiplier
 Hiei-YYH
 B 00010000 04000000
 B 4BB1BB8960000000809E0004 4BB1BB891C63Z809E0004
-[Z]10x=000A;100x=0064;1,000x=03E8;10,000x=2710[/Z]
+[Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 /*
 This one shows the amount gained after battle(already multiplied).
 */
