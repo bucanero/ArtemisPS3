@@ -11,6 +11,20 @@ This is a fork of [Dnawrkshp](https://github.com/Dnawrkshp/)'s [ArtemisPS3](http
  - **Online Cheat Database:** access to the latest cheats for over +2000 games online.
  - **Local Database Update:** download and update your local cheat database with the latest codes.
 
+It also comes with a new Artemis plugin, rewritten for the [PSL1GHT](https://github.com/ps3dev/PSL1GHT) SDK:
+
+ - **In-game cheat menu:** open the XMB in game (PS button) and press **L1+R1**. The menu is drawn
+   with the XMB's own widgets. From it you can attach to the game or detach, and switch each
+   cheat between `OFF`, `ON` (written once) and `CONST` (written every 100 ms).
+ - **Cheat restore:** turning a cheat `OFF` while attached puts the game's own values back.
+ - **Cheat files in game:** besides the codes picked in the GUI, the menu can load any of the
+   cheat files for the running game.
+ - **Trophies:** a Trophies screen lists the running game's trophies and their state, and can
+   unlock a trophy. A small agent (`artemis_trophy.sprx`) is loaded into the game for this.
+ - **Settings:** the GUI's options are saved as save data, so each PS3 user keeps their own.
+
+See [the menu notes](ArtemisPS3-PRX/MENU.md) for details on the menu and the Trophies screen.
+
 Download
 ----------
 Get a `.pkg` installer for the [latest version here][artemis_latest].
@@ -43,6 +57,10 @@ Status
 - [X] Access user codes
 - [ ] Allow for users to enter their own codes from Artemis
 - [X] Sorts codes and games alphabetically
+- [X] In-game cheat menu (XMB, L1+R1)
+- [X] Restore the game's values when a cheat is turned off
+- [X] Load cheat files for the running game from the menu
+- [X] Trophy list and unlocker
 
 
 Credits
@@ -53,7 +71,7 @@ Credits
     Dnawrkshp       -   Creator of ArtemisPS3-GUI and ArtemisPS3-PRX
     NzV             -   PS3MAPI (on which Artemis is dependant upon)
     PS2Dragon       -   Artemis Logo
-    Bucanero        -   Network code
+    Bucanero        -   Network code, PSL1GHT plugin, in-game menu, trophy unlocker
 	
 
 License
@@ -64,29 +82,31 @@ ArtemisPS3 is under the [MIT License](LICENSE), except the PSL1GHT plugin in
 is under the [GPL-3.0-or-later](ArtemisPS3-PRX/LICENSE); see
 [its README](ArtemisPS3-PRX/README.md#license).
 
-Dependancies
+Dependencies
 ------------
 
-    ArtemisPS3-GUI    -   PSL1GHT SDK (github www.github.com/HACKERCHANNEL/)
-    ArtemisPS3-PRX    -   CELL SDK
+    ArtemisPS3-GUI    -   PSL1GHT SDK, tiny3d, spu_soundlib, dbglogger, ps3mapi-lib
+    ArtemisPS3-PRX    -   PSL1GHT SDK with PRX support (libvsh, libsystrophy), ps3mapi-lib
+
+All of these except [ps3mapi-lib](https://github.com/bucanero/ps3mapi-lib) come with the
+[ps3dev](https://github.com/ps3dev/ps3dev) SDK; the plugin needs the nightly of 2026-12-18
+or later. The original Cell SDK plugin can still be built with `ArtemisPS3-PRX/Makefile.cellsdk`.
 
 Compiling
 -------
 
-This has been built using a makefile and my [VS Integration tools](https://github.com/Dnawrkshp/PS3-VS-Integration).
-Ideally, you'd use Visual Studio to run and compile as normal. However the command line will still operate functionally.
+With `PS3DEV` and `PSL1GHT` set, and ps3mapi-lib installed:
 
-For the following, only selfs can be packaged and run.
---
-    Visual Studio
-      Build           -   Set mode to Debug. Build as normal (F6)
-      Run             -   Set mode to Debug. Run as normal (F5)
-      Package         -   Set mode to Release. Build as normal (F6)
-    Command Line
-      Build           -   make
-      Run             -   make run
-      Package         -   make pkg
-	  
+    ArtemisPS3-PRX
+      make            -   the plugin (out/artemis_ps3.sprx) and the trophy agent
+                          (agent/out/artemis_trophy.sprx)
+      make test       -   the cheat engine's tests, on the host computer
+    ArtemisPS3-GUI
+      make            -   the app (ArtemisPS3-GUI.self)
+      make createzip  -   the cheat database (cheatdb.zip) from docs/codes
+      make pkg        -   the installer package, with the plugin and the agent
+
+[.github/workflows/build.yml](.github/workflows/build.yml) builds the package the same way.
 
 [artemis_downloads]: https://github.com/bucanero/ArtemisPS3/releases
 [artemis_latest]: https://github.com/bucanero/ArtemisPS3/releases/latest

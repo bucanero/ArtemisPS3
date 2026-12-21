@@ -1,7 +1,8 @@
 name: Publish cheat codes
 
 # Publishes docs/ on GitHub Pages (https://bucanero.github.io/ArtemisPS3/),
-# with the files the Artemis GUI downloads generated from docs/codes:
+# with the repository's README.md as its front page, and the files the
+# Artemis GUI downloads generated from docs/codes:
 #   games.txt    the list of code files (Online Cheats menu)
 #   cheatdb.zip  every code file (Update Local Cheats)
 #   codes/*.ncl  each game's codes
@@ -11,7 +12,9 @@ name: Publish cheat codes
 on:
   push:
     branches: [ master ]
-    paths: [ 'docs/**', '.github/workflows/pages.yml' ]
+    paths: [ 'README.md', 'docs/**', 'tools/check_codes.py', '.github/workflows/pages.yml' ]
+  pull_request:
+    paths: [ 'README.md', 'docs/**', 'tools/check_codes.py', '.github/workflows/pages.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +36,11 @@ jobs:
       with:
         fetch-depth: 1
 
+      # errors: what breaks the GUI or makes it misread a file (see the
+      # script); warnings (codes that do nothing) are only listed
+    - name: Check the cheat files
+      run: python3 tools/check_codes.py --summary docs/codes
+
     - name: Generate games.txt and cheatdb.zip
       working-directory: docs
       run: |
@@ -42,6 +50,23 @@ jobs:
         (cd codes && zip -q -X ../cheatdb.zip *.*)
         echo "$(wc -l < games.txt) code files"
         unzip -l cheatdb.zip | tail -1
+
+      # The front page is the repository's README.md: links into docs/ are
+      # made relative to the site, other repository links point to GitHub.
+    - name: Front page from README.md
+      shell: python3 {0}
+      run: |
+        import os, re
+        repo = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/blob/master/"
+        def fix(m):
+            url = m.group(2)
+            if re.match(r"[a-z]+:|#", url):
+                return m.group(0)
+            url = re.sub(r"^\./", "", url)
+            url = url[len("docs/"):] if url.startswith("docs/") else repo + url
+            return m.group(1) + url + (m.group(3) or "") + ")"
+        text = open("README.md").read()
+        open("docs/README.md", "w").write(re.sub(r"(\]\()([^)\s]+)(\s[^)]*)?\)", fix, text))
 
     - name: Build site
       uses: actions/jekyll-build-pages@v1
@@ -56,11 +81,13 @@ jobs:
         test "$(ls _site/codes | wc -l)" -eq "$(wc -l < _site/games.txt)"
 
     - name: Upload site
+      if: github.event_name != 'pull_request'
       uses: actions/upload-pages-artifact@v3
       with:
         path: ./_site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
