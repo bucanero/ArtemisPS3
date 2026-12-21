@@ -65,7 +65,7 @@ endif
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
 LIBS	:=	-ltiny3d -lfreetype -lgcm_sys -lrsx -lsysutil -lio -lnetctl -laudioplayer -lmpg123 -logg -lspu_sound -laudio -lsysmodule -lm \
-			-lcurl -lpolarssl -lnet -lzip -lz -ldbglogger -lps3mapi -lpngdec -lpng
+			-lcurl -lnet -lzip -lz -ldbglogger -lps3mapi -lpngdec -lpng -lmbedtls -lmbedx509 -lmbedcrypto
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
@@ -139,7 +139,7 @@ export LIBPATHS	:=	$(foreach dir,$(LIBDIRS),-L$(dir)/lib) \
 					$(LIBPSL1GHT_LIB)
 
 export OUTPUT	:=	$(CURDIR)/$(TARGET)
-.PHONY: $(BUILD) clean
+.PHONY: $(BUILD) clean plugin
 
 #---------------------------------------------------------------------------------
 $(BUILD):
@@ -162,7 +162,19 @@ exec:
 	make run
 
 #---------------------------------------------------------------------------------
-pkg:	$(BUILD) $(OUTPUT).pkg
+# The Artemis plugin with the in-game menu (../ArtemisPS3-PRX), built and put
+# in the package as artemis_ps3.sprx, with the trophy agent next to it
+# (artemis_trophy.sprx, loaded into the running game for the Trophies screen).
+#---------------------------------------------------------------------------------
+PLUGIN_DIR	:=	$(CURDIR)/../ArtemisPS3-PRX
+
+plugin:
+	@$(MAKE) --no-print-directory -C $(PLUGIN_DIR)
+	@cp $(PLUGIN_DIR)/out/artemis_ps3.sprx $(PKGFILES)/USRDIR/artemis_ps3.sprx
+	@cp $(PLUGIN_DIR)/agent/out/artemis_trophy.sprx $(PKGFILES)/USRDIR/artemis_trophy.sprx
+
+#---------------------------------------------------------------------------------
+pkg:	plugin $(BUILD) $(OUTPUT).pkg
 
 #---------------------------------------------------------------------------------
 createzip:

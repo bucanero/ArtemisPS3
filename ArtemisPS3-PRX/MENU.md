@@ -1,0 +1,189 @@
+# Artemis PS3 plugin: the cheat menu
+
+The PSL1GHT plugin has an on-screen menu, drawn with the XMB's own widgets
+(paf), see `MENU-OPTIONS.md` for why and `PAF-NOTES.md` for how.
+
+## Use
+
+The GUI works as before: pick the game and its codes, Start (it writes
+`/dev_hdd0/tmp/art.txt` and loads the plugin).
+
+- **L1+R1** (XMB or in-game XMB, i.e. after the PS button): opens the menu.
+  Circle closes it (L1+R1 only opens it). While it is open the menu has the XMB's input
+  focus: the XMB's own page gets no keys, and focus goes back to it when the
+  menu closes (or the menu closes by itself if something else takes the
+  focus, e.g. the PS button).
+- **Up/Down**: select (held: repeats). **Cross**: run the selected entry.
+- **START** attaches and **SELECT** detaches, as shortcuts while the menu is
+  open (as START/SELECT did in game with the original plugin). The footer
+  shows the one that applies: "START attach" when a game runs and the
+  plugin isn't attached, "SELECT detach" when it is. (paf key codes: START
+  0x25, SELECT 0x26; L2 0x21, R2 0x22, L3 0x23, R3 0x24, measured in RPCS3.)
+- Entries:
+  - **Attach to the game / Detach from the game**: attaching writes every
+    cheat that is on.
+  - **Source: …**: the list in use (the GUI's selection, or a cheat file,
+    shown by name and version: the title IDs are left out, the files were
+    found by the game's) and, on the right, how many cheat files there are
+    for the running game. File names are cut at 44 characters. Cross opens the file screen: "GUI selection (art.txt)" first, then
+    the game's files; the one in use says `IN USE`. Cross loads one and goes
+    back to the cheats, Circle goes back without loading.
+  - **Trophies**: the running game's trophies (greyed without a game; on
+    the right, unlocked/total once read).  Cross opens the Trophies screen
+    (below).
+  - one row per cheat: its name (cut at 52 characters) and, in a column on
+    the right, `OFF`, `ON` or `CONST`. Cross
+    cycles OFF → ON → CONST → OFF; Left/Right step down/up.
+- Code type 5 (Joker Select's "(OFF) ..." codes, issue #22) is written like
+  type 0. With restore on OFF they're seldom needed, but they still work:
+  turn the cheat OFF and its "(OFF) ..." twin on.
+- States:
+  - **ON** (`CHEAT_ONCE` in the code): written when attaching, or at once when switched on while
+    attached;
+  - **CONST**: the same, then written again every 100 ms;
+  - **OFF**: not written. Switched OFF while attached, a cheat that was
+    written gets the game's own bytes back (`source/backup.h`): each write
+    keeps what was there before, and turning OFF puts it back, newest
+    first, wherever the game still holds what the cheat wrote (a value the
+    game changed since, such as health that went down, is left alone).
+    Detaching changes nothing in the game, and the backups stay while the
+    list does; a new game, or another list, forgets them. A cheat whose
+    backup would pass 16 KB (or all of them 64 KB) isn't restored at all:
+    "Too big to restore". Over all `docs/codes` cheats (tests/backup_test):
+    20421 of the 20422 that write are put back exactly.
+    Checked on a PS3 (4.84, HEN): After Burner Climax's infinite aircraft
+    ON (999), then OFF: back to the game's 4.
+  - Initial state from `art.txt`: flag `1`/`T` → CONST, else ON. From a
+    cheat file every cheat starts OFF (the file has all of the game's
+    cheats, not a selection).
+- The line under the title shows the running game's title ID and name
+  ("BLUS30287 After Burner Climax - attached, 11 cheats"). They come from
+  the XMB's game_plugin (interface 1, slot 8: title ID at +0x04, name at
+  +0x14, as the XMB's own code and webMAN MOD read them), loaded only
+  while a game runs; without it the line is just "Attached, 11 cheats".
+- Opening the menu while not attached re-reads `art.txt` (what the GUI
+  wrote last), unless a cheat file was picked; while attached the states
+  set in the menu are kept. When the game changes, the list goes back to
+  the GUI's selection.
+- Cheat files for the running game: the GUI writes
+  `/dev_hdd0/game/ARTPS3001/USRDIR/cheats.idx` when it unpacks the cheat
+  database (first run, Update Local Cheats) and when it reads its game list
+  (Cheats menu): a line `<title ID> <path>` for each title
+  ID in each `.ncl` file's name (the folder is `USERLIST` on the HDD, or
+  `/dev_usb000/USERLIST`). The plugin reads the lines for the running game
+  (up to 8 files; a game with more: use the GUI) and loads a file as the GUI would: comments removed,
+  option lists dropped and each `Z` placeholder filled with its list's first
+  value, author lines ignored (they aren't code lines), trailing spaces
+  trimmed. Files over 256 KB (the two Kingdom Hearts 2.5 BLUS31460 files,
+  845 KB of option lists) are refused with a notification: use the GUI.
+  `tests/cheats_test.c` loads every file of `docs/codes` this way on a PC.
+- Attaching and detaching is done in the menu only. START/SELECT (attach,
+  detach in game, as in the original plugin) are left to the game; they
+  work only if the menu can't be shown (XMB widgets not found).
+- In game, after 10 s, a notification shows "Artemis [PS3] / Open XMB [PS] then L1 + R1: menu"
+  with the glyphs (PS3 logo U+F897, PS U+F892, L1 U+F888, R1 U+F88B;
+  checked in RPCS3): the combo only works in the XMB, not in the game
+  itself. Every notification starts with "Artemis [PS3]" (`NOTIFY_TITLE`).
+  Warnings use the default notification too.  A notification with another
+  icon (e.g. system_plugin's `tex_notification_caution`) is possible and was
+  tested on a PS3: `vshcommon_A20E43DB` with that texture
+  (`paf::View::GetTexture`), on paf's UI thread, as VirtualShell_PS3's
+  `ShowNotificationBySurfaceTexture` does (vshtask's notify is the same call
+  with `tex_notification_info`); its 12 arguments need the stub that copies
+  stack arguments (`EXPORT_VA`).  The code is kept in xmbui.c behind
+  `-DXMBUI_NOTIFY_ICON`; it calls `vshNotifyIcon`, which needs a PSL1GHT
+  whose libvsh has vshcommon.
+
+## Trophies
+
+The Trophies screen lists the running game's trophies: the grade icon
+(platinum, gold, silver, bronze glyphs), the name, and a star (U+2605) on
+the right for an unlocked one; locked ones are dim.  The status line shows
+the title, "n/m unlocked" and the percentage the system shows (points by
+grade: bronze 15, silver 30, gold 90, platinum 180).
+
+- **Cross** on a locked trophy asks ("Cross again to unlock: ..."); a
+  second Cross unlocks it.  Moving the selection cancels.  On success the
+  system shows its own trophy pop-up; Artemis notifies only failures ("Not
+  unlocked (0x...)", "Already unlocked").  The platinum can't be selected:
+  the system awards it with the last trophy.
+- **Triangle**: the trophy's description in the status line (cut to fit).
+- **Circle**: back.
+- Locking a trophy again isn't possible from the game (there is no call for
+  it); Apollo can edit the trophy set offline.
+
+How it works (TROPHY-MENU.md has the details and the measurements):
+
+- The trophy calls must run in the game's process (the trophy context and
+  handle are the game's), so the plugin loads the **trophy agent**
+  (`agent/`, `artemis_trophy.sprx`, installed by the GUI next to the
+  plugin) into the game with PS3MAPI the first time the screen opens.  It
+  stays loaded until the game exits; later openings find it again.  It must
+  be signed as a game module (game auth ID): PS3HEN hangs loading a
+  VSH-signed module into a game.
+- The agent finds the game's trophy context and handle (1 and 1 so far),
+  reads every trophy's state in one call, and runs the plugin's commands
+  (refresh, unlock).  Plugin and agent talk through the agent's **mailbox**
+  (`source/trophy_mailbox.h`), read and written with PS3MAPI's process
+  memory calls; the agent writes its address to
+  `/dev_hdd0/tmp/artemis_trophy.addr`.
+- Names, grades and hidden flags come from the trophy set's
+  **TROPCONF.SFM** (`source/tropconf.c`), read by the plugin: the game's
+  `TROPDIR` (`/dev_hdd0/game/<title ID>/TROPDIR/` or
+  `/dev_bdvd/PS3_GAME/TROPDIR/`) names the set, the file is in
+  `/dev_hdd0/home/<user>/trophy/<NP comm ID>/`.  Each trophy call costs the
+  game's time (up to 2.4 s in some games), and GetTrophyInfo refuses hidden
+  locked trophies, so the agent reads names itself only when no file is
+  found.  Hidden trophies show their real names, locked or not (on
+  purpose: the screen is for picking the trophy to unlock).
+- Logs: the plugin's ("trophies: ..."), and the agent's
+  `/dev_hdd0/tmp/artemis_trophy.log`.
+
+## Code
+
+- `source/xmbui.c`: paf widgets, posting work to paf's UI thread, taking
+  and returning the input focus and receiving paf's key events; run-time
+  checks of the reverse-engineered parts.
+- `source/xmbcall.S`: calls through the XMB's 32-bit function descriptors.
+- `paf/exports.h`: the paf functions imported (own import record).
+- `source/cheats.c`: `art.txt` split into cheats; each is kept as a code
+  list of its own, so the engine (`ncl.c`) runs cheats one by one.
+- `source/menu.c`: the menu (view built on the plugin thread, drawn on the
+  UI thread).
+- `source/trophies.c`: the Trophies screen's data: the agent (found or
+  loaded), its mailbox, TROPCONF.SFM (`source/tropconf.c`), unlocking.
+- `agent/`: the trophy agent, a module for the game's process (no libc:
+  lv2 syscalls, sysPrxForUser, and sceNpTrophy through PSL1GHT's
+  libsystrophy, in master since 2026-12).
+- `source/main.c`: the plugin thread: game tracking, attach, constant
+  writes; the pad (cellPadGetData) only while the menu is closed (L1+R1,
+  START, SELECT). While the menu is open it doesn't read the pad: the
+  XMB's input code reads the same reports, and reading them too loses
+  presses on both sides.
+- The footer uses the button glyphs: Sony's private-use characters
+  U+F880..U+F887 (`GLYPH_*` in `menu.c`), which paf's font draws. The
+  selected row's mark (U+F8B3) is in a column of its own, so the names
+  don't move.
+- Size: positions are pixels of a 1280x720 screen. On the home screen
+  they are scaled to the draw surface (x1.5 at 1080p); over a running game
+  they aren't: the in-game XMB lays out in 720p units whatever the game's
+  surface (1280x720, 1280x1080 for 1080p games, 1920x1080). Checked on a
+  PS3 at 720p and 1080p, home screen and in game.
+- Log: `/dev_hdd0/tmp/artemis_plugin.log`.
+- Test build without a pad: `-DART_MENU_AUTO` plays a scripted session
+  (used in RPCS3).
+- Size: built with the current PSL1GHT, the stubs of every function of
+  each imported library are linked (248 imports, ~100 KB in memory). With
+  the gc-stubs PSL1GHT branch only the 35 functions it calls are imported
+  (same source, no Makefile change), and the module is ~54 KB in memory.
+  The cheat table is allocated on load (16 bytes a cheat, up to 1024); a cheat's name is the
+  first line of its code list (`CHEAT_NAME(c)` for `%.*s`), and the menu
+  shows the first 80 characters.
+
+## Not done
+
+- Unloading the plugin from the menu (it can be done safely: a helper
+  thread calls `sys_prx_unload_module` with its return address pointing at
+  `sys_ppu_thread_exit`, so it never returns into the unloaded code).
+- Checked on FW 4.92 (vsh.self, RPCS3) and on a 4.84 HEN console (every
+  paf import used, in the XMB and in game).

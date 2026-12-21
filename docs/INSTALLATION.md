@@ -1,7 +1,7 @@
 # ArtemisPS3
 An Open Source Playstation 3 Hacking System created under the [Project Artemis initiative](http://www.gamehacking.org/artemis)
 
-Your PS3 must be running CFW 3.55 or above (DEX and CEX supported)!
+Your PS3 must be running a CFW with Cobra/Mamba and PS3MAPI, or PS3HEN (DEX and CEX supported)!
 ------
 
 Installing Artemis PS3
@@ -21,16 +21,29 @@ Installing cheat codes
 
 Using Artemis
 -----
-*	Launch Artemis from the XMB and selected your codes
-*	Once you have selected your codes Press **X** on Start in the main menu
-*	You should hear a single beep (if you hear three MAMBA failed to install)
-*	From here you can launch the game or launch homebrew to mount the game
-*	When the game has launched, a notification will appear telling you to `press Start to attach`
-*	Once you are ready to use your codes in the game, open the in game XMB by pressing the PS button
-*	HOLD **Start** until Artemis says that it has attached
-*	At this point any codes chosen to constant write will be constantly writing
-*	For any single write codes you wish to write again, just enter the in game XMB again and hold **Start**
-*	If you wish the detatch (and therefore stop constant writing), enter the in game XMB and HOLD **Select**
+*	Launch Artemis from the XMB and select your codes
+*	Once you have selected your codes press **X** on Start in the main menu
+*	You should hear a single beep (if you hear three, the plugin could not be loaded: check that Cobra/Mamba and PS3MAPI are running)
+*	Artemis shows how to open its menu, and closes
+*	Launch the game
+*	In game, press the **PS** button to open the in-game XMB, then press **L1 + R1** to open the Artemis menu
+	*	**Up/Down** selects an entry, **X** runs it, **O** closes the menu
+	*	**Attach to the game** writes every cheat that is on; **Detach from the game** stops writing
+	*	Each cheat can be `OFF`, `ON` (written once) or `CONST` (written again every 100 ms): **X** cycles through them, **Left/Right** step down/up
+	*	Turning a cheat `OFF` while attached puts the game's own values back, where the game hasn't changed them since
+	*	**START** attaches and **SELECT** detaches, as shortcuts while the menu is open
+	*	**Source** shows the cheat list in use: the codes picked in Artemis (`art.txt`), or one of the cheat files for the running game; **X** opens the list of files to pick another
+*	A few seconds after the game starts, a notification reminds you of the **PS** then **L1 + R1** combo
+*	To use the cheats picked in Artemis with another tool instead (such as webMAN MOD), turn off **Use Artemis Cheat Plugin** in the Options menu
+
+Trophies
+-----
+*	With a game running, open the Artemis menu and select **Trophies**
+*	The screen lists the game's trophies with their grade; unlocked trophies have a star, locked ones are dimmed
+*	Select a locked trophy and press **X**, then **X** again to confirm: the system shows its own trophy pop-up
+*	**Triangle** shows the selected trophy's description, **O** goes back
+*	The platinum trophy can't be selected: the system awards it with the last trophy
+*	An unlocked trophy can't be locked again from the game
 
 Creating cheat lists (.ncl)
 -----
