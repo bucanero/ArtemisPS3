@@ -2,10 +2,10 @@ Alternative Names
 0
 PARAM.SFO
 /*
-Ni No Kuni Der Fluch Der Weißen Königin
+Ni No Kuni Der Fluch Der WeiÃŸen KÃ¶nigin
 Ni No Kuni La Ira De La Bruja Blanca
 Ni No Kuni La Minaccia Della Strega Cinerea
-Ni No Kuni La Vengeance De La Sorcière Céleste
+Ni No Kuni La Vengeance De La SorciÃ¨re CÃ©leste
 Ninokuni Shiroki Seihai No Joou
 */
 #

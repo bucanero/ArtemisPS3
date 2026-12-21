@@ -10,7 +10,7 @@ No Reload
 Azagthoth, crapulecorp
 0 00769090 60000000
 #
-Max Money On Buy 
+Max Money On Buy
 0
 crapulecorp, ported by Azagthoth
 0 00824504 F8250010
@@ -63,7 +63,7 @@ Azagthoth, crapulecorp
 B 00010000 04000000
 B 9085000C808300008084000C 60000000808300008084000C
 #
-AoB Max Money On Buy 
+AoB Max Money On Buy
 0
 crapulecorp, ported by Azagthoth
 B 00010000 04000000

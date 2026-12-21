@@ -2,10 +2,10 @@ Alternative Names
 0
 PARAM.SFO
 /*
-Ni No Kuni Der Fluch Der Weißen Königin
+Ni No Kuni Der Fluch Der WeiÃŸen KÃ¶nigin
 Ni No Kuni La Ira De La Bruja Blanca
 Ni No Kuni La Minaccia Della Strega Cinerea
-Ni No Kuni La Vengeance De La Sorcière Céleste
+Ni No Kuni La Vengeance De La SorciÃ¨re CÃ©leste
 Ninokuni Shiroki Seihai No Joou
 */
 #
@@ -170,40 +170,48 @@ bungholio
 0 01B74DB0 82A4000C
 0 01B74DB4 3F4001DB
 0 01B74DB8 B2BAF000
-0 01B74DBC 72A80110 /* L2 + ^ */
+/* L2 + ^ */
+0 01B74DBC 72A80110
 0 01B74DC0 A15AF002
 0 01B74DC4 B11AF002
-0 01B74DC8 2B880110 /* L2 + ^ */
+/* L2 + ^ */
+0 01B74DC8 2B880110
 0 01B74DCC 409E0018
 0 01B74DD0 7F8A4040
 0 01B74DD4 419E0010
 0 01B74DD8 891AF00A
 0 01B74DDC 69080001
 0 01B74DE0 991AF00A
-0 01B74DE4 72A80120 /* L2 + > */
+/* L2 + > */
+0 01B74DE4 72A80120
 0 01B74DE8 A15AF004
 0 01B74DEC B11AF004
-0 01B74DF0 2B880120 /* L2 + > */
+/* L2 + > */
+0 01B74DF0 2B880120
 0 01B74DF4 409E0018
 0 01B74DF8 7F8A4040
 0 01B74DFC 419E0010
 0 01B74E00 891AF00A
 0 01B74E04 69080002
 0 01B74E08 991AF00A
-0 01B74E0C 72A80140 /* L2 + \/ */
+/* L2 + \/ */
+0 01B74E0C 72A80140
 0 01B74E10 A15AF006
 0 01B74E14 B11AF006
-0 01B74E18 2B880140 /* L2 + \/ */
+/* L2 + \/ */
+0 01B74E18 2B880140
 0 01B74E1C 409E0018
 0 01B74E20 7F8A4040
 0 01B74E24 419E0010
 0 01B74E28 891AF00A
 0 01B74E2C 69080004
 0 01B74E30 991AF00A
-0 01B74E34 72A80180 /* L2 + < */
+/* L2 + < */
+0 01B74E34 72A80180
 0 01B74E38 A15AF008
 0 01B74E3C B11AF008
-0 01B74E40 2B880180 /* L2 + < */
+/* L2 + < */
+0 01B74E40 2B880180
 0 01B74E44 409E0018
 0 01B74E48 7F8A4040
 0 01B74E4C 419E0010
@@ -211,10 +219,12 @@ bungholio
 0 01B74E54 69080008
 0 01B74E58 991AF00A
 0 01B74E5C A0FAF00C
-0 01B74E60 72A80202 /* R2 + L3 */
+/* R2 + L3 */
+0 01B74E60 72A80202
 0 01B74E64 A15AF00E
 0 01B74E68 B11AF00E
-0 01B74E6C 2B880202 /* R2 + L3 */
+/* R2 + L3 */
+0 01B74E6C 2B880202
 0 01B74E70 409E0020
 0 01B74E74 7F8A4040
 0 01B74E78 419E0018
@@ -223,10 +233,12 @@ bungholio
 0 01B74E84 409C0008
 0 01B74E88 38E00214
 0 01B74E8C 48000030
-0 01B74E90 72A80204 /* R2 + R3 */
+/* R2 + R3 */
+0 01B74E90 72A80204
 0 01B74E94 A15AF010
 0 01B74E98 B11AF010
-0 01B74E9C 2B880204 /* R2 + R3 */
+/* R2 + R3 */
+0 01B74E9C 2B880204
 0 01B74EA0 409E0020
 0 01B74EA4 7F8A4040
 0 01B74EA8 419E0018
@@ -235,10 +247,12 @@ bungholio
 0 01B74EB4 409D0008
 0 01B74EB8 38E00000
 0 01B74EBC B0FAF00C
-0 01B74EC0 72A81200 /* R2 + Triangle */
+/* R2 + Triangle */
+0 01B74EC0 72A81200
 0 01B74EC4 A15AF012
 0 01B74EC8 B11AF012
-0 01B74ECC 2B881200 /* R2 + Triangle */
+/* R2 + Triangle */
+0 01B74ECC 2B881200
 0 01B74ED0 409E0080
 0 01B74ED4 7F8A4040
 0 01B74ED8 419E0078
@@ -272,10 +286,12 @@ bungholio
 0 01B74F48 E8BAF040
 0 01B74F4C E8DAF048
 0 01B74F50 A0FAF062
-0 01B74F54 72A80102 /* L2 + L3 */
+/* L2 + L3 */
+0 01B74F54 72A80102
 0 01B74F58 A15AF05C
 0 01B74F5C B11AF05C
-0 01B74F60 2B880102 /* L2 + L3 */
+/* L2 + L3 */
+0 01B74F60 2B880102
 0 01B74F64 409E0020
 0 01B74F68 7F8A4040
 0 01B74F6C 419E0018
@@ -284,10 +300,12 @@ bungholio
 0 01B74F78 409C0008
 0 01B74F7C 38E00117
 0 01B74F80 48000030
-0 01B74F84 72A80104 /* L2 + R3 */
+/* L2 + R3 */
+0 01B74F84 72A80104
 0 01B74F88 A15AF05E
 0 01B74F8C B11AF05E
-0 01B74F90 2B880104 /* L2 + R3 */
+/* L2 + R3 */
+0 01B74F90 2B880104
 0 01B74F94 409E0020
 0 01B74F98 7F8A4040
 0 01B74F9C 419E0018
@@ -296,10 +314,12 @@ bungholio
 0 01B74FA8 409D0008
 0 01B74FAC 38E00000
 0 01B74FB0 B0FAF062
-0 01B74FB4 72A81800 /* L2 + [] */
+/* L2 + [] */
+0 01B74FB4 72A81800
 0 01B74FB8 A15AF060
 0 01B74FBC B11AF060
-0 01B74FC0 2B881800 /* L2 + [] */
+/* L2 + [] */
+0 01B74FC0 2B881800
 0 01B74FC4 409E0058
 0 01B74FC8 7F8A4040
 0 01B74FCC 419E0008
@@ -326,8 +346,10 @@ bungholio
 0 0002F400 49B74DB3
 /* Item Stuff Dumper */
 0 01B75020 3C6001DB
-0 01B75024 90C3F020 /* Item Table Start */
-0 01B75028 93C3F024 /* Bottomless Bag Data */
+/* Item Table Start */
+0 01B75024 90C3F020
+/* Bottomless Bag Data */
+0 01B75028 93C3F024
 0 01B7502C 4E800020
 0 0071CEC0 49B75023
 /* Make Item Visible In Bottomless Bag */
@@ -359,13 +381,15 @@ bungholio
 0 007245A0 49B75072
 /* Dump Command List Location */
 0 01B7508C 3D6001DB
-0 01B75090 906BF050 /* lwz 0x74 Command Table Start, then 0x8 is the ID for the Tricks menu while 0x10 is the ID for it in the Command list. */
+/* lwz 0x74 Command Table Start, then 0x8 is the ID for the Tricks menu while 0x10 is the ID for it in the Command list. */
+0 01B75090 906BF050
 0 01B75094 3863006C
 0 01B75098 486EE2DE
 0 006EE2D8 49B7508E
 /* Tricks Cursor Address Dump */
 0 01B7509C 3D0001DB
-0 01B750A0 90A8F054 /* lwz 0x4 for cursor position */
+/* lwz 0x4 for cursor position */
+0 01B750A0 90A8F054
 0 01B750A4 81030004
 0 01B750A8 4E800020
 0 00D52FC4 49B7509F
@@ -514,7 +538,7 @@ Important Items
 0039 = E933B6EE = Traveler's Diary (Teeheeti)
 003A = C21EE52D = Traveler's Diary (Pig Iron Plain)
 003B = DB05D46C = Traveler's Diary (Winter Wonderlands)
-003C = 944442AB = Traveler's Diary (Nazcaä)
+003C = 944442AB = Traveler's Diary (NazcaÃ¤)
 003D = 8D5F73EA = Traveler's Diary (Ding Dong Dell Ancient Ruins)
 003E = A6722029 = Spirit of the Woods
 003F = BF691168 = Spirit of the Glade
@@ -776,7 +800,7 @@ Weapons
 0130 = DEAED3C3 = Night Blade
 0131 = 721B9CCF = Skyfall Sword
 0132 = A19F99DF = Celestial Sword
-0133 = 93A9FB5D = Nazcaän Longsword
+0133 = 93A9FB5D = NazcaÃ¤n Longsword
 0134 = B884A89E = Primordial Sword
 0135 = 8AB2CA1C = Soppy Slapstick
 0136 = B0AEE25F = Kitchen Knife
@@ -885,7 +909,7 @@ Armor
 019A = 825A1128 = Boarland's Armor
 019B = 51DE1438 = Armor of Justice
 019C = 48C52579 = Brilliant Armor
-019D = 35B2D13C = Nazcaän Armor
+019D = 35B2D13C = NazcaÃ¤n Armor
 019E = 63E876BA = Celestial Armor
 019F = 7AF347FB = War God's Armor
 01A0 = 40EF6FB8 = Rustic Garb
@@ -933,7 +957,7 @@ Armor
 01CA = B9549205 = Champion's Helm
 01CB = A04FA344 = Blessed Helm
 01CC = 8B62F087 = Helm of Hamelin
-01CD = 15E1DD09 = Nazcaän Helm
+01CD = 15E1DD09 = NazcaÃ¤n Helm
 01CE = 9279C1C6 = War God's Helm
 01CF = 97EEE8B9 = Leafy Mantle
 01D0 = 8EF5D9F8 = Snakeskin Cloak
@@ -1018,7 +1042,6 @@ Songs, and Trickshots,
 and their order:
 
 # = List ID = Command ID = Title
-
 0000 = 2E1908CC = 7148D42E = Slice 'n' Dice
 0001 = 591E385A = 064FE4B8 = Smash Hit
 0002 = C01769E0 = 9F46B502 = Roly-Poly
@@ -1716,7 +1739,7 @@ Important Items
 0039 = E933B6EE = Traveler's Diary (Teeheeti)
 003A = C21EE52D = Traveler's Diary (Pig Iron Plain)
 003B = DB05D46C = Traveler's Diary (Winter Wonderlands)
-003C = 944442AB = Traveler's Diary (Nazcaä)
+003C = 944442AB = Traveler's Diary (NazcaÃ¤)
 003D = 8D5F73EA = Traveler's Diary (Ding Dong Dell Ancient Ruins)
 003E = A6722029 = Spirit of the Woods
 003F = BF691168 = Spirit of the Glade
@@ -1978,7 +2001,7 @@ Weapons
 0130 = DEAED3C3 = Night Blade
 0131 = 721B9CCF = Skyfall Sword
 0132 = A19F99DF = Celestial Sword
-0133 = 93A9FB5D = Nazcaän Longsword
+0133 = 93A9FB5D = NazcaÃ¤n Longsword
 0134 = B884A89E = Primordial Sword
 0135 = 8AB2CA1C = Soppy Slapstick
 0136 = B0AEE25F = Kitchen Knife
@@ -2087,7 +2110,7 @@ Armor
 019A = 825A1128 = Boarland's Armor
 019B = 51DE1438 = Armor of Justice
 019C = 48C52579 = Brilliant Armor
-019D = 35B2D13C = Nazcaän Armor
+019D = 35B2D13C = NazcaÃ¤n Armor
 019E = 63E876BA = Celestial Armor
 019F = 7AF347FB = War God's Armor
 01A0 = 40EF6FB8 = Rustic Garb
@@ -2135,7 +2158,7 @@ Armor
 01CA = B9549205 = Champion's Helm
 01CB = A04FA344 = Blessed Helm
 01CC = 8B62F087 = Helm of Hamelin
-01CD = 15E1DD09 = Nazcaän Helm
+01CD = 15E1DD09 = NazcaÃ¤n Helm
 01CE = 9279C1C6 = War God's Helm
 01CF = 97EEE8B9 = Leafy Mantle
 01D0 = 8EF5D9F8 = Snakeskin Cloak
@@ -2220,7 +2243,6 @@ Songs, and Trickshots,
 and their order:
 
 # = List ID = Command ID = Title
-
 0000 = 2E1908CC = 7148D42E = Slice 'n' Dice
 0001 = 591E385A = 064FE4B8 = Smash Hit
 0002 = C01769E0 = 9F46B502 = Roly-Poly

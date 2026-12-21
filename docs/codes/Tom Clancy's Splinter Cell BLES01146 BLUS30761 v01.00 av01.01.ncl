@@ -1,4 +1,4 @@
-﻿File Info
+File Info
 0
 Eboot.Elf
 /*

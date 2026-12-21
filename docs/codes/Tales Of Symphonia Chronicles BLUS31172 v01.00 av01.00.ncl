@@ -509,10 +509,6 @@ aoshi22
 0 119BED9C Z
 [Z]01=Lloyd;02=Collette;03=Genis;04=Raine;05=Sheena;06=Zelos;07=Presea;08=Regal;09=Kratos[/Z]
 #
-
-
-
-
 File Note For Below Codes
 0
 bungholio
@@ -568,7 +564,8 @@ tekman
 Damage Fully Refills HP For The Character You Are Controlling
 0
 bungholio
-0 010CD738 F8C1FFF8 /* 003FD648 in symphonia.prx */
+/* 003FD648 in symphonia.prx */
+0 010CD738 F8C1FFF8
 0 010CD73C F8E1FFF0
 0 010CD740 F901FFE8
 0 010CD744 3C60011A
@@ -591,7 +588,8 @@ bungholio
 0 010CD788 E901FFE8
 0 010CD78C 7C883800
 0 010CD790 4E800020
-0 00D39C50 48393AE9 /* 00069D40 in symphonia.prx */
+/* 00069D40 in symphonia.prx */
+0 00D39C50 48393AE9
 #
 Damage Fully Refills HP For Your Allies That You Are Not Controlling
 0

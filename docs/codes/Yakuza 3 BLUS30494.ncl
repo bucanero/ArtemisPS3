@@ -26,7 +26,7 @@ Max Health
 0
 chewbl
 0 012FFFE8 465A0000
-﻿#
+#
 99,999,999 Money
 0
 chewbl

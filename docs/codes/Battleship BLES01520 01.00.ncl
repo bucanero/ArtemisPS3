@@ -25,7 +25,7 @@ progression.
 ASM Infinite Health
 0
 jgduff1
-0 00052810 C1BF0000 
+0 00052810 C1BF0000
 0 00052828 EDBE682A
 #
 Memory Guns Never Overheat

@@ -58,7 +58,7 @@ jgduff1
 ASM Unknown Code 2
 0
 bungholio
-0 002DA3EC 60000000 
+0 002DA3EC 60000000
 #
 Instant Max Musou On Gain
 0
@@ -87,6 +87,7 @@ CodeUnique3
 0 002D7FA0 3860270F
 #
 Merit 99999
+0
 0 002D8074 60000000
 #
 Player 9,999 KO In Battle

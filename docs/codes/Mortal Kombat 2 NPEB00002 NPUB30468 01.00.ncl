@@ -37,7 +37,7 @@ GuitarMan
 0 0014EDAC 480174AE
 0 000174A8 4814ED86
 #
-Infinite Time + Fatality Time  
+Infinite Time + Fatality Time
 0
 GuitarMan
 0 0014EDD0 A3670008

@@ -49,7 +49,7 @@ CodeFreak/PS3UserCheat
 Alarms Never Go Off
 0
 bungholio
-0 004ACB2C 4E800020 
+0 004ACB2C 4E800020
 #
 Max Adam
 0

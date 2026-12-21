@@ -96,7 +96,7 @@ Randy97Killa
 0 00612F2C 3CA00098
 0 00612F6C 60A5967F
 #
-Max Score On Gain Bottle Caps 
+Max Score On Gain Bottle Caps
 0
 Randy97Killa
 0 000FE558 3CA000F4

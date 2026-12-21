@@ -63,7 +63,8 @@ bungholio
 0 01CDF548 889E000B
 0 01CDF54C 9883F001
 0 01CDF550 A083F000
-0 01CDF554 70850201 /* L2 + L3 */
+/* L2 + L3 */
+0 01CDF554 70850201
 0 01CDF558 A0C3F006
 0 01CDF55C B0A3F006
 0 01CDF560 2B850201
@@ -77,7 +78,8 @@ bungholio
 0 01CDF580 90A6CE5C
 0 01CDF584 98A3F009
 0 01CDF588 98E3F008
-0 01CDF58C 70850401 /* L2 + R3 */
+/* L2 + R3 */
+0 01CDF58C 70850401
 0 01CDF590 A0C3F00E
 0 01CDF594 B0A3F00E
 0 01CDF598 2B850401
@@ -87,7 +89,8 @@ bungholio
 0 01CDF5A8 88E3F010
 0 01CDF5AC 68E70010
 0 01CDF5B0 98E3F010
-0 01CDF5B4 70851002 /* R2 + ^ */
+/* R2 + ^ */
+0 01CDF5B4 70851002
 0 01CDF5B8 A0C3F01E
 0 01CDF5BC B0A3F01E
 0 01CDF5C0 2B851002
@@ -100,7 +103,8 @@ bungholio
 0 01CDF5DC 409D0008
 0 01CDF5E0 38E00000
 0 01CDF5E4 98E3F011
-0 01CDF5E8 70851001 /* L2 + ^ */
+/* L2 + ^ */
+0 01CDF5E8 70851001
 0 01CDF5EC A0C3F028
 0 01CDF5F0 B0A3F028
 0 01CDF5F4 2B851001
@@ -110,7 +114,8 @@ bungholio
 0 01CDF604 88E3F010
 0 01CDF608 68E70001
 0 01CDF60C 98E3F010
-0 01CDF610 70852001 /* L2 + > */
+/* L2 + > */
+0 01CDF610 70852001
 0 01CDF614 A0C3F02A
 0 01CDF618 B0A3F02A
 0 01CDF61C 2B852001
@@ -120,7 +125,8 @@ bungholio
 0 01CDF62C 88E3F010
 0 01CDF630 68E70002
 0 01CDF634 98E3F010
-0 01CDF638 70854001 /* L2 + \/ */
+/* L2 + \/ */
+0 01CDF638 70854001
 0 01CDF63C A0C3F02C
 0 01CDF640 B0A3F02C
 0 01CDF644 2B854001
@@ -130,7 +136,8 @@ bungholio
 0 01CDF654 88E3F010
 0 01CDF658 68E70004
 0 01CDF65C 98E3F010
-0 01CDF660 70858001 /* L2 + < */
+/* L2 + < */
+0 01CDF660 70858001
 0 01CDF664 A0C3F02E
 0 01CDF668 B0A3F02E
 0 01CDF66C 2B858001
@@ -426,7 +433,8 @@ Individual Battle Timers Never Increase
 0
 bungholio
 0 00B22640 EC210828
-#Damage Multiplier
+#
+Damage Multiplier
 0
 bungholio
 0 01684FD8 38E00000
@@ -502,10 +510,14 @@ restart your checkpoint.
 Any Damage Breaks Enemy Shields
 0
 bungholio
-0 003643B0 38E00000 /* Blade Wolf */
-0 004CAE40 38E00000 /* Sam */
-0 009DF80C 38E00000 /* Raiden */
-#Any Damage Stuns Raiden's Cyborgs
+/* Blade Wolf */
+0 003643B0 38E00000
+/* Sam */
+0 004CAE40 38E00000
+/* Raiden */
+0 009DF80C 38E00000
+#
+Any Damage Stuns Raiden's Cyborgs
 0
 bungholio
 0 009D3ED4 60000000
@@ -682,7 +694,8 @@ Any Damage Electrically Stuns Raiden's File R-06's Sam
 0
 bungholio
 0 0005C074 3C600002
-#Any Damage Stuns Sam's Cyborgs
+#
+Any Damage Stuns Sam's Cyborgs
 0
 bungholio
 0 004BF5C0 60000000
@@ -945,7 +958,8 @@ Any Damage Electrically Stuns Blade Wolf's Khamsin
 0
 bungholio
 0 003099F0 3C600002
-#Invincibility For Raiden
+#
+Invincibility For Raiden
 0
 bungholio
 /* btl_sam_3 */
@@ -1018,7 +1032,8 @@ limping bit is set, and
 then if the character is
 File R-00 Raiden to
 determine whether to
-apply the exception.
+apply the exception.
+
 
 The other exception is
 File R-07 at the end
@@ -1203,18 +1218,21 @@ Sam's Charge Attacks Are Instantly Fully Charged
 0
 bungholio
 /* Standing And Doing Triangle */
-0 00683ED4 38800000 /* This line activates it by just pressing Triangle. Remove it if you still want the choice of doing it by holding Triangle. */
+/* This line activates it by just pressing Triangle. Remove it if you still want the choice of doing it by holding Triangle. */
+0 00683ED4 38800000
 0 00684064 38600001
 /* Any Combo Then Triangle Charge Attacks */
 0 00684C10 38600001
 /* Air Charge Attack */
-0 0068077C 38600001 /* This line activates it by just pressing Triangle. Remove it if you still want the choice of doing it by holding Triangle. */
+/* This line activates it by just pressing Triangle. Remove it if you still want the choice of doing it by holding Triangle. */
+0 0068077C 38600001
 0 0068086C 38600001
 /* Running Charge Attack */
 0 00682174 38600001
 /* Zandatsu Charge Attack */
 0 006B6698 38600001
-0 006B68F0 38800000 /* Remove this if you still want to aim the attack while holding Triangle, or else it will instantly trigger. */
+/* Remove this if you still want to aim the attack while holding Triangle, or else it will instantly trigger. */
+0 006B68F0 38800000
 #
 Fuel Cells Always Full
 0
@@ -1649,7 +1667,8 @@ other things and break
 parts of the game, so
 disable it off as needed.
 */
-#Objective Marker Display
+#
+Objective Marker Display
 0
 bungholio
 0 00BFB3AC Z
@@ -1785,8 +1804,10 @@ bungholio
 Blade Wolf's Stealth Grab Skips
 0
 bungholio
-0 00714464 60000000 /* Ground */
-0 00CF8B78 38600001 /* Air */
+/* Ground */
+0 00714464 60000000
+/* Air */
+0 00CF8B78 38600001
 /*
 You might need this if
 you use the character
@@ -1950,7 +1971,8 @@ bungholio
 0 01CDF4F0 3C800224
 0 01CDF4F4 8084CC30
 0 01CDF4F8 2B840008
-0 01CDF4FC 409E0038 /* Delete this line with 60000000 if you want it to work for everyone. */
+/* Delete this line with 60000000 if you want it to work for everyone. */
+0 01CDF4FC 409E0038
 0 01CDF500 3C80029D
 0 01CDF504 8884F010
 0 01CDF508 70840001
@@ -2346,7 +2368,8 @@ far under the ground from
 the starting point of a
 level without a character
 and crashed from various
-input.
+input.
+
 
 The old character
 modifier was a 1 line
@@ -2391,7 +2414,7 @@ other unique things.
 */
 [Z]FFFF=Disable character slot;0000=Normal Raiden;0001=File R-00 Raiden;0003=Normal Raiden;0004=Bare-handed fists fighting Raiden from chapter 7, even though alone it does not work.;0005=Normally ripper Raiden with orange sword swings and only 1 weapon.;0006=Same as 0E00 from the other thing.;0007=Forced unique weapon usage Raiden, can be used to fight bare handed.;0008=Sam;0009=Blade Wolf[/Z]
 [ZZ]00=Use if a Raiden;01=Use if Sam;02=Use if Blade Wolf[/ZZ]
-[ZZZ[00=Custom Body;01=Custom Body (Red);02=Custom Body (Blue);03=Custom Body (Yellow);04=Custom Body (Desperado Version);05=Suit;06=Mariachi Uniform;07=Standard Body;08=Original Body;09=Gray Fox;0A=White Armor;0B=Inferno Armor;0C=Commando Armor;0D=Same as 00? I can't spot a single difference.;0E=Standard Body, except sword is on left hip instead of on his back.;0F=Sam;10=Blade Wolf, do not ever use this with Raiden or Sam or the game will load forever, and don't give Blade Wolf any of their values or you will have the same problem.[/ZZZ]
+[ZZZ]00=Custom Body;01=Custom Body (Red);02=Custom Body (Blue);03=Custom Body (Yellow);04=Custom Body (Desperado Version);05=Suit;06=Mariachi Uniform;07=Standard Body;08=Original Body;09=Gray Fox;0A=White Armor;0B=Inferno Armor;0C=Commando Armor;0D=Same as 00? I can't spot a single difference.;0E=Standard Body, except sword is on left hip instead of on his back.;0F=Sam;10=Blade Wolf, do not ever use this with Raiden or Sam or the game will load forever, and don't give Blade Wolf any of their values or you will have the same problem.[/ZZZ]
 [ZZZZ]00=HF Blade;01=Stun Blade;02=Armor Breaker;03=HF Long Sword;04=HF Wooden Sword;05=HF Murasama Blade;06=Fox Blade;07=HF Machete;08=HF Blade, seems identical to 00.;09=HF Blade, different grip with a cable attached.;0A=Sam's HF Murasama Blade;0B=Blade Wolf's HF Chainsaw;0C=Says HF Blade, but you're swinging nothing with an electrical glow around it.[/ZZZZ]
 [ZZZZZ]00000000=Normal;00000001=Brown Infinite Wig 1 (ammo);00000002=Blue Infinite Wig 2 (fuel-cell energy);00000003=Blonde Blade Mode Wig;FFFFFFFF=Sam or Blade Wolf[/ZZZZZ]
 [ZZZZZZ]00000000=None Equipped;00000001=crash, probably removed from game.;00000002=Pole-Arm "L'Étranger";00000003=Tactical Sai "Dystopia";00000004=Pincer Blades "Bloodlust";00000005=Bare-handed fist fighting, requires character thing to be 7 to work even though it is 4 in the fight with the senator;80000000=Sam or Blade Wolf[/ZZZZZZ]

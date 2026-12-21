@@ -31,8 +31,6 @@ ASM Max Bottles
 jgduff1
 0 000C0F7C 39290014
 #
-
-
 /*Sly Cooper 2*/
 
 
@@ -62,8 +60,6 @@ ASM Max Bottles
 jgduff1
 0 000DA1FC 913C001E
 #
-
-
 /*Sly Cooper 3*/
 
 

@@ -5,7 +5,7 @@ PARAM.SFO
 Shin Sangoku Musou 7
 */
 #
-1P Infinite Health 
+1P Infinite Health
 0
 Randy97Killa
 0 00C59710 28030000
@@ -33,7 +33,7 @@ Hiei-YYH, ported by Randy97Killa
 0 001850B0 801D01F4
 0 001850BC 901D01F0
 #
-Some CPU Never Attack 
+Some CPU Never Attack
 0
 Randy97Killa
 0 0072D00C 60000000

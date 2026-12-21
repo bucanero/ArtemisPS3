@@ -6,7 +6,7 @@ jgduff1
 Infinite Health + Select Refill Health
 0
 jgduff1
-0 00667DA8 EDAD07B2 
+0 00667DA8 EDAD07B2
 0 00667DAC D13E0B48
 /*
 The bar still decreases

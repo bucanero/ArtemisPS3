@@ -101,7 +101,7 @@ jgduff1
 ASM Infinite Drinks
 0
 jgduff1
-0 0006A9AC 60000000 
+0 0006A9AC 60000000
 /*
 You need at least 1
 before it will work.

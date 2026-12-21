@@ -1,4 +1,4 @@
-Infinite HP + Infinite MP + Infinite SP 
+Infinite HP + Infinite MP + Infinite SP
 0
 Randy97Killa
 0 01204B34 3E004F00

@@ -116,7 +116,8 @@ bungholio
 0 006D19F8 EC421028
 0 006D19FC 4E800020
 0 00087598 486D19B7
-0 000845E4 486D19B7 /* This line causes them to die on spawn, so if you want to not have this effect then leave this line out. */
+/* This line causes them to die on spawn, so if you want to not have this effect then leave this line out. */
+0 000845E4 486D19B7
 /*
 Enemies dying on spawn
 can definitely break the

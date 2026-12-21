@@ -1,4 +1,4 @@
-Infinite SP 
+Infinite SP
 0
 games24.blog.fc2.com/blog-entry-189.html
 0 000C4ED4 7CA42B78
@@ -83,7 +83,7 @@ Medo
 B 00010000 04000000
 B B0A400A84BFFF87D63E30000 B0C400A84BFFF87D63E30000
 #
-AoB Infinite SP 
+AoB Infinite SP
 0
 games24.blog.fc2.com/blog-entry-189.html
 B 00010000 04000000

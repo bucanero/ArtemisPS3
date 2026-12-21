@@ -16,16 +16,26 @@ jgduff1
 Memory Unknown Code 1
 0
 jgduff1
-0 55234A00 000000DC /*Reserve*/
-0 568F60AC 0000001C /*In Gun*/
-0 56C24180 000000DC /*Reserve*/
-0 5701F32E 03E7 /*In Gun*/
-0 5701F332 03E7 /*Reserve*/
-0 579371EC 000000DC /*Reserve*/
-0 57959064 0000001C /*In Gun*/
-0 57AED4D6 03E7 /*In Gun*/
-0 57AF4D9E 03E7 /*Reserve*/
-0 582B256C 000000DC /*Reserve*/
+/*Reserve*/
+0 55234A00 000000DC
+/*In Gun*/
+0 568F60AC 0000001C
+/*Reserve*/
+0 56C24180 000000DC
+/*In Gun*/
+0 5701F32E 03E7
+/*Reserve*/
+0 5701F332 03E7
+/*Reserve*/
+0 579371EC 000000DC
+/*In Gun*/
+0 57959064 0000001C
+/*In Gun*/
+0 57AED4D6 03E7
+/*Reserve*/
+0 57AF4D9E 03E7
+/*Reserve*/
+0 582B256C 000000DC
 #
 ASM Unknown Code 1
 0

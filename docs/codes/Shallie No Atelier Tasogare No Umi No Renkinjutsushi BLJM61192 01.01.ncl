@@ -140,7 +140,7 @@ games24.blog.fc2.com/blog-entry-240.html
 games24.blog.fc2.com/blog-entry-240.html
 0 001EB57C 60000000
 #
-Not a (free) attainment flag ON life task 
+Not a (free) attainment flag ON life task
 0
 games24.blog.fc2.com/blog-entry-240.html
 0 00093020 4800007C
@@ -403,7 +403,7 @@ games24.blog.fc2.com/blog-entry-240.html
 B 00010000 04000000
 B 7FE3F8107C1F280093FC12CC80640028 600000007C1F280093FC12CC80640028
 #
-AoB Not a (free) attainment flag ON life task 
+AoB Not a (free) attainment flag ON life task
 0
 games24.blog.fc2.com/blog-entry-240.html
 B 00010000 04000000

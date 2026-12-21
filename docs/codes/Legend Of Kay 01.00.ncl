@@ -53,7 +53,8 @@ jgduff1
 Memory Infinite Magic
 0
 jgduff1
-0 32CBD9A4 00000005 /*Graphics only*/
+/*Graphics only*/
+0 32CBD9A4 00000005
 0 32DDE548 00000005
 0 32DF5E78 00000005
 #

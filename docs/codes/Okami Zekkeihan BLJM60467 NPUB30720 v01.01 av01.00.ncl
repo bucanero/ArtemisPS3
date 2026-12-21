@@ -1166,7 +1166,8 @@ bungholio
 0 00AF34C8 60050000
 0 00AF34CC 381A0060
 0 00AF34D0 4E800020
-0 011A894C 48AF34A3 /* This specific line is in stage.ppu.sprx at 0x88A3C. */
+/* This specific line is in stage.ppu.sprx at 0x88A3C. */
+0 011A894C 48AF34A3
 0 00962BC8 48AF34B3
 /*
 The 1st line does the

@@ -23,7 +23,7 @@ xtatu
 No Hit Zombie Punch
 0
 xtatu
-0 00125150 4182FFCC 
+0 00125150 4182FFCC
 #
 Psychopath + Player No Hit Punch Or Knock
 0

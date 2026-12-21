@@ -4,7 +4,7 @@ PARAM.SFO
 /*
 Ratchet And Clank Future Armados Hasta Los Dientes
 Ratchet And Clank Future Armi Di Distruzione
-Ratchet And Clank Future Opération Destruction
+Ratchet And Clank Future OpÃ©ration Destruction
 */
 #
 Max Money

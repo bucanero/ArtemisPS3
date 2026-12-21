@@ -72,7 +72,7 @@ games24.blog.fc2.com/blog-entry-129.html
 B 00010000 04000000
 B 7F830040409D00087C0303782F840000 2B830000409D00087C0303782F840000
 #
-AoB Buy Or Sell For Max Gold + EXP 
+AoB Buy Or Sell For Max Gold + EXP
 0
 games24.blog.fc2.com/blog-entry-129.html
 B 00010000 04000000

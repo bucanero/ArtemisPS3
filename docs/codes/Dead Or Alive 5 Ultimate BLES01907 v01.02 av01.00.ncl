@@ -21,7 +21,7 @@ puzzle
 Disable Hold
 0
 puzzle
-0 002D7BC0 48000380 
+0 002D7BC0 48000380
 #
 One Hit Kills
 0

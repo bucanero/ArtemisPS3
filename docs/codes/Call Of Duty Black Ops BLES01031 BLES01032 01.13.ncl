@@ -31,7 +31,7 @@ Infinite Ammo-No Reload + Infinite Grenades
 Peoples00
 0 000A1864 48000004
 #
-Infinite Ammo-No Reload + Infinite Grenades Launcher 
+Infinite Ammo-No Reload + Infinite Grenades Launcher
 0
 Peoples00
 0 00099320 48000010
@@ -47,7 +47,7 @@ Grenades Launcher
 Rocket-Laucher/RPG-7
 */
 #
-Improved Accuracy 
+Improved Accuracy
 0
 Peoples00
 0 00090DE8 38000000

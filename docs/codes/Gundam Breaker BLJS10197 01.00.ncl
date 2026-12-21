@@ -16,8 +16,10 @@ games24.blog.fc2.com/blog-entry-179.html
 Infinite Energy
 0
 games24.blog.fc2.com/blog-entry-179.html
-0 000C431C FC201090 /* Boost Jump */
-0 000C43B4 FC201090 /* Boost Dash */
+/* Boost Jump */
+0 000C431C FC201090
+/* Boost Dash */
+0 000C43B4 FC201090
 #
 Infinite HP
 0

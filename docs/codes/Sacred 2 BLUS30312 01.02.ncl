@@ -22,7 +22,7 @@ ASM Unknown Code 2
 0
 jgduff1
 0 00EF77C4 90030000
-0 020D9BBC 90030000 
+0 020D9BBC 90030000
 #
 Memory Lot Of Gold On Sell
 0

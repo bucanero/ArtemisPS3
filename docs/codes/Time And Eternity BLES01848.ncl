@@ -5,7 +5,7 @@ PARAM.SFO
 Tokitowa
 */
 #
-AoB Freeze Playtime 
+AoB Freeze Playtime
 0
 Medo
 B 00010000 04000000
