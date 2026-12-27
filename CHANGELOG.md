@@ -21,6 +21,7 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
   - Includes a `dark` theme
 * UTF-8 support in game names and cheat codes, with Japanese, Chinese and other characters (#73)
 * New `Enable Legacy Hotkeys` option (off by default): hold `START` in game to attach and `SELECT` to detach, as in older versions
+* New `In-Game Start Notification` option (on by default): turn it off to skip the plugin's message when a game starts
 
 ### Changed
 

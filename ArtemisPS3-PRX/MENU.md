@@ -87,21 +87,26 @@ The GUI works as before: pick the game and its codes, Start (it writes
   `tests/cheats_test.c` loads every file of `docs/codes` this way on a PC.
 - Attaching and detaching is done in the menu; START/SELECT in game, as in
   the original plugin, are left to the game unless the GUI's "Enable Legacy
-  Hotkeys" setting is on (off by default). With it on, the GUI writes
-  `/dev_hdd0/tmp/art.hotkeys` along with `art.txt` (Start); turning the setting
-  off deletes it at once, and Start deletes it too if the setting or "Use
-  Artemis Cheat Plugin" is off. While the file exists:
+  Hotkeys" setting is on (off by default), `hotkeys=1` in the GUI's file
+  (below; `hotkeys=0` too if "Use Artemis Cheat Plugin" is off). With it on:
   - **START** held for 1 s (alone) reads `art.txt` again, attaches and writes
     the cheats; if already attached, it writes the current cheats again;
   - **SELECT** held for 1 s (alone) detaches;
   - the notification below says "Hold [START] To Attach" (the glyph) instead.
-  The plugin looks for the file when a button has been held, not all the
-  time. The buttons also reach the game. Without the menu (XMB widgets not
-  found) they work with no file.
+  The buttons also reach the game. Without the menu (XMB widgets not found)
+  they work with the setting off too.
+- The GUI's settings for the plugin are in
+  `/dev_hdd0/game/ARTPS3001/USRDIR/art.cfg`, two lines: `hotkeys=0` or `1`, and
+  `silent=0` or `1`. The GUI writes it when leaving the Options menu and on
+  Start. The plugin reads it when a game starts and when a button has been held,
+  so a change needs no restart. Without the file both are off.
 - In game, after 10 s, a notification shows "Artemis [PS3] / Open XMB [PS] then L1 + R1: menu"
   with the glyphs (PS3 logo U+F897, PS U+F892, L1 U+F888, R1 U+F88B;
   checked in RPCS3): the combo only works in the XMB, not in the game
-  itself. Every notification starts with "Artemis [PS3]" (`NOTIFY_TITLE`).
+  itself. Turning off the GUI's "In-Game Start
+  Notification" setting (`silent=1`) skips this one; those
+  about something the user did (attached, detached, errors) are still shown.
+  Every notification starts with "Artemis [PS3]" (`NOTIFY_TITLE`).
   Warnings use the default notification too.  A notification with another
   icon (e.g. system_plugin's `tex_notification_caution`) is possible and was
   tested on a PS3: `vshcommon_A20E43DB` with that texture

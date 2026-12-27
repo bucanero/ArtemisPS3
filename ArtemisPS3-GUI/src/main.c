@@ -101,6 +101,7 @@ void theme_callback(int index, int sel);
 void update_callback(int index, int sel);
 void plugin_callback(int index, int sel);
 void legacy_callback(int index, int sel);
+void startmsg_callback(int index, int sel);
 void vercheck_callback(int index, int sel);
 void clearcache_callback(int index, int sel);
 
@@ -116,16 +117,18 @@ void clearcache_callback(int index, int sel);
 // tool (webMAN MOD), which reads art.txt itself.
 #define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN] == 0)     // on/off options: 0 = on
 
-// Legacy hotkeys: while this file exists, the plugin attaches when START is
-// held in game, and detaches when SELECT is held (as the original plugin did).
-// Written with art.txt.
-#define LEGACY_KEYS_PATH    "/dev_hdd0/tmp/art.hotkeys"
+// The plugin's settings, a "name=0" or "name=1" line for each:
+//  hotkeys: it attaches when START is held in game, and detaches when SELECT
+//           is held (as the original plugin did)
+//  silent:  no notification when a game starts (that option turned off)
+// Written on Start and when leaving the Options menu; without it they are 0.
+#define PLUGIN_CONFIG_PATH  ARTEMIS_PATH "art.cfg"
 #define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS] == 0)
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
     OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_THEME, OPT_UPDATE_CHECK,
-    OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN, OPT_LEGACY_KEYS,
+    OPT_UPDATE_CHEATS, OPT_PLUGIN, OPT_START_MSG, OPT_LEGACY_KEYS, OPT_CLEAR_CACHE,
 };
 
 const option menu_options_options[] = {
@@ -135,9 +138,10 @@ const option menu_options_options[] = {
 	{ .name = "Theme", .options = theme_names, .type = ARTEMIS_OPTION_LIST, .callback = theme_callback },
 	{ .name = "Version Update Check", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = vercheck_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
-	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
 	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
+	{ .name = "In-Game Start Notification", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = startmsg_callback },
 	{ .name = "Enable Legacy Hotkeys (START / SELECT)", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = legacy_callback },
+	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
 	{ .name = NULL }
 };
 
@@ -423,8 +427,18 @@ static void LoadOptions(void)
     menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
     menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
     menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
-    LOG("settings: music %d sort %d ani %d update %d plugin off %d legacy keys %d",
-        s.music, s.sort, s.animations, s.update_check, s.plugin_off, s.legacy_keys);
+    menu_options_selections[OPT_START_MSG] = s.silent ? 1 : 0;
+    LOG("settings: music %d sort %d ani %d update %d plugin off %d legacy keys %d silent %d",
+        s.music, s.sort, s.animations, s.update_check, s.plugin_off, s.legacy_keys, s.silent);
+}
+
+static void WritePluginConfig(void)
+{
+    char cfg[64];
+
+    snprintf(cfg, sizeof(cfg), "hotkeys=%d\nsilent=%d\n",
+        USE_LEGACY_KEYS() ? 1 : 0, menu_options_selections[OPT_START_MSG]);
+    writeFile(PLUGIN_CONFIG_PATH, cfg, "");
 }
 
 static void SaveOptions(void)
@@ -439,8 +453,10 @@ static void SaveOptions(void)
     s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
     s.plugin_off = menu_options_selections[OPT_PLUGIN];
     s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
+    s.silent = menu_options_selections[OPT_START_MSG];
     if (settings_save(&s) != 0)
         LOG("settings: can't start saving");
+    WritePluginConfig();
 }
 
 int isArtemisLoaded(void)
@@ -1066,8 +1082,11 @@ void plugin_callback(int index, int sel)
 void legacy_callback(int index, int sel)
 {
     menu_options_selections[index] = sel ? 1 : 0;
-    if (sel)
-        unlink_secure(LEGACY_KEYS_PATH);    // off: at once (on: written with art.txt)
+}
+
+void startmsg_callback(int index, int sel)
+{
+    menu_options_selections[index] = sel ? 1 : 0;
 }
 
 void _unzip_cheat_db(void)
@@ -1444,10 +1463,7 @@ void drawScene(void)
                             onlinec = ParseActivatedGameList(online_game_list, online_game_count);
                             
                             writeFile("/dev_hdd0/tmp/art.txt", userc, onlinec);
-                            if (USE_LEGACY_KEYS())
-                                writeFile(LEGACY_KEYS_PATH, "START SELECT\n", "");
-                            else
-                                unlink_secure(LEGACY_KEYS_PATH);
+                            WritePluginConfig();
                             
                             free (userc);
 							free (onlinec);

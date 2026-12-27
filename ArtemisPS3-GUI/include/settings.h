@@ -28,7 +28,8 @@ typedef struct
     uint8_t  update_check;      // 0 on, 1 off
     uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
     uint8_t  legacy_keys;       // 1: hold START/SELECT in game to attach/detach, 0: off (note: not 0 = on)
-    uint8_t  reserved[2];
+    uint8_t  silent;            // the plugin's notification when a game starts: 0 on, 1 off
+    uint8_t  reserved[1];
     uint32_t theme;             // theme_id(), 0: the default look
     uint8_t  reserved2[12];
 } artemis_settings_t;
