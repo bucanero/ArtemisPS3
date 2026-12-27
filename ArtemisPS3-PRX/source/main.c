@@ -57,7 +57,7 @@ SYS_MODULE_INFO(ART, 0, 1, 0);
 SYS_MODULE_START(art_start);
 SYS_MODULE_STOP(art_stop);
 
-#define VERSION         "artemis r4 (PSL1GHT, menu)"
+#define VERSION         "Artemis r7 (2027-01-01)"
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
 #define TURNOFF_PATH    "/dev_hdd0/tmp/turnoff"
 #ifdef ART_PAD_DEBUG                    /* test builds: kept across reboots (RPCS3 empties tmp) */
