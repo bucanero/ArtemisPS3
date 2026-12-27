@@ -17,7 +17,7 @@
  * first lists the cheats with their state, OFF / ON / CONST, which can be
  * changed one by one, and attaches or detaches.  Holding START (attach) or
  * SELECT (detach) in game, as in the original, only works if the GUI's
- * "Enable Legacy Hotkeys" setting is on (HOTKEYS_PATH exists) or the menu
+ * "Enable Legacy Hotkeys" setting is on (in CONFIG_PATH) or the menu
  * can't be shown (no XMB widgets): else games keep those buttons to
  * themselves.  A cheat switched on while
  * attached is written at once, and one switched OFF while attached gets the
@@ -52,6 +52,7 @@
 #include "cheats.h"
 #include "menu.h"
 #include "xmbui.h"
+#include "utf8.h"
 #include "xmbitems.h"
 #include "trophies.h"
 
@@ -61,7 +62,7 @@ SYS_MODULE_STOP(art_stop);
 
 #define VERSION         "Artemis r7 (2027-01-01)"
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
-#define HOTKEYS_PATH    "/dev_hdd0/tmp/art.hotkeys"         /* written by the GUI: START/SELECT in game */
+#define CONFIG_PATH     "/dev_hdd0/game/ARTPS3001/USRDIR/art.cfg"   /* written by the GUI: see config_on */
 #define TURNOFF_PATH    "/dev_hdd0/tmp/turnoff"
 #ifdef ART_PAD_DEBUG                    /* test builds: kept across reboots (RPCS3 empties tmp) */
 #define LOG_PATH        "/dev_hdd0/plugins/artemis_debug.log"
@@ -331,7 +332,8 @@ static const char *game_label(void)
 			for (c = game.name; *c; c++)            /* two-line titles */
 				if (*c == '\n' || *c == '\r')
 					*c = ' ';
-			snprintf(game.label, sizeof(game.label), "%s %.50s", game.id, game.name); /* fits the panel */
+			snprintf(game.label, sizeof(game.label), "%s %.*s", game.id,
+			         utf8_fit(game.name, strlen(game.name), 50), game.name); /* fits the panel */
 			plog("game: %s (process 0x%08x)\n", game.label, (unsigned)pid);
 		} else {
 			game.known = 0;
@@ -635,10 +637,34 @@ static void handle_pad(u32 pressed, u32 held)
 	}
 }
 
+/* A setting in the GUI's file, lines like "hotkeys=1": is it on?  Read each
+   time, so a change in the GUI needs no restart.  No file or line: off. */
+static int config_on(const char *name)
+{
+	char buf[256], *p;
+	size_t len = strlen(name);
+	u64 got = 0;
+	s32 fd;
+
+	if (sysLv2FsOpen(CONFIG_PATH, SYS_O_RDONLY, &fd, 0, NULL, 0) != 0)
+		return 0;
+	if (sysLv2FsRead(fd, buf, sizeof(buf) - 1, &got) != 0)
+		got = 0;
+	sysLv2FsClose(fd);
+	buf[got] = 0;
+	for (p = buf; p; p = strchr(p, '\n')) {
+		if (*p == '\n')
+			p++;
+		if (strncmp(p, name, len) == 0 && p[len] == '=')
+			return p[len + 1] == '1';
+	}
+	return 0;
+}
+
 /* The original plugin's keys: only if the GUI's setting is on, or without a menu. */
 static int hotkeys_on(void)
 {
-	return !have_menu || file_exists(HOTKEYS_PATH);
+	return !have_menu || config_on("hotkeys");
 }
 
 /* START held in game: attach with the codes in art.txt (already attached:
@@ -752,8 +778,9 @@ static void run(vsh_plugin_thread *t)
 			hinted = 0;
 		}
 		if (pid && !hinted && ms - game_seen > NEW_GAME_MS) {
-			notify(hotkeys_on() ? NOTIFY_TITLE "Hold " GLYPH_START " To Attach" :
-			       NOTIFY_TITLE "Open XMB " GLYPH_PS " then " GLYPH_L1 " + " GLYPH_R1 ": menu");
+			if (!config_on("silent"))
+				notify(hotkeys_on() ? NOTIFY_TITLE "Hold " GLYPH_START " To Attach" :
+				       NOTIFY_TITLE "Open XMB " GLYPH_PS " then " GLYPH_L1 " + " GLYPH_R1 ": menu");
 			hinted = 1;
 		}
 
