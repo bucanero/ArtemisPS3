@@ -8,6 +8,8 @@
 #include <sysutil/video.h>
 #include <time.h>
 #include <dirent.h> 
+#include <ctype.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 
 #include "codes.h"
@@ -1020,6 +1022,69 @@ int FilterInstalledGameList(struct game_entry * games, int count, char ** instal
  *	gmc:			Set as the number of games read
  * Return:			Pointer to array of game_entry, null if failed
  */
+/*
+ * The plugin's index of the local cheat files (CHEATS_INDEX_PATH): a line
+ * "<title ID> <full path>" for each title ID in each file's name, so the
+ * plugin can list the files for the running game.  Written as the user list
+ * is read, then renamed into place.
+ */
+static void index_add(FILE *f, const char *name, const char *path)
+{
+    int i, n = strlen(name);
+
+    for (i = 0; f && i + 9 <= n; i++)
+    {
+        int k, ok = 1;
+
+        for (k = 0; k < 9 && ok; k++)
+        {
+            char c = name[i + k];
+            ok = (k < 4) ? ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) : (c >= '0' && c <= '9');
+        }
+        // a title ID on its own: not inside a longer run of letters/digits
+        if (ok && (i == 0 || !isalnum((unsigned char)name[i - 1])) &&
+            (i + 9 == n || !isalnum((unsigned char)name[i + 9])))
+        {
+            for (k = 0; k < 9; k++)
+                fputc(toupper((unsigned char)name[i + k]), f);
+            fprintf(f, " %s\n", path);
+            i += 8;
+        }
+    }
+}
+
+/* The index for the user list's folder, without reading the list itself
+   (only file names): after the cheat database is unpacked (first run,
+   Update Local Cheats); ReadUserList() rewrites it when the game list is read. */
+void WriteCheatsIndex(void)
+{
+    const char *userPath = (dir_exists(USERLIST_PATH_USB) == SUCCESS) ? USERLIST_PATH_USB : USERLIST_PATH_HDD;
+    FILE *index = fopen(CHEATS_INDEX_PATH ".tmp", "w");
+    struct dirent *dir;
+    char fullPath[256];
+    DIR *d;
+    int n = 0;
+
+    if (!index)
+        return;
+    if ((d = opendir(userPath)) != NULL)
+    {
+        while ((dir = readdir(d)) != NULL)
+        {
+            if (!EndsWith(dir->d_name, ".ncl"))
+                continue;
+            snprintf(fullPath, sizeof(fullPath), "%s%s", userPath, dir->d_name);
+            index_add(index, dir->d_name, fullPath);
+            n++;
+        }
+        closedir(d);
+    }
+    fclose(index);
+    sysLv2FsUnlink(CHEATS_INDEX_PATH);
+    sysLv2FsRename(CHEATS_INDEX_PATH ".tmp", CHEATS_INDEX_PATH);
+    LOG("WriteCheatsIndex() :: %d files in %s", n, userPath);
+}
+
 struct game_entry * ReadUserList(int * gmc)
 {
     char * userPath;
@@ -1040,6 +1105,7 @@ struct game_entry * ReadUserList(int * gmc)
     
     char fullPath[256];
     int cur_count = 0;
+    FILE *index = fopen(CHEATS_INDEX_PATH ".tmp", "w");
     
     if (d)
     {
@@ -1065,6 +1131,7 @@ struct game_entry * ReadUserList(int * gmc)
 					ret[cur_count].version = NULL;
 					ret[cur_count].title_id = NULL;
 					parseVTID(&ret[cur_count]);
+					index_add(index, dir->d_name, fullPath);
                     
                     //printf("Successfully read %d codes\n", ret[cur_count].code_count);
                     
@@ -1075,7 +1142,16 @@ struct game_entry * ReadUserList(int * gmc)
         
         closedir(d);
     }
-    
+
+    if (index)
+    {
+        fclose(index);
+        sysLv2FsUnlink(CHEATS_INDEX_PATH);
+        sysLv2FsRename(CHEATS_INDEX_PATH ".tmp", CHEATS_INDEX_PATH);
+    }
+
+    // only the .ncl files were filled in (game_count counted every entry)
+    *gmc = cur_count;
     return ret;
 }
 
@@ -1302,40 +1378,6 @@ int isCodeLineValid(char * line)
 }
 
 /*
- * Function:        replace_str_count()
- * File:            codes.c
- * Project:         ArtemisPS3-GUI
- * Description:     Returns the number of instances of substring found within buffer (specifically for Options)
- * Arguments:
- *	buffer:			String
- *	substring:		Searched for within buffer
- * Return:          Number of times the instance of substring occurs
- */
-int replace_str_count(char *buffer, char *substring)
-{
-    if (!buffer || !substring)
-        return 0;
-    
-    int count = 0, inc = strlen(substring), len = strlen(buffer), off = 0;
-    const char *tmp = buffer;
-    while((off < len) && (tmp = strstr(tmp, substring)))
-    {
-        if (tmp[strlen(substring)] != 'Z')
-        {
-            count++;
-            tmp += inc;
-            off += inc;
-        }
-        else
-        {
-            while (off < len && tmp[0] == 'Z') { off++; tmp++; }
-        }
-    }
-    
-    return count;
-}
-
-/*
  * Function:        replace_str_id()
  * File:            codes.c
  * Project:         ArtemisPS3-GUI
@@ -1350,34 +1392,52 @@ char *replace_str_id(char *str, char *orig, char *rep)
 {
     if (!str || !orig || !rep)
         return str;
-        
+
     LOG("replace_str_id()");
-    
-    char *p;
-    int index = 0, len = strlen(str), pass = 0, count = replace_str_count(str, orig);
+
+    /* A tag is a run of exactly strlen(orig) 'Z's: longer or shorter runs
+     * belong to other options and are left alone.  Count them, then build
+     * the result in a new buffer (the old code copied the string onto
+     * itself, which broke when rep was longer than orig). */
+    size_t id = strlen(orig), nrep = strlen(rep), len = strlen(str), i, run, out = 0;
+    int count = 0;
+
+    for (i = 0; i < len; i += run ? run : 1)
+    {
+        for (run = 0; str[i + run] == 'Z'; run++)
+            ;
+        if (run == id)
+            count++;
+    }
     if (count <= 0)
         return str;
-    char * buffer = calloc(1, (len + 1) + ((strlen(rep) - strlen(orig)) * count));
-    strcpy(buffer, str);
-    free (str);
-    
-    while (index < strlen(buffer))
+
+    char *buffer = malloc(len - count * id + count * nrep + 1);
+    if (!buffer)
+        return str;
+
+    for (i = 0; i < len; )
     {
-        if(!(p = strstr(buffer + index, orig)))  // Is 'orig' even in 'str'?
-            break;
-        
-        if (p[strlen(rep)] != 'Z') 
+        for (run = 0; str[i + run] == 'Z'; run++)
+            ;
+        if (run == id)
         {
-            strncpy(buffer, buffer, p-buffer); // Copy characters from 'str' start to 'orig' st$
-            buffer[p-buffer] = '\0';
-            
-            sprintf(buffer+(p-buffer), "%s%s", rep, p+strlen(orig));
+            memcpy(buffer + out, rep, nrep);
+            out += nrep;
+            i += run;
         }
-        
-        index = (p - buffer) + strlen(rep);
-        pass++;
+        else if (run)
+        {
+            memcpy(buffer + out, str + i, run);
+            out += run;
+            i += run;
+        }
+        else
+            buffer[out++] = str[i++];
     }
-    
+    buffer[out] = 0;
+
+    free(str);
     return buffer;
 }
 
@@ -1486,11 +1546,10 @@ void ShrinkCode(char * buffer)
     //Strip multiline comments
     StripMultilineComments(buffer);
     
-    char * line = malloc(1000);
-    
-    //printf("----buffer = %s\n", buffer);
-    
     int x = 0, lineStart = 0, max = strlen(buffer);
+    char * line = malloc(max + 1);      // a line can be as long as the whole code
+    if (!line)
+        return;
     while (x < max)
     {
         if (buffer[x] == '\n')

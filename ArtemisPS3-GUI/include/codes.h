@@ -10,6 +10,7 @@
 
 #define USERLIST_PATH_USB		"/dev_usb000/USERLIST/"
 #define USERLIST_PATH_HDD		ARTEMIS_PATH "USERLIST/"
+#define CHEATS_INDEX_PATH		ARTEMIS_PATH "cheats.idx"     // title ID -> cheat files, for the plugin
 
 #define ONLINE_URL				"https://bucanero.github.io/ArtemisPS3/"
 #define ONLINE_LOCAL_CACHE		ARTEMIS_PATH "CACHE/"
@@ -48,6 +49,7 @@ struct game_entry
     struct code_entry * codes;
 };
 
+void WriteCheatsIndex(void);
 struct game_entry * ReadUserList(int * gmc);
 struct game_entry * ReadOnlineList(int * gmc);
 void UnloadGameList(struct game_entry * list, int count);

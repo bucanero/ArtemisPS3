@@ -47,6 +47,7 @@
 #include "menu_about.h"
 #include "menu_options.h"
 #include "menu_cheats.h"
+#include "settings.h"
 
 //Font
 #include "comfortaa_bold_ttf.h"
@@ -90,7 +91,6 @@ padData padA[MAX_PADS];
 padData padB[MAX_PADS];
 
 //Options
-const char * options_path = ARTEMIS_PATH "opt.ini";
 
 void music_callback(int index, int sel);
 void sort_callback(int index, int sel);
@@ -99,11 +99,33 @@ void horm_callback(int index, int sel);
 void verm_callback(int index, int sel);
 void update_callback(int index, int sel);
 void plugin_callback(int index, int sel);
+void legacy_callback(int index, int sel);
 void vercheck_callback(int index, int sel);
 void clearcache_callback(int index, int sel);
 
-const char* plugin_opts[] = {"webMAN MOD", "Artemis r5", "Joker Select", NULL};
-const char* plugin_name[] = {"", "r5", "joker"};
+// Sony's button glyphs (UTF-8 of private-use characters), drawn by system dialogs
+#define GLYPH_PS            "\xEF\xA2\x92"
+#define GLYPH_L1            "\xEF\xA2\x88"
+#define GLYPH_R1            "\xEF\xA2\x8B"
+#define GLYPH_SELECT        "\xEF\xA2\x8E"
+#define GLYPH_START         "\xEF\xA2\x8F"
+
+// The Artemis plugin (ArtemisPS3-PRX, with the in-game menu) is loaded from
+// ARTEMIS_PATH "artemis_ps3.sprx".  Turned off, the cheats are left to another
+// tool (webMAN MOD), which reads art.txt itself.
+#define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN] == 0)     // on/off options: 0 = on
+
+// Legacy hotkeys: while this file exists, the plugin attaches when START is
+// held in game, and detaches when SELECT is held (as the original plugin did).
+// Written with art.txt.
+#define LEGACY_KEYS_PATH    "/dev_hdd0/tmp/art.hotkeys"
+#define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS] == 0)
+
+// Indexes in menu_options_options (the order of the Options menu)
+enum {
+    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_UPDATE_CHECK, OPT_MARGIN_H, OPT_MARGIN_V,
+    OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN, OPT_LEGACY_KEYS,
+};
 
 const option menu_options_options[] = {
 	{ .name = "Background Music", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = music_callback },
@@ -114,7 +136,8 @@ const option menu_options_options[] = {
 	{ .name = "Vertical Margin", .options = NULL, .type = ARTEMIS_OPTION_INC, .callback = verm_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
-	{ .name = "Plugin Version", .options = (char**)plugin_opts, .type = ARTEMIS_OPTION_LIST, .callback = plugin_callback },
+	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
+	{ .name = "Enable Legacy Hotkeys (START / SELECT)", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = legacy_callback },
 	{ .name = NULL }
 };
 
@@ -127,7 +150,7 @@ int menu_options_maxopt = 0;
 int * menu_options_maxsel;
 int * menu_options_selections;
 
-const char * VERSION = "r6.4";              //Artemis PS3 version (about menu)
+const char * VERSION = "r7.0";              //Artemis PS3 version (about menu)
 const int MENU_TITLE_OFF = 30;              //Offset of menu title text from menu mini icon
 const int MENU_ICON_OFF = 70;               //X Offset to start printing menu mini icon
 const int MENU_ANI_MAX = 0x80;              //Max animation number
@@ -138,6 +161,9 @@ int close_art = 0;
 
 png_texture * menu_textures;           // png_texture array for main menu, initialized in LoadTexture
 const int menu_size = 34;              // Size of menu png_texture array
+
+u32 * texture_mem;                          // Pointers to texture memory
+u32 * font_mem;                             // Pointer after font
 
 int screen_width = 0, screen_height = 0;    // Set to dimensions of the screen in main()
 
@@ -152,7 +178,7 @@ const char * menu_main_description = "PlayStation 3 Hacking System";
 const char * menu_about_strings[] = { "Berion", "Designer",
 									"NzV", "PS3MAPI",
 									"Dnawrkshp", "Programmer",
-									"Bucanero", "Network code",
+									"Bucanero", "Network / Plugins",
 									NULL, NULL };
 
 const char * menu_about_strings_project[] = { "Lazy Bastard", "Project Founder",
@@ -277,14 +303,14 @@ char ** LoadGames_ReadDirectory(char * path, const char * param, int * ret_count
 
 	if ((d = opendir(path)))
 	{
-		while ((dir = readdir(d)) != NULL && dir->d_name != NULL && count < 1000)
+		while ((dir = readdir(d)) != NULL && count < 1000)
 		{
 			if (strcmp(dir->d_name, ".") != 0 && strcmp(dir->d_name, "..") != 0)
 			{
 				snprintf(fullPath, sizeof(fullPath)-1, "%s%s%s", path, dir->d_name, param);
 				if (file_exists(fullPath) == SUCCESS)
 				{
-					files[count] = (char*)malloc(strlen(fullPath));
+					files[count] = (char*)malloc(strlen(fullPath) + 1);
 					strcpy(files[count], (char*)fullPath);
 					count++;
 				}
@@ -379,73 +405,52 @@ void LoadGames(void)
 	stop_loading_screen();
 }
 
-char * ParseOptionName(char * buffer, char * ret)
+/*
+ * Settings: the Options menu's values (menu_options_selections), saved as
+ * the current user's PS3 save data (settings.c).
+ */
+static void LoadOptions(void)
 {
-    strcpy(ret, buffer);
-    int i = 0;
-    for (i = 0; i < strlen(ret); i++)
-        if (ret[i] == ' ')
-            ret[i] = '_';
-    
-    return ret;
+    artemis_settings_t s;
+
+    menu_options_selections[OPT_LEGACY_KEYS] = 1;       // off by default
+
+    if (settings_load(&s) != 0)
+        return;                     // first run: keep the defaults
+
+    menu_options_selections[OPT_MUSIC] = s.music ? 1 : 0;
+    menu_options_selections[OPT_SORT] = s.sort ? 1 : 0;
+    menu_options_selections[OPT_ANIMATIONS] = s.animations ? 1 : 0;
+    menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
+    menu_options_selections[OPT_MARGIN_H] = s.margin_h <= 100 ? s.margin_h : 0;
+    menu_options_selections[OPT_MARGIN_V] = s.margin_v <= 100 ? s.margin_v : 0;
+    menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
+    menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
+    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin off %d legacy keys %d",
+        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin_off, s.legacy_keys);
 }
 
-void LoadOptions(void)
+static void SaveOptions(void)
 {
-    int fsize = getFileSize(options_path);
-    if (fsize > 0)
-    {
-        FILE *f = fopen(options_path, "rb");
-        if (f == NULL)
-            return;
-        fseek(f, 0, SEEK_SET);
-        
-        char * name = malloc(256);
-        int val = 0, i = 0, r = 0, line = 0;
-        
-        r = fscanf(f, " %s %d\n", name, &val);
-        while (r != EOF)
-        {
-            line++;
-            for (i = 0; i < menu_options_maxopt; i++)
-            {
-                char tName[strlen(menu_options_options[i].name) + 1];
-                if (strcmp(ParseOptionName(menu_options_options[i].name, (char *)tName), name) == 0)
-                {
-                    LOG("LoadOptions() :: %s = %d\n", name, val);
-                    menu_options_selections[i] = val;
-                    break;
-                }
-            }
-            
-            r = fscanf(f, " %s %d\n", name, &val);
-        }
-        
-        free(name);
-        fclose(f);
-    }
-}
+    artemis_settings_t s;
 
-void SaveOptions(void)
-{
-    FILE * fp = fopen(options_path, "w");
-    if(fp == NULL)
-        return;
-    
-    int i = 0;
-    for (i = 0; i < menu_options_maxopt; i++)
-    {
-        char tName[strlen(menu_options_options[i].name) + 1];
-        fprintf(fp, "%s %d\n", ParseOptionName(menu_options_options[i].name, (char *)tName), menu_options_selections[i]);
-    }
-    
-    fclose(fp);
+    memset(&s, 0, sizeof(s));
+    s.music = menu_options_selections[OPT_MUSIC];
+    s.sort = menu_options_selections[OPT_SORT];
+    s.animations = menu_options_selections[OPT_ANIMATIONS];
+    s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
+    s.margin_h = menu_options_selections[OPT_MARGIN_H];
+    s.margin_v = menu_options_selections[OPT_MARGIN_V];
+    s.plugin_off = menu_options_selections[OPT_PLUGIN];
+    s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
+    if (settings_save(&s) != 0)
+        LOG("settings: can't start saving");
 }
 
 int isArtemisLoaded(void)
 {
     //if user selects wMM skip the plugin check
-    if (!menu_options_selections[8])
+    if (!USE_PLUGIN())
         return ARTEMIS_PLUGIN_LOADED;
 
     //Check if COBRA+PS3MAPI is installed
@@ -906,7 +911,7 @@ void LoadTextures_Menu(void)
 		}
 	}
 
-	u32 tBytes = texture_pointer - texture_mem;
+	u32 tBytes __attribute__((unused)) = (texture_pointer - texture_mem) * sizeof(u32);   /* only logged */
 	LOG("LoadTextures_Menu() :: Allocated %db (%.02fkb, %.02fmb) for textures\n", tBytes, tBytes / (float)1024, tBytes / (float)(1024 * 1024));
 }
 
@@ -985,20 +990,14 @@ void ani_callback(int index, int sel)
 
 void plugin_callback(int index, int sel)
 {
-    if (sel < 0)
-        sel = 0;
-    if (sel > 2)
-        sel = 2;
+    menu_options_selections[index] = sel ? 1 : 0;
+}
 
-    menu_options_selections[index] = sel;
-    if (!sel)
-        return;
-
-    char tmp[128];
-    snprintf(tmp, sizeof(tmp), ARTEMIS_PATH "artemis_%s.sprx", plugin_name[sel]);
-
-    sysLv2FsUnlink(ARTEMIS_PATH "artemis_ps3.sprx");
-    sysLv2FsLink(tmp, ARTEMIS_PATH "artemis_ps3.sprx");
+void legacy_callback(int index, int sel)
+{
+    menu_options_selections[index] = sel ? 1 : 0;
+    if (sel)
+        unlink_secure(LEGACY_KEYS_PATH);    // off: at once (on: written with art.txt)
 }
 
 void horm_callback(int index, int sel)
@@ -1027,6 +1026,7 @@ void _unzip_cheat_db(void)
 		show_dialog(0, "Successfully installed local cheat database");
 
 	unlink_secure(ONLINE_LOCAL_CACHE "cheatdb.zip");
+	WriteCheatsIndex();             // the plugin's title ID -> files index
 }
 
 void update_callback(int index, int sel)
@@ -1394,9 +1394,15 @@ void drawScene(void)
                             onlinec = ParseActivatedGameList(online_game_list, online_game_count);
                             
                             writeFile("/dev_hdd0/tmp/art.txt", userc, onlinec);
+                            if (USE_LEGACY_KEYS())
+                                writeFile(LEGACY_KEYS_PATH, "START SELECT\n", "");
+                            else
+                                unlink_secure(LEGACY_KEYS_PATH);
                             
                             free (userc);
 							free (onlinec);
+
+                            int plugin_ok = 1;
 
                             switch (isArtemisLoaded())
                             {
@@ -1413,9 +1419,21 @@ void drawScene(void)
                                 break;
 
                             default:
+                                plugin_ok = 0;
                                 ring_buzzer_triple();
                                 break;
                             }
+
+                            // The menu plugin attaches from its own menu (or with
+                            // START held in game, if the legacy hotkeys are on)
+                            if (plugin_ok && USE_PLUGIN())
+                                show_dialog(0, USE_LEGACY_KEYS() ?
+                                               "Cheats saved. Start your game, then hold " GLYPH_START " to attach and write the cheats, "
+                                               "or " GLYPH_SELECT " to detach. The Artemis menu is still available: press "
+                                               GLYPH_PS " to open the XMB, then " GLYPH_L1 " + " GLYPH_R1 "." :
+                                               "Cheats saved. Start your game, then press "
+                                               GLYPH_PS " to open the XMB and " GLYPH_L1 " + " GLYPH_R1
+                                               " for the Artemis menu: turn cheats on or off and attach to the game.");
                             
                             //Clear boot history
                             DeleteBootHistory();
@@ -1809,6 +1827,7 @@ void drawScene(void)
 
 void exiting(void)
 {
+	settings_wait();        // a save started from the Options menu
 	http_end();
     sysModuleUnload(SYSMODULE_PNGDEC);
 }
@@ -1872,7 +1891,6 @@ s32 main(s32 argc, const char* argv[])
     
     menu_options_maxsel = (int *)calloc(menu_options_maxopt, sizeof(int));
     menu_options_selections = (int *)calloc(menu_options_maxopt, sizeof(int));    
-    menu_options_selections[8] = 1; // Set default plugin to Artemis r5
     
     int i = 0;
     for (i = 0; i < menu_options_maxopt; i++)
@@ -1901,7 +1919,7 @@ s32 main(s32 argc, const char* argv[])
     sysLv2FsMkdir(ONLINE_LOCAL_CACHE, 0777);
     sysLv2FsMkdir(USERLIST_PATH_HDD, 0777);
     
-    // Unpack cheat database on first run
+    // Unpack cheat database on first run (it writes the plugin's index too)
     if (file_exists(ONLINE_LOCAL_CACHE "cheatdb.zip") == SUCCESS)
         _unzip_cheat_db();
 
