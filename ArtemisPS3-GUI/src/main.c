@@ -99,6 +99,7 @@ void horm_callback(int index, int sel);
 void verm_callback(int index, int sel);
 void update_callback(int index, int sel);
 void plugin_callback(int index, int sel);
+void legacy_callback(int index, int sel);
 void vercheck_callback(int index, int sel);
 void clearcache_callback(int index, int sel);
 
@@ -106,16 +107,24 @@ void clearcache_callback(int index, int sel);
 #define GLYPH_PS            "\xEF\xA2\x92"
 #define GLYPH_L1            "\xEF\xA2\x88"
 #define GLYPH_R1            "\xEF\xA2\x8B"
+#define GLYPH_SELECT        "\xEF\xA2\x8E"
+#define GLYPH_START         "\xEF\xA2\x8F"
 
 // The Artemis plugin (ArtemisPS3-PRX, with the in-game menu) is loaded from
 // ARTEMIS_PATH "artemis_ps3.sprx".  Turned off, the cheats are left to another
 // tool (webMAN MOD), which reads art.txt itself.
 #define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN] == 0)     // on/off options: 0 = on
 
+// Legacy hotkeys: while this file exists, the plugin attaches when START is
+// held in game, and detaches when SELECT is held (as the original plugin did).
+// Written with art.txt.
+#define LEGACY_KEYS_PATH    "/dev_hdd0/tmp/art.hotkeys"
+#define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS] == 0)
+
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
     OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_UPDATE_CHECK, OPT_MARGIN_H, OPT_MARGIN_V,
-    OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN,
+    OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN, OPT_LEGACY_KEYS,
 };
 
 const option menu_options_options[] = {
@@ -128,6 +137,7 @@ const option menu_options_options[] = {
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
 	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
+	{ .name = "Enable Legacy Hotkeys (START / SELECT)", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = legacy_callback },
 	{ .name = NULL }
 };
 
@@ -403,6 +413,8 @@ static void LoadOptions(void)
 {
     artemis_settings_t s;
 
+    menu_options_selections[OPT_LEGACY_KEYS] = 1;       // off by default
+
     if (settings_load(&s) != 0)
         return;                     // first run: keep the defaults
 
@@ -413,8 +425,9 @@ static void LoadOptions(void)
     menu_options_selections[OPT_MARGIN_H] = s.margin_h <= 100 ? s.margin_h : 0;
     menu_options_selections[OPT_MARGIN_V] = s.margin_v <= 100 ? s.margin_v : 0;
     menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
-    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin off %d",
-        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin_off);
+    menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
+    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin off %d legacy keys %d",
+        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin_off, s.legacy_keys);
 }
 
 static void SaveOptions(void)
@@ -429,6 +442,7 @@ static void SaveOptions(void)
     s.margin_h = menu_options_selections[OPT_MARGIN_H];
     s.margin_v = menu_options_selections[OPT_MARGIN_V];
     s.plugin_off = menu_options_selections[OPT_PLUGIN];
+    s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
     if (settings_save(&s) != 0)
         LOG("settings: can't start saving");
 }
@@ -979,6 +993,13 @@ void plugin_callback(int index, int sel)
     menu_options_selections[index] = sel ? 1 : 0;
 }
 
+void legacy_callback(int index, int sel)
+{
+    menu_options_selections[index] = sel ? 1 : 0;
+    if (sel)
+        unlink_secure(LEGACY_KEYS_PATH);    // off: at once (on: written with art.txt)
+}
+
 void horm_callback(int index, int sel)
 {
 	if (sel < 0)
@@ -1373,6 +1394,10 @@ void drawScene(void)
                             onlinec = ParseActivatedGameList(online_game_list, online_game_count);
                             
                             writeFile("/dev_hdd0/tmp/art.txt", userc, onlinec);
+                            if (USE_LEGACY_KEYS())
+                                writeFile(LEGACY_KEYS_PATH, "START SELECT\n", "");
+                            else
+                                unlink_secure(LEGACY_KEYS_PATH);
                             
                             free (userc);
 							free (onlinec);
@@ -1399,9 +1424,14 @@ void drawScene(void)
                                 break;
                             }
 
-                            // The menu plugin attaches from its own menu (no START in game)
+                            // The menu plugin attaches from its own menu (or with
+                            // START held in game, if the legacy hotkeys are on)
                             if (plugin_ok && USE_PLUGIN())
-                                show_dialog(0, "Cheats saved. Start your game, then press "
+                                show_dialog(0, USE_LEGACY_KEYS() ?
+                                               "Cheats saved. Start your game, then hold " GLYPH_START " to attach and write the cheats, "
+                                               "or " GLYPH_SELECT " to detach. The Artemis menu is still available: press "
+                                               GLYPH_PS " to open the XMB, then " GLYPH_L1 " + " GLYPH_R1 "." :
+                                               "Cheats saved. Start your game, then press "
                                                GLYPH_PS " to open the XMB and " GLYPH_L1 " + " GLYPH_R1
                                                " for the Artemis menu: turn cheats on or off and attach to the game.");
                             

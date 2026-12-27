@@ -8,18 +8,29 @@ The PSL1GHT plugin has an on-screen menu, drawn with the XMB's own widgets
 The GUI works as before: pick the game and its codes, Start (it writes
 `/dev_hdd0/tmp/art.txt` and loads the plugin).
 
+- **The Artemis folder** at the top of the XMB's Game column, in the XMB and
+  in game (PS button), has three shortcuts:
+  - **Cheats**: opens the menu, as L1+R1 does;
+  - **Trophy Unlocker**: opens the menu on the Trophies tab and loads the
+    game's trophies;
+  - **About**: opens it on the About tab (version and credits).
 - **L1+R1** (XMB or in-game XMB, i.e. after the PS button): opens the menu.
   Circle closes it (L1+R1 only opens it). While it is open the menu has the XMB's input
   focus: the XMB's own page gets no keys, and focus goes back to it when the
   menu closes (or the menu closes by itself if something else takes the
   focus, e.g. the PS button).
+- **L1/R1**: the previous or next tab: Cheats, Trophies, About (around the
+  ends). Each keeps its selection while the menu is open. **Circle** closes the
+  menu from any of them; from the cheat files, which are part of the Cheats
+  tab, it goes back to the cheats. The buttons that opened the menu (L1+R1, or
+  Cross on an XMB item) are ignored until they are released.
 - **Up/Down**: select (held: repeats). **Cross**: run the selected entry.
 - **START** attaches and **SELECT** detaches, as shortcuts while the menu is
   open (as START/SELECT did in game with the original plugin). The footer
   shows the one that applies: "START attach" when a game runs and the
   plugin isn't attached, "SELECT detach" when it is. (paf key codes: START
   0x25, SELECT 0x26; L2 0x21, R2 0x22, L3 0x23, R3 0x24, measured in RPCS3.)
-- Entries:
+- Entries of the Cheats tab:
   - **Attach to the game / Detach from the game**: attaching writes every
     cheat that is on.
   - **Source: …**: the list in use (the GUI's selection, or a cheat file,
@@ -28,9 +39,6 @@ The GUI works as before: pick the game and its codes, Start (it writes
     for the running game. File names are cut at 44 characters. Cross opens the file screen: "GUI selection (art.txt)" first, then
     the game's files; the one in use says `IN USE`. Cross loads one and goes
     back to the cheats, Circle goes back without loading.
-  - **Trophies**: the running game's trophies (greyed without a game; on
-    the right, unlocked/total once read).  Cross opens the Trophies screen
-    (below).
   - one row per cheat: its name (cut at 52 characters) and, in a column on
     the right, `OFF`, `ON` or `CONST`. Cross
     cycles OFF → ON → CONST → OFF; Left/Right step down/up.
@@ -77,9 +85,19 @@ The GUI works as before: pick the game and its codes, Start (it writes
   trimmed. Files over 256 KB (the two Kingdom Hearts 2.5 BLUS31460 files,
   845 KB of option lists) are refused with a notification: use the GUI.
   `tests/cheats_test.c` loads every file of `docs/codes` this way on a PC.
-- Attaching and detaching is done in the menu only. START/SELECT (attach,
-  detach in game, as in the original plugin) are left to the game; they
-  work only if the menu can't be shown (XMB widgets not found).
+- Attaching and detaching is done in the menu; START/SELECT in game, as in
+  the original plugin, are left to the game unless the GUI's "Enable Legacy
+  Hotkeys" setting is on (off by default). With it on, the GUI writes
+  `/dev_hdd0/tmp/art.hotkeys` along with `art.txt` (Start); turning the setting
+  off deletes it at once, and Start deletes it too if the setting or "Use
+  Artemis Cheat Plugin" is off. While the file exists:
+  - **START** held for 1 s (alone) reads `art.txt` again, attaches and writes
+    the cheats; if already attached, it writes the current cheats again;
+  - **SELECT** held for 1 s (alone) detaches;
+  - the notification below says "Hold [START] To Attach" (the glyph) instead.
+  The plugin looks for the file when a button has been held, not all the
+  time. The buttons also reach the game. Without the menu (XMB widgets not
+  found) they work with no file.
 - In game, after 10 s, a notification shows "Artemis [PS3] / Open XMB [PS] then L1 + R1: menu"
   with the glyphs (PS3 logo U+F897, PS U+F892, L1 U+F888, R1 U+F88B;
   checked in RPCS3): the combo only works in the XMB, not in the game
@@ -96,7 +114,11 @@ The GUI works as before: pick the game and its codes, Start (it writes
 
 ## Trophies
 
-The Trophies screen lists the running game's trophies: the grade icon
+Reading the trophies loads a small module into the game, so passing through
+the tab doesn't do it: the tab first shows "Load this game's trophies" (Cross).
+The XMB's Trophy Unlocker loads them at once.
+
+The Trophies tab lists the running game's trophies: the grade icon
 (platinum, gold, silver, bronze glyphs), the name, and a star (U+2605) on
 the right for an unlocked one; locked ones are dim.  The status line shows
 the title, "n/m unlocked" and the percentage the system shows (points by
@@ -108,7 +130,7 @@ grade: bronze 15, silver 30, gold 90, platinum 180).
   unlocked (0x...)", "Already unlocked").  The platinum can't be selected:
   the system awards it with the last trophy.
 - **Triangle**: the trophy's description in the status line (cut to fit).
-- **Circle**: back.
+- **Circle**: closes the menu.
 - Locking a trophy again isn't possible from the game (there is no call for
   it); Apollo can edit the trophy set offline.
 
@@ -144,6 +166,10 @@ How it works (TROPHY-MENU.md has the details and the measurements):
 - `source/xmbui.c`: paf widgets, posting work to paf's UI thread, taking
   and returning the input focus and receiving paf's key events; run-time
   checks of the reverse-engineered parts.
+- `source/xmbitems.c`: the Artemis folder in the XMB (below);
+  `source/hook.c`: finds the XMB's modules and swaps their import slots.
+- `icons/*.svg`: the items' icons, drawn for Artemis. The package has them as
+  128x128 PNG: `ArtemisPS3-GUI/pkgfiles/USRDIR/icon_*.png`.
 - `source/xmbcall.S`: calls through the XMB's 32-bit function descriptors.
 - `paf/exports.h`: the paf functions imported (own import record).
 - `source/cheats.c`: `art.txt` split into cheats; each is kept as a code
@@ -179,6 +205,44 @@ How it works (TROPHY-MENU.md has the details and the measurements):
   The cheat table is allocated on load (16 bytes a cheat, up to 1024); a cheat's name is the
   first line of its code list (`CHEAT_NAME(c)` for `%.*s`), and the menu
   shows the first 80 characters.
+
+## The Artemis folder in the XMB
+
+No file in dev_flash changes and no code is patched: the plugin swaps
+pointers in the XMB's data (import slots, one interface entry), and puts them
+back when it stops.
+
+- `xmb_plugin` asks `explore_plugin` for its columns before they read
+  anything (paf::View::GetInterface, `CAT0`). The plugin has that import slot,
+  and so gets to explore_plugin's file calls in time to add its folder to
+  `category_game.xml` as it is read.
+- The items are `module-action` items for `explore_plugin` itself; the plugin
+  has the entry of its `ACT0` interface that runs them, and handles
+  `artemis:...` actions.
+- During a game the XMB uses other modules (`xmb_ingame`,
+  `explore_category_game`), loaded again each time it opens. The plugin
+  attaches to each one the same way.
+- If the plugin is loaded when the Game column was already read, the normal
+  XMB is made to read it again (once, 6 s later; the cursor may move). In game
+  that isn't possible, the column would end up empty: the folder is there the
+  next time the XMB opens.
+- An item is pressed with Cross, which may still be held when the menu opens:
+  the menu ignores it until it is released, or it would run its first entry.
+- Icons: in the normal XMB they are the theme's (`icon_notation`). During a
+  game each column only has its own textures (`explore_category_*.rco`), so
+  the items have our own there, `icon_*.png` in
+  `/dev_hdd0/game/ARTPS3001/USRDIR` (the item's `icon` is a path; the XMB takes
+  PNG there, not GIM). If one isn't there, the item has a texture of the Game
+  column instead.
+- The Cheats icon is Game Settings'. The theme has it (`icon_game_setting`,
+  number 14), but explore_plugin's table of names doesn't. The plugin gives that
+  number to `WNT_XmbItemPlaylist`, a name in the table that none of the XMB's
+  files use, and puts it back when it stops. If the table isn't as expected, the
+  item has the PNG.
+- If the plugin is unloaded, the folder stays until the XMB reads the column
+  again; its items then do nothing.
+- Checked in RPCS3 (4.92) with both modules; the technique, with PSL1GHT's
+  xmb-inject prototype, also on a PS3 (4.84, HEN), in game and after it.
 
 ## Not done
 

@@ -11,7 +11,8 @@
  * bumps ARTEMIS_SETTINGS_VERSION (older saves are then ignored).
  *
  * Values are the option values of the Options menu: for on/off options
- * 0 means on.
+ * 0 means on.  Except legacy_keys, which is off by default: older saves
+ * have 0 there.
  */
 #define ARTEMIS_SETTINGS_MAGIC      "ARTS"
 #define ARTEMIS_SETTINGS_VERSION    1
@@ -28,7 +29,8 @@ typedef struct
     uint8_t  margin_h;          // 0..100
     uint8_t  margin_v;          // 0..100
     uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
-    uint8_t  reserved[21];
+    uint8_t  legacy_keys;       // 1: hold START/SELECT in game to attach/detach, 0: off (note: not 0 = on)
+    uint8_t  reserved[20];
 } artemis_settings_t;
 
 // Reads the current user's settings into s.  Returns 0, or -1 if there are

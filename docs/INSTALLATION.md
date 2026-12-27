@@ -34,6 +34,7 @@ Using Artemis
 	*	**START** attaches and **SELECT** detaches, as shortcuts while the menu is open
 	*	**Source** shows the cheat list in use: the codes picked in Artemis (`art.txt`), or one of the cheat files for the running game; **X** opens the list of files to pick another
 *	A few seconds after the game starts, a notification reminds you of the **PS** then **L1 + R1** combo
+*	To attach without opening the menu, as in older versions, turn on **Enable Legacy Hotkeys** in the Options menu before pressing Start in Artemis. In game, hold **START** for a second to attach and write the picked codes, and hold **SELECT** for a second to detach. The game also receives those buttons
 *	To use the cheats picked in Artemis with another tool instead (such as webMAN MOD), turn off **Use Artemis Cheat Plugin** in the Options menu
 
 Trophies

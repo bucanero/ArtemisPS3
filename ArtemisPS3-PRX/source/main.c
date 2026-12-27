@@ -15,9 +15,11 @@
  * column (xmbitems.h) or with L1+R1, in the XMB or the in-game XMB.
  * Its tabs (L1/R1) are the cheats, the game's trophies and the version.  The
  * first lists the cheats with their state, OFF / ON / CONST, which can be
- * changed one by one, and attaches or detaches.  START/SELECT (attach,
- * detach in game) are only used when the menu can't be shown (no XMB
- * widgets): with the menu, games keep those buttons to themselves.  A cheat switched on while
+ * changed one by one, and attaches or detaches.  Holding START (attach) or
+ * SELECT (detach) in game, as in the original, only works if the GUI's
+ * "Enable Legacy Hotkeys" setting is on (HOTKEYS_PATH exists) or the menu
+ * can't be shown (no XMB widgets): else games keep those buttons to
+ * themselves.  A cheat switched on while
  * attached is written at once, and one switched OFF while attached gets the
  * game's own bytes back (backup.h).  Detaching leaves the game as it is.
  * Each cheat runs as a code list of its own (cheats.h).
@@ -59,6 +61,7 @@ SYS_MODULE_STOP(art_stop);
 
 #define VERSION         "Artemis r7 (2027-01-01)"
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
+#define HOTKEYS_PATH    "/dev_hdd0/tmp/art.hotkeys"         /* written by the GUI: START/SELECT in game */
 #define TURNOFF_PATH    "/dev_hdd0/tmp/turnoff"
 #ifdef ART_PAD_DEBUG                    /* test builds: kept across reboots (RPCS3 empties tmp) */
 #define LOG_PATH        "/dev_hdd0/plugins/artemis_debug.log"
@@ -71,6 +74,7 @@ SYS_MODULE_STOP(art_stop);
 #define TICK_MS         50              /* pad polling */
 #define MENU_TICK_MS    16              /* pad polling while the menu is open */
 #define CONST_MS        100             /* constant writes */
+#define HOLD_MS         1000            /* START/SELECT held in game this long */
 #define NEW_GAME_MS     10000           /* let a game start before the hint */
 #define TROPHIES_MS     250             /* the trophy agent's mailbox, while the menu is open */
 #define TROPHIES_BUSY_MS 100            /* the same while it starts or reads */
@@ -624,15 +628,51 @@ static void handle_item(int item)
 }
 
 /* One pad report while the menu is closed: pressed = buttons that went down. */
-static void handle_pad(u32 pressed, u32 held, u32 pid)
+static void handle_pad(u32 pressed, u32 held)
 {
 	if (have_menu && (held & (PAD_L1 | PAD_R1)) == (PAD_L1 | PAD_R1) && (pressed & (PAD_L1 | PAD_R1))) {
 		open_menu(MENU_CHEATS, 0);
-	} else if (!have_menu && (pressed & PAD_START) && pid && !attached_pid) {
+	}
+}
+
+/* The original plugin's keys: only if the GUI's setting is on, or without a menu. */
+static int hotkeys_on(void)
+{
+	return !have_menu || file_exists(HOTKEYS_PATH);
+}
+
+/* START held in game: attach with the codes in art.txt (already attached:
+   write the cheats again); SELECT held: detach.  Held alone for HOLD_MS, once
+   per press, so pausing the game or other plugins' combos don't trigger them. */
+static void poll_hotkeys(u64 ms, u32 held, u32 pid)
+{
+	static u32 last_held, last_pid;
+	static u64 since;
+	static int done;
+
+	if (held != last_held || pid != last_pid) {
+		last_held = held;
+		last_pid = pid;
+		since = ms;
+		done = 0;
+	}
+	if (done || !pid || (held != PAD_START && held != PAD_SELECT) || ms - since < HOLD_MS)
+		return;
+	done = 1;
+	if (!hotkeys_on())
+		return;
+	plog("%s held\n", held == PAD_START ? "START" : "SELECT");
+	if (held == PAD_SELECT) {
+		if (attached_pid) {
+			detach("select");
+			notify(NOTIFY_TITLE "Detached");
+		}
+	} else if (attached_pid) {
+		apply_all();
+		notify(NOTIFY_TITLE "Cheats written again");
+	} else {
+		source = -1;                    /* art.txt, not a file picked in the menu */
 		attach(1);
-	} else if (!have_menu && (pressed & PAD_SELECT) && attached_pid) {
-		detach("select");
-		notify(NOTIFY_TITLE "Detached");
 	}
 }
 
@@ -712,7 +752,8 @@ static void run(vsh_plugin_thread *t)
 			hinted = 0;
 		}
 		if (pid && !hinted && ms - game_seen > NEW_GAME_MS) {
-			notify(have_menu ? NOTIFY_TITLE "Open XMB " GLYPH_PS " then " GLYPH_L1 " + " GLYPH_R1 ": menu" : NOTIFY_TITLE "Start To Attach");
+			notify(hotkeys_on() ? NOTIFY_TITLE "Hold " GLYPH_START " To Attach" :
+			       NOTIFY_TITLE "Open XMB " GLYPH_PS " then " GLYPH_L1 " + " GLYPH_R1 ": menu");
 			hinted = 1;
 		}
 
@@ -754,11 +795,13 @@ static void run(vsh_plugin_thread *t)
 				if (now & (PAD_L1 | PAD_R1))
 					art_debug("pad %04x\n", (unsigned)now);
 #endif
-				handle_pad(now & ~held, now, pid);
+				handle_pad(now & ~held, now);
 				held = now;
 				if (menu_is_open())
 					break;          /* the rest is paf's now */
 			}
+			if (!menu_is_open())
+				poll_hotkeys(ms, held, pid);
 		}
 		/* After the menu closes, a button counts as pressed only after it
 		   was released (L1+R1 still held after Circle mustn't open it again). */
