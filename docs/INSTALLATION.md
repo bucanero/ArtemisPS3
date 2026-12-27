@@ -26,7 +26,7 @@ Using Artemis
 *	You should hear a single beep (if you hear three, the plugin could not be loaded: check that Cobra/Mamba and PS3MAPI are running)
 *	Artemis shows how to open its menu, and closes
 *	Launch the game
-*	In game, press the **PS** button to open the in-game XMB, then press **L1 + R1** to open the Artemis menu
+*	In game, press the **PS** button to open the in-game XMB, then pick **Cheats** in the **Artemis** folder of the Game column (or press **L1 + R1**) to open the Artemis menu
 	*	**Up/Down** selects an entry, **X** runs it, **O** closes the menu
 	*	**Attach to the game** writes every cheat that is on; **Detach from the game** stops writing
 	*	Each cheat can be `OFF`, `ON` (written once) or `CONST` (written again every 100 ms): **X** cycles through them, **Left/Right** step down/up
@@ -38,7 +38,7 @@ Using Artemis
 
 Trophies
 -----
-*	With a game running, open the Artemis menu and select **Trophies**
+*	With a game running, pick **Trophy Unlocker** in the **Artemis** folder of the XMB's Game column, or open the Artemis menu and select **Trophies**
 *	The screen lists the game's trophies with their grade; unlocked trophies have a star, locked ones are dimmed
 *	Select a locked trophy and press **X**, then **X** again to confirm: the system shows its own trophy pop-up
 *	**Triangle** shows the selected trophy's description, **O** goes back

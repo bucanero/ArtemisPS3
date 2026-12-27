@@ -13,7 +13,7 @@ This is a fork of [Dnawrkshp](https://github.com/Dnawrkshp/)'s [ArtemisPS3](http
 
 It also comes with a new Artemis plugin, rewritten for the [PSL1GHT](https://github.com/ps3dev/PSL1GHT) SDK:
 
- - **In-game cheat menu:** open the XMB in game (PS button) and press **L1+R1**. The menu is drawn
+ - **In-game cheat menu:** open the XMB in game (PS button) and pick **Artemis** in the Game column, or press **L1+R1**. The menu is drawn
    with the XMB's own widgets. From it you can attach to the game or detach, and switch each
    cheat between `OFF`, `ON` (written once) and `CONST` (written every 100 ms).
  - **Cheat restore:** turning a cheat `OFF` while attached puts the game's own values back.

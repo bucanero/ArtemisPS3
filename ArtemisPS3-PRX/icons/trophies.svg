@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Damián Parrino (bucanero) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="98">
+      <stop offset="0" stop-color="#e2e5ea"/><stop offset="1" stop-color="#b3b8c1"/>
+    </linearGradient>
+  </defs>
+  <!-- handles: a light line under a grey one, for the edge -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M46 38 H33 C32 52 38 61 51 63 M82 38 H95 C96 52 90 61 77 63" stroke="#f4f6f8" stroke-width="7.4"/>
+    <path d="M46 38 H33 C32 52 38 61 51 63 M82 38 H95 C96 52 90 61 77 63" stroke="#cdd1d8" stroke-width="5"/>
+  </g>
+  <!-- cup with a star, stem, base -->
+  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" d="M43 31 H85 C85 54 81 68 69 73 V81 H77 C80 81 81 83 81 86 H47 C47 83 48 81 51 81 H59 V73 C47 68 43 54 43 31 Z M64.0 40.0 L66.0 45.2 L71.6 45.5 L67.2 49.1 L68.7 54.5 L64.0 51.4 L59.3 54.5 L60.8 49.1 L56.4 45.5 L62.0 45.2 Z"/>
+  <rect fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" x="42" y="88" width="44" height="8" rx="1.5"/>
+</svg>

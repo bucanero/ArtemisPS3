@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Damián Parrino (bucanero) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="98">
+      <stop offset="0" stop-color="#e2e5ea"/><stop offset="1" stop-color="#b3b8c1"/>
+    </linearGradient>
+  </defs>
+  <!-- wrench -->
+  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" transform="translate(19 29) rotate(-45)"
+        d="M-4.5 -11.1 A12 12 0 0 0 -4.5 11.1 V29 A4.5 4.5 0 0 0 4.5 29 V11.1 A12 12 0 0 0 4.5 -11.1 V-1 L0 2 L-4.5 -1 Z"/>
+  <!-- controller, with a d-pad and four buttons -->
+  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" d="M56 55 H92 C99 55 102 59 104 68 L108 87 C109 96 100 99 95 92 L87 81 H61 L53 92 C48 99 39 96 40 87 L44 68 C46 59 49 55 56 55 Z
+    M56.5 61.5 H60.5 V65.5 H64.5 V69.5 H60.5 V73.5 H56.5 V69.5 H52.5 V65.5 H56.5 Z
+    M87.4 62.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 M87.4 72.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0
+    M82.4 67.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0 M92.4 67.5 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0"/>
+</svg>

@@ -81,7 +81,11 @@ typedef struct {
    opens). */
 int menu_init(const menu_ops_t *ops);
 
-int menu_open(void);            /* 0, or -1 if it couldn't be shown */
+/* Open the menu on a page.  from_xmb: by an XMB item, with Cross (which may
+   still be held: ignored until it is released); Circle then goes back to the
+   XMB from that page.  0, or -1 if it couldn't be shown. */
+enum { MENU_CHEATS, MENU_TROPHIES };
+int menu_open(int page, int from_xmb);
 void menu_close(void);
 int menu_is_open(void);
 
@@ -90,7 +94,7 @@ int menu_is_open(void);
    Call often (every ~16 ms). */
 void menu_poll(u64 now_ms);
 
-#ifdef ART_MENU_AUTO
+#if defined(ART_MENU_AUTO) || defined(ART_XMB_AUTO)
 /* Test builds: a key event as if from paf. */
 void menu_inject_key(int code, int down);
 #endif

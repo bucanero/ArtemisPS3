@@ -47,6 +47,8 @@ enum { SCREEN_CHEATS, SCREEN_FILES, SCREEN_TROPHIES };
 #define REPEAT_FIRST_MS 400
 #define REPEAT_NEXT_MS  100
 #define FOCUS_LOST_MS   500             /* close if the panel lost the focus this long */
+#define CROSS_HELD_MS   600             /* opened with Cross: wait this long for its release */
+#define CROSS_AGAIN_MS  300             /* and this long after each repeat of it */
 #define KEYS            0x40            /* paf keycodes kept track of */
 
 #define SELECTED_MARK   "\xEF\xA2\xB3"   /* U+F8B3, marks the selected row */
@@ -68,7 +70,9 @@ typedef struct {
 static const menu_ops_t *ops;
 static int ready, is_open, sel, top;
 static int screen, nfiles, cheats_sel, cheats_top;
+static int home_screen;                 /* the page it opened on: Circle there closes it */
 static int repeat_key, paf_repeats, focused;
+static u64 opened_at, cross_ignored;    /* Cross is ignored until then (0: no) */
 static u64 repeat_at, focus_lost_at;
 static u8 key_down[KEYS];
 
@@ -230,7 +234,7 @@ static void build_trophies_view(void)
 	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO "  trophies");
 	snprintf(view.status, sizeof(view.status), "%s", note[0] ? note : ops->trophies_status());
 	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " unlock   "
-		 GLYPH_TRIANGLE " details   " GLYPH_CIRCLE " back");
+		 GLYPH_TRIANGLE " details   " GLYPH_CIRCLE " %s", home_screen == SCREEN_TROPHIES ? "close" : "back");
 	for (i = 0; i < ROWS; i++) {
 		int item = top + i;
 		row_t *r = &view.rows[i];
@@ -393,6 +397,8 @@ static void ui_destroy(void *unused)
 
 /* --- plugin thread ------------------------------------------------------- */
 
+static void show_screen(int s);
+
 int menu_init(const menu_ops_t *o)
 {
 	ops = o;
@@ -402,19 +408,30 @@ int menu_init(const menu_ops_t *o)
 
 int menu_is_open(void) { return is_open; }
 
-int menu_open(void)
+int menu_open(int page, int from_xmb)
 {
 	if (!ready || is_open)
 		return is_open ? 0 : -1;
-	screen = SCREEN_CHEATS;
+	if (screen != SCREEN_CHEATS) {          /* closed on another page: its selection */
+		sel = cheats_sel;
+		top = cheats_top;
+	}
+	screen = home_screen = SCREEN_CHEATS;
+	clear_note();
 	nfiles = ops->files();
 	if (sel >= item_count())
 		sel = top = 0;
+	if (page == MENU_TROPHIES) {
+		home_screen = SCREEN_TROPHIES;
+		show_screen(SCREEN_TROPHIES);
+	}
 	build_view();
 	ring_tail = ring_head;
 	memset(key_down, 0, sizeof(key_down));
 	repeat_key = 0;
 	focus_lost_at = 0;
+	cross_ignored = from_xmb;       /* menu_poll sets the time */
+	opened_at = 0;
 	if (xmbui_run(ui_create, NULL) != 0 || !w.panel || !focused) {
 		xmbui_run(ui_destroy, NULL);            /* no input: don't stay open */
 		return -1;
@@ -591,6 +608,14 @@ static int key(int code, int down, u64 now_ms)
 {
 	int again = code < KEYS && key_down[code] && down;     /* paf's own repeat */
 
+	if (code == XW_KEY_CROSS && cross_ignored) {
+		if (!down || now_ms > cross_ignored) {
+			cross_ignored = 0;              /* released, or a new press */
+		} else {
+			cross_ignored = now_ms + CROSS_AGAIN_MS;
+			return 1;
+		}
+	}
 	if (code < KEYS)
 		key_down[code] = (u8)down;
 	DEBUG("key %02x %s%s\n", code, down ? "down" : "up", again ? " (repeat)" : "");
@@ -603,7 +628,7 @@ static int key(int code, int down, u64 now_ms)
 		paf_repeats = 1;
 	switch (code) {
 	case XW_KEY_CIRCLE:
-		if (!again && screen != SCREEN_CHEATS) {
+		if (!again && screen != home_screen) {
 			show_screen(SCREEN_CHEATS);     /* back */
 		} else if (!again) {
 			menu_close();
@@ -650,6 +675,11 @@ void menu_poll(u64 now_ms)
 {
 	if (!is_open)
 		return;
+	if (!opened_at) {
+		opened_at = now_ms;
+		if (cross_ignored)
+			cross_ignored = now_ms + CROSS_HELD_MS;
+	}
 	while (ring_tail != ring_head) {
 		int code, down;
 
@@ -681,7 +711,7 @@ void menu_poll(u64 now_ms)
 	}
 }
 
-#ifdef ART_MENU_AUTO
+#if defined(ART_MENU_AUTO) || defined(ART_XMB_AUTO)
 void menu_inject_key(int code, int down)
 {
 	key_event(code, down, 0, 0);
