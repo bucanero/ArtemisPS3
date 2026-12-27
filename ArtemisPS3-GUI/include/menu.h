@@ -64,6 +64,8 @@ typedef struct
 	char * * options;
 	int type;
 	void(*callback)(int,int);
+	const char * group;		// title of a group that starts with this option, or NULL
+	int needs;				// index of the on/off option it depends on (dimmed while that is off), or 0
 } option;
 
 #define ARTEMIS_OPTION_BOOL				1

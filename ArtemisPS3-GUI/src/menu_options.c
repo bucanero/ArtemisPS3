@@ -13,6 +13,9 @@
 
 #define MENU_OPTION_OFF         700
 #define MENU_OPTION_WIDTH       220     // of a list's value, centered as the on/off icons
+#define MENU_OPTION_TOP         80
+#define MENU_OPTION_ROW         30
+#define MENU_OPTION_GROUP_GAP   5       // more space above the second group
 
 static void DrawOptionList(int ind, int y_off)
 {
@@ -24,11 +27,71 @@ static void DrawOptionList(int ind, int y_off)
 	DrawString(MENU_OPTION_OFF - 19, y_off, text);
 }
 
+static void DrawOptionIcon(int icon, int y_off, u8 alpha)
+{
+	int w = (int)(menu_textures[icon].texture.width / 1.8);
+	int h = (int)(menu_textures[icon].texture.height / 1.8);
+
+	DrawTexture(menu_textures[icon], MENU_OPTION_OFF - 29, y_off, 0, w, h, 0xFFFFFF00 | alpha);
+}
+
+// The options, under the titles of their groups, with row sel marked
+static void DrawOptions(int sel, u8 alpha)
+{
+	int i, ind, y_off = MENU_OPTION_TOP;
+	char value[24];
+
+	SetFontSize(14, 16);
+	for (ind = 0; menu_options_options[ind].name; ind++)
+	{
+		const option * opt = &menu_options_options[ind];
+		// has no effect while the option it needs is off (0 = on)
+		u8 a = (opt->needs && menu_options_selections[opt->needs] != 0) ? alpha * 3 / 8 : alpha;
+
+		if (opt->group)
+		{
+			if (ind)
+				y_off += MENU_OPTION_GROUP_GAP;
+			SetCurrentFont(font_comfortaa_bold);
+			SetFontColor(text_color | alpha, 0x00000000);
+			DrawString(MENU_ICON_OFF, y_off, (char *)opt->group);
+			y_off += MENU_OPTION_ROW;
+		}
+
+		SetCurrentFont(font_comfortaa_regular);
+		SetFontColor(text_color | a, 0x00000000);
+		DrawString(MENU_ICON_OFF + MENU_TITLE_OFF, y_off, opt->name);
+
+		switch (opt->type)
+		{
+			case ARTEMIS_OPTION_BOOL:
+				DrawOptionIcon(menu_options_selections[ind] == 0 ? opt_on_png_index : opt_off_png_index, y_off - 3, a);
+				break;
+			case ARTEMIS_OPTION_CALL:
+				DrawOptionIcon(footer_ico_cross_png_index, y_off + 2, a);
+				break;
+			case ARTEMIS_OPTION_LIST:
+				SetFontAlign(3);
+				DrawOptionList(ind, y_off);
+				SetFontAlign(0);
+				break;
+			case ARTEMIS_OPTION_INC:
+				snprintf(value, sizeof(value), "- %d +", menu_options_selections[ind]);
+				DrawString((MENU_OPTION_OFF - 18) - (WidthFromStr((u8*)value) / 2), y_off, value);
+				break;
+		}
+
+		if (sel == ind)
+			for (i = 0; i < 848; i++)
+				DrawTexture(menu_textures[mark_line_png_index], i, y_off, 0, menu_textures[mark_line_png_index].texture.width, menu_textures[mark_line_png_index].texture.height, 0xFFFFFF00 | alpha);
+
+		y_off += MENU_OPTION_ROW;
+	}
+	SetFontColor(text_color | alpha, 0x00000000);
+}
+
 void Draw_OptionsMenu_Ani(void)
 {
-    int c = 0, w = 0, h = 0;
-	char ARTEMIS_OPTION_INC_TEMP[24];
-    
     int div = 12, max = MENU_ANI_MAX, ani = 0;
     for (ani = 0; ani < max; ani++)
     {
@@ -51,51 +114,7 @@ void Draw_OptionsMenu_Ani(void)
         u8 game_a = (u8)(_game_a < 0 ? 0 : _game_a);
         
         if (game_a > 0)
-        {
-            SetFontSize(14, 16);
-            int ind = 0, y_off = 100;
-			SetCurrentFont(font_comfortaa_regular);
-            while (menu_options_options[ind].name)
-            {
-                SetFontColor(text_color | game_a, 0x00000000);
-                DrawString(MENU_ICON_OFF + MENU_TITLE_OFF, y_off, menu_options_options[ind].name);
-                
-				switch (menu_options_options[ind].type)
-				{
-					case ARTEMIS_OPTION_BOOL:
-						c = menu_options_selections[ind] == 0 ? opt_on_png_index : opt_off_png_index;
-						w = (int)(menu_textures[c].texture.width / 1.8);
-						h = (int)(menu_textures[c].texture.height / 1.8);
-						DrawTexture(menu_textures[c], MENU_OPTION_OFF - 29, y_off - 3, 0, w, h, 0xFFFFFF00 | game_a);
-						break;
-					case ARTEMIS_OPTION_CALL:
-						w = (int)(menu_textures[footer_ico_cross_png_index].texture.width / 1.8);
-						h = (int)(menu_textures[footer_ico_cross_png_index].texture.height / 1.8);
-						DrawTexture(menu_textures[footer_ico_cross_png_index], MENU_OPTION_OFF - 29, y_off+2, 0, w, h, 0xFFFFFF00 | game_a);
-						break;
-					case ARTEMIS_OPTION_LIST:
-						SetFontAlign(3);
-						DrawOptionList(ind, y_off);
-						SetFontAlign(0);
-						break;
-					case ARTEMIS_OPTION_INC:
-						sprintf((char*)ARTEMIS_OPTION_INC_TEMP, "- %d +", menu_options_selections[ind]);
-						int inc_width = WidthFromStr((u8*)ARTEMIS_OPTION_INC_TEMP);
-						DrawString((MENU_OPTION_OFF - 18) - (inc_width / 2), y_off, (char*)ARTEMIS_OPTION_INC_TEMP);
-						break;
-				}
-                
-                if (menu_old_sel[4] == ind)
-                {
-                    int i = 0;
-                    for (i = 0; i < 848; i++)
-						DrawTexture(menu_textures[mark_line_png_index], i, y_off, 0, menu_textures[mark_line_png_index].texture.width, menu_textures[mark_line_png_index].texture.height, 0xFFFFFF00 | game_a);
-                }
-                
-                y_off += 30;
-                ind++;
-            }
-        }
+            DrawOptions(menu_old_sel[4], game_a);
         
         tiny3d_Flip();
         
@@ -106,52 +125,6 @@ void Draw_OptionsMenu_Ani(void)
 
 void Draw_OptionsMenu(void)
 {
-	int c = 0, w = 0, h = 0;
-	char ARTEMIS_OPTION_INC_TEMP[24];
-
 	DrawHeader(menu_textures[header_ico_opt_png_index], 0, "Options", NULL, text_color | 0xff, 0xffffffff, 0);
-    
-    
-    SetFontSize(14, 16);
-    int ind = 0, y_off = 100;
-	SetCurrentFont(font_comfortaa_regular);
-    while (menu_options_options[ind].name)
-    {
-        DrawString(MENU_ICON_OFF + MENU_TITLE_OFF, y_off, menu_options_options[ind].name);
-        
-		switch (menu_options_options[ind].type)
-		{
-			case ARTEMIS_OPTION_BOOL:
-				c = menu_options_selections[ind] == 0 ? opt_on_png_index : opt_off_png_index;
-				w = (int)(menu_textures[c].texture.width / 1.8);
-				h = (int)(menu_textures[c].texture.height / 1.8);
-				DrawTexture(menu_textures[c], MENU_OPTION_OFF - 29, y_off-3, 0, w, h, 0xFFFFFFFF);
-				break;
-			case ARTEMIS_OPTION_CALL:
-				w = (int)(menu_textures[footer_ico_cross_png_index].texture.width / 1.8);
-				h = (int)(menu_textures[footer_ico_cross_png_index].texture.height / 1.8);
-				DrawTexture(menu_textures[footer_ico_cross_png_index], MENU_OPTION_OFF - 29, y_off+2, 0, w, h, 0xFFFFFFFF);
-				break;
-			case ARTEMIS_OPTION_LIST:
-				SetFontAlign(3);
-				DrawOptionList(ind, y_off);
-				SetFontAlign(0);
-				break;
-			case ARTEMIS_OPTION_INC:
-				sprintf((char*)ARTEMIS_OPTION_INC_TEMP, "- %d +", menu_options_selections[ind]);
-				int inc_width = WidthFromStr((u8*)ARTEMIS_OPTION_INC_TEMP);
-				DrawString((MENU_OPTION_OFF - 18) - (inc_width / 2), y_off, (char*)ARTEMIS_OPTION_INC_TEMP);
-				break;
-		}
-        
-        if (menu_sel == ind)
-        {
-            int i = 0;
-            for (i = 0; i < 848; i++)
-				DrawTexture(menu_textures[mark_line_png_index], i, y_off, 0, menu_textures[mark_line_png_index].texture.width, menu_textures[mark_line_png_index].texture.height, 0xFFFFFFFF);
-        }
-        
-        y_off += 30;
-        ind++;
-    }
+	DrawOptions(menu_sel, 0xFF);
 }

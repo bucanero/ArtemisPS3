@@ -127,21 +127,21 @@ void clearcache_callback(int index, int sel);
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
-    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_THEME, OPT_UPDATE_CHECK,
-    OPT_UPDATE_CHEATS, OPT_PLUGIN, OPT_START_MSG, OPT_LEGACY_KEYS, OPT_CLEAR_CACHE,
+    OPT_MUSIC, OPT_ANIMATIONS, OPT_THEME, OPT_SORT, OPT_UPDATE_CHECK, OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE,
+    OPT_PLUGIN, OPT_START_MSG, OPT_LEGACY_KEYS,
 };
 
 const option menu_options_options[] = {
-	{ .name = "Background Music", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = music_callback },
-	{ .name = "Sort Cheats", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = sort_callback },
+	{ .name = "Background Music", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = music_callback, .group = "App" },
 	{ .name = "Menu Animations", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = ani_callback },
 	{ .name = "Theme", .options = theme_names, .type = ARTEMIS_OPTION_LIST, .callback = theme_callback },
+	{ .name = "Sort Cheats", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = sort_callback },
 	{ .name = "Version Update Check", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = vercheck_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
-	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
-	{ .name = "In-Game Start Notification", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = startmsg_callback },
-	{ .name = "Enable Legacy Hotkeys (START / SELECT)", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = legacy_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
+	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback, .group = "Plugin" },
+	{ .name = "In-Game Start Notification", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = startmsg_callback, .needs = OPT_PLUGIN },
+	{ .name = "Enable Legacy Hotkeys (START / SELECT)", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = legacy_callback, .needs = OPT_PLUGIN },
 	{ .name = NULL }
 };
 

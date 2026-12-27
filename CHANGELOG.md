@@ -26,6 +26,7 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
 ### Changed
 
 * The app uses the full screen
+* The options are grouped by app and plugin
 * Settings are stored as PS3 save data, so each user has their own. The settings of older versions are not carried over
 * The `Plugin Version` option is now `Use Artemis Cheat Plugin`. Turn it off to use the cheats with webMAN MOD
 * HTTPS connections use mbedTLS instead of polarSSL
