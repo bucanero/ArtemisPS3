@@ -10,9 +10,8 @@
  * reserved[] (zero in older saves), anything else that changes the layout
  * bumps ARTEMIS_SETTINGS_VERSION (older saves are then ignored).
  *
- * Values are the option values of the Options menu: for on/off options
- * 0 means on.  Except legacy_keys, which is off by default: older saves
- * have 0 there.  And theme, a number made from its name (theme.h).
+ * On/off options are 0 for off and 1 for on.  An option added later that is
+ * on by default needs care: it reads as 0 (off) in older saves.
  */
 #define ARTEMIS_SETTINGS_MAGIC      "ARTS"
 #define ARTEMIS_SETTINGS_VERSION    1
@@ -22,13 +21,13 @@ typedef struct
     char     magic[4];          // ARTEMIS_SETTINGS_MAGIC
     uint16_t version;           // ARTEMIS_SETTINGS_VERSION
     uint16_t size;              // sizeof(artemis_settings_t)
-    uint8_t  music;             // 0 on, 1 off
-    uint8_t  sort;              // 0 on, 1 off
-    uint8_t  animations;        // 0 on, 1 off
-    uint8_t  update_check;      // 0 on, 1 off
-    uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
-    uint8_t  legacy_keys;       // 1: hold START/SELECT in game to attach/detach, 0: off (note: not 0 = on)
-    uint8_t  silent;            // the plugin's notification when a game starts: 0 on, 1 off
+    uint8_t  music;             // 0 off, 1 on (all of these)
+    uint8_t  sort;
+    uint8_t  animations;
+    uint8_t  update_check;
+    uint8_t  plugin;            // use the Artemis plugin (off: cheats run by webMAN MOD)
+    uint8_t  legacy_keys;       // hold START/SELECT in game to attach/detach
+    uint8_t  start_msg;         // the plugin's notification when a game starts
     uint8_t  reserved[1];
     uint32_t theme;             // theme_id(), 0: the default look
     uint8_t  reserved2[12];

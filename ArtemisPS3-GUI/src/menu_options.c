@@ -45,8 +45,8 @@ static void DrawOptions(int sel, u8 alpha)
 	for (ind = 0; menu_options_options[ind].name; ind++)
 	{
 		const option * opt = &menu_options_options[ind];
-		// has no effect while the option it needs is off (0 = on)
-		u8 a = (opt->needs && menu_options_selections[opt->needs] != 0) ? alpha * 3 / 8 : alpha;
+		// has no effect while the option it needs is off
+		u8 a = (opt->needs && !menu_options_selections[opt->needs]) ? alpha * 3 / 8 : alpha;
 
 		if (opt->group)
 		{
@@ -65,7 +65,7 @@ static void DrawOptions(int sel, u8 alpha)
 		switch (opt->type)
 		{
 			case ARTEMIS_OPTION_BOOL:
-				DrawOptionIcon(menu_options_selections[ind] == 0 ? opt_on_png_index : opt_off_png_index, y_off - 3, a);
+				DrawOptionIcon(menu_options_selections[ind] ? opt_on_png_index : opt_off_png_index, y_off - 3, a);
 				break;
 			case ARTEMIS_OPTION_CALL:
 				DrawOptionIcon(footer_ico_cross_png_index, y_off + 2, a);

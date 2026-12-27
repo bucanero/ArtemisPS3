@@ -115,15 +115,16 @@ void clearcache_callback(int index, int sel);
 // The Artemis plugin (ArtemisPS3-PRX, with the in-game menu) is loaded from
 // ARTEMIS_PATH "artemis_ps3.sprx".  Turned off, the cheats are left to another
 // tool (webMAN MOD), which reads art.txt itself.
-#define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN] == 0)     // on/off options: 0 = on
+#define USE_PLUGIN()        (menu_options_selections[OPT_PLUGIN])      // on/off options: 0 off, 1 on
 
 // The plugin's settings, a "name=0" or "name=1" line for each:
 //  hotkeys: it attaches when START is held in game, and detaches when SELECT
 //           is held (as the original plugin did)
-//  silent:  no notification when a game starts (that option turned off)
+//  silent:  no notification when a game starts (the opposite of the menu's
+//           In-Game Start Notification)
 // Written on Start and when leaving the Options menu; without it they are 0.
 #define PLUGIN_CONFIG_PATH  ARTEMIS_PATH "art.cfg"
-#define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS] == 0)
+#define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS])
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
@@ -409,13 +410,19 @@ void LoadGames(void)
 
 /*
  * Settings: the Options menu's values (menu_options_selections), saved as
- * the current user's PS3 save data (settings.c).
+ * the current user's PS3 save data (settings.c).  On/off options: 0 off, 1 on.
  */
 static void LoadOptions(void)
 {
     artemis_settings_t s;
 
-    menu_options_selections[OPT_LEGACY_KEYS] = 1;       // off by default
+    // the defaults; all others are 0
+    menu_options_selections[OPT_MUSIC] = 1;
+    menu_options_selections[OPT_ANIMATIONS] = 1;
+    menu_options_selections[OPT_SORT] = 1;
+    menu_options_selections[OPT_UPDATE_CHECK] = 1;
+    menu_options_selections[OPT_PLUGIN] = 1;
+    menu_options_selections[OPT_START_MSG] = 1;
 
     if (settings_load(&s) != 0)
         return;                     // first run: keep the defaults
@@ -425,11 +432,11 @@ static void LoadOptions(void)
     menu_options_selections[OPT_ANIMATIONS] = s.animations ? 1 : 0;
     menu_options_selections[OPT_THEME] = theme_find(s.theme);
     menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
-    menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
-    menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
-    menu_options_selections[OPT_START_MSG] = s.silent ? 1 : 0;
-    LOG("settings: music %d sort %d ani %d update %d plugin off %d legacy keys %d silent %d",
-        s.music, s.sort, s.animations, s.update_check, s.plugin_off, s.legacy_keys, s.silent);
+    menu_options_selections[OPT_PLUGIN] = s.plugin ? 1 : 0;
+    menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 1 : 0;
+    menu_options_selections[OPT_START_MSG] = s.start_msg ? 1 : 0;
+    LOG("settings: music %d sort %d ani %d update %d plugin %d legacy keys %d start msg %d",
+        s.music, s.sort, s.animations, s.update_check, s.plugin, s.legacy_keys, s.start_msg);
 }
 
 static void WritePluginConfig(void)
@@ -437,7 +444,7 @@ static void WritePluginConfig(void)
     char cfg[64];
 
     snprintf(cfg, sizeof(cfg), "hotkeys=%d\nsilent=%d\n",
-        USE_LEGACY_KEYS() ? 1 : 0, menu_options_selections[OPT_START_MSG]);
+        USE_LEGACY_KEYS() ? 1 : 0, !menu_options_selections[OPT_START_MSG]);
     writeFile(PLUGIN_CONFIG_PATH, cfg, "");
 }
 
@@ -451,9 +458,9 @@ static void SaveOptions(void)
     s.animations = menu_options_selections[OPT_ANIMATIONS];
     s.theme = theme_id(menu_options_selections[OPT_THEME]);
     s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
-    s.plugin_off = menu_options_selections[OPT_PLUGIN];
-    s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
-    s.silent = menu_options_selections[OPT_START_MSG];
+    s.plugin = menu_options_selections[OPT_PLUGIN];
+    s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS];
+    s.start_msg = menu_options_selections[OPT_START_MSG];
     if (settings_save(&s) != 0)
         LOG("settings: can't start saving");
     WritePluginConfig();
@@ -1041,24 +1048,17 @@ void LoadSounds(void)
 
 void music_callback(int index, int sel)
 {
-    switch (sel)
-    {
-        case 0: //on
-            SND_PauseVoice(2, 0);
-            break;
-        case 1: //off
-            SND_PauseVoice(2, 1);
-    }
+    SND_PauseVoice(2, !sel);
 }
 
 void sort_callback(int index, int sel)
 {
-    doSort = !sel;
+    doSort = sel;
 }
 
 void ani_callback(int index, int sel)
 {
-    doAni = !sel;
+    doAni = sel;
 }
 
 void theme_callback(int index, int sel)
@@ -1111,7 +1111,7 @@ void update_callback(int index, int sel)
 
 void vercheck_callback(int index, int sel)
 {
-    if (sel)
+    if (!sel)
         return;
 
 	LOG("checking latest Artemis version at %s", ARTEMIS_UPDATE_URL);
