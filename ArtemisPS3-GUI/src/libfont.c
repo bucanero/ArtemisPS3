@@ -345,9 +345,13 @@ void RegisterSpecialCharacter(char value, short fw, short fy, float sx, float sy
 	if (chr.image.texture.width == 0 || chr.image.texture.height == 0)
 		return;
 	
-	// Verify value is not in use
-	if (GetSpecialCharFromValue(chr.value))
+	// Replace the one that has this value
+	special_char* used = GetSpecialCharFromValue(chr.value);
+	if (used)
+	{
+		*used = chr;
 		return;
+	}
 
 	// Verify room in array
 	if ((special_char_index + 1) < MAX_SPECIAL_CHARS)

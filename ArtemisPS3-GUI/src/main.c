@@ -48,6 +48,7 @@
 #include "menu_options.h"
 #include "menu_cheats.h"
 #include "settings.h"
+#include "theme.h"
 
 //Font
 #include "comfortaa_bold_ttf.h"
@@ -77,6 +78,7 @@ sysSpuImage spu_image;
        extern const uint32_t name##_##type##_size; \
        menu_textures[name##_##type##_index].buffer = (const void*) name##_##type; \
        menu_textures[name##_##type##_index].size = name##_##type##_size; \
+       menu_textures[name##_##type##_index].file = #name; \
     })
 
 #define ANALOG_CENTER       0x78
@@ -95,6 +97,7 @@ padData padB[MAX_PADS];
 void music_callback(int index, int sel);
 void sort_callback(int index, int sel);
 void ani_callback(int index, int sel);
+void theme_callback(int index, int sel);
 void update_callback(int index, int sel);
 void plugin_callback(int index, int sel);
 void legacy_callback(int index, int sel);
@@ -121,7 +124,7 @@ void clearcache_callback(int index, int sel);
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
-    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_UPDATE_CHECK,
+    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_THEME, OPT_UPDATE_CHECK,
     OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN, OPT_LEGACY_KEYS,
 };
 
@@ -129,6 +132,7 @@ const option menu_options_options[] = {
 	{ .name = "Background Music", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = music_callback },
 	{ .name = "Sort Cheats", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = sort_callback },
 	{ .name = "Menu Animations", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = ani_callback },
+	{ .name = "Theme", .options = theme_names, .type = ARTEMIS_OPTION_LIST, .callback = theme_callback },
 	{ .name = "Version Update Check", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = vercheck_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
@@ -415,6 +419,7 @@ static void LoadOptions(void)
     menu_options_selections[OPT_MUSIC] = s.music ? 1 : 0;
     menu_options_selections[OPT_SORT] = s.sort ? 1 : 0;
     menu_options_selections[OPT_ANIMATIONS] = s.animations ? 1 : 0;
+    menu_options_selections[OPT_THEME] = theme_find(s.theme);
     menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
     menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
     menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
@@ -430,6 +435,7 @@ static void SaveOptions(void)
     s.music = menu_options_selections[OPT_MUSIC];
     s.sort = menu_options_selections[OPT_SORT];
     s.animations = menu_options_selections[OPT_ANIMATIONS];
+    s.theme = theme_id(menu_options_selections[OPT_THEME]);
     s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
     s.plugin_off = menu_options_selections[OPT_PLUGIN];
     s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
@@ -649,7 +655,7 @@ void Draw_MainMenu_Ani(void)
         
         tiny3d_Project2D();
         
-        DrawBackground2D(0xFFFFFFFF);
+        DrawBackground2D(theme_dark ? 0x000000FF : 0xFFFFFFFF);
         
         //------------ Backgrounds
         u8 bg_a = (u8)(ani * 2);
@@ -671,7 +677,7 @@ void Draw_MainMenu_Ani(void)
 		SetFontAlign(1);
 		SetCurrentFont(font_comfortaa_light);
 		SetFontSize(18, 16);
-		SetFontColor(0x00000000 | logo_a, 0x00000000);
+		SetFontColor(text_color | logo_a, 0x00000000);
 		DrawString(screen_width / 2, 210, (char*)menu_main_description);
         
         tiny3d_Flip();
@@ -691,7 +697,7 @@ void Draw_MainMenu_Ani(void)
         
         tiny3d_Project2D();
         
-        DrawBackground2D(0xFFFFFFFF);
+        DrawBackground2D(theme_dark ? 0x000000FF : 0xFFFFFFFF);
         
         u8 icon_a = (u8)(((ani * rate) > 32) ? 32 : (ani * rate));
         
@@ -708,7 +714,7 @@ void Draw_MainMenu_Ani(void)
 		SetFontAlign(1);
 		SetCurrentFont(font_comfortaa_light);
 		SetFontSize(18, 16);
-		SetFontColor(0x000000FF, 0x00000000);
+		SetFontColor(text_color | 0xFF, 0x00000000);
 		DrawString(screen_width / 2, 210, (char*)menu_main_description);
 
 		SetFontSize(12, 12);
@@ -763,7 +769,7 @@ void Draw_MainMenu(void)
 	SetFontAlign(1);
 	SetCurrentFont(font_comfortaa_light);
 	SetFontSize(18, 16);
-	SetFontColor(0x000000FF, 0x00000000);
+	SetFontColor(text_color | 0xFF, 0x00000000);
 	DrawString(screen_width / 2, 210, (char*)menu_main_description);
 
 	SetFontSize(12, 12);
@@ -782,31 +788,31 @@ void Draw_MainMenu(void)
     //Start game
 	c = titlescr_ico_xmb_png_index;
 	DrawTexture(menu_textures[c], 50 + 150, 320, 0, MENU_MAIN_ICON_WIDTH, 64, 0xffffff00 | ((menu_sel == 0) ? 0xFF : 32));
-	SetFontColor(0x00000000 | ((menu_sel == 0) ? 0xFF : 32), 0x00000000);
+	SetFontColor(text_color | ((menu_sel == 0) ? 0xFF : 32), 0x00000000);
 	DrawString(50 + 150 + (MENU_MAIN_ICON_WIDTH / 2), 390, "Start game");
 
     //Cheats
 	c = titlescr_ico_cht_png_index;
 	DrawTexture(menu_textures[c], 150 + 150, 320, 0, MENU_MAIN_ICON_WIDTH, 64, 0xffffff00 | ((menu_sel == 1) ? 0xFF : 32));
-	SetFontColor(0x00000000 | ((menu_sel == 1) ? 0xFF : 32), 0x00000000);
+	SetFontColor(text_color | ((menu_sel == 1) ? 0xFF : 32), 0x00000000);
 	DrawString(150 + 150 + (MENU_MAIN_ICON_WIDTH / 2) + 5, 390, "Cheats");
 
     //Online Cheats
 	c = titlescr_ico_net_png_index;
 	DrawTexture(menu_textures[c], 250 + 150, 320, 0, MENU_MAIN_ICON_WIDTH, 64, 0xffffff00 | ((menu_sel == 2) ? 0xFF : 32));
-	SetFontColor(0x00000000 | ((menu_sel == 2) ? 0xFF : 32), 0x00000000);
+	SetFontColor(text_color | ((menu_sel == 2) ? 0xFF : 32), 0x00000000);
 	DrawString(250 + 150 + (MENU_MAIN_ICON_WIDTH / 2) + 5, 390, "Online DB");
 
     //Options
 	c = titlescr_ico_opt_png_index;
 	DrawTexture(menu_textures[c], 350 + 150 + 5, 320, 0, MENU_MAIN_ICON_WIDTH, 64, 0xffffff00 | ((menu_sel == 3) ? 0xFF : 32));
-	SetFontColor(0x00000000 | ((menu_sel == 3) ? 0xFF : 32), 0x00000000);
+	SetFontColor(text_color | ((menu_sel == 3) ? 0xFF : 32), 0x00000000);
 	DrawString(350 + 150 + (MENU_MAIN_ICON_WIDTH / 2) + 14, 390, "Options");
 
     //About
 	c = titlescr_ico_abt_png_index;
 	DrawTexture(menu_textures[c], 450 + 150, 320, 0, MENU_MAIN_ICON_WIDTH, 64, 0xffffff00 | ((menu_sel == 4) ? 0xFF : 32));
-	SetFontColor(0x00000000 | ((menu_sel == 4) ? 0xFF : 32), 0x00000000);
+	SetFontColor(text_color | ((menu_sel == 4) ? 0xFF : 32), 0x00000000);
 	DrawString(450 + 150 + (MENU_MAIN_ICON_WIDTH / 2), 390, "About");
 
 	SetFontAlign(0);
@@ -849,7 +855,7 @@ void LoadTexture(void)
     font_mem = texture_pointer;
     
     if (!menu_textures && menu_size)
-        menu_textures = (png_texture *)malloc(sizeof(png_texture) * menu_size);
+        menu_textures = (png_texture *)calloc(menu_size, sizeof(png_texture));
     
     //Init Main Menu textures
     load_menu_texture(bgimg, png);
@@ -888,30 +894,79 @@ void LoadTexture(void)
     load_menu_texture(titlescr_logo, png);
 }
 
+// The pad buttons in the texts
+static void RegisterButtons(void)
+{
+	RegisterSpecialCharacter(0x10,
+		menu_textures[footer_ico_cross_png_index].texture.width / 1,
+		4,
+		1.2,
+		1.2,
+		menu_textures[footer_ico_cross_png_index]);
+	RegisterSpecialCharacter(0x11,
+		menu_textures[footer_ico_square_png_index].texture.width / 1,
+		4,
+		1.2,
+		1.2,
+		menu_textures[footer_ico_square_png_index]);
+	RegisterSpecialCharacter(0x12,
+		menu_textures[footer_ico_triangle_png_index].texture.width / 1,
+		4,
+		1.2,
+		1.2,
+		menu_textures[footer_ico_triangle_png_index]);
+	RegisterSpecialCharacter(0x13,
+		menu_textures[footer_ico_circle_png_index].texture.width / 1,
+		4,
+		1.2,
+		1.2,
+		menu_textures[footer_ico_circle_png_index]);
+}
+
+// Room for all the menu images: 15 MB when none is smaller than the bundled one
+#define MENU_TEXTURES_SIZE  (20 * 1024 * 1024)
+
+// Also called to change the theme.  The new images don't overwrite the ones in
+// use, as the last frame may still be drawn: there is room for two sets.
 void LoadTextures_Menu(void)
 {
+	static int set = 1;
+	pngData image;
 	u32 * texture_pointer; // use to assign texture space without changes texture_mem
 
 	if (!font_mem) return; // fail!
 
-	texture_pointer = font_mem;
+	set = !set;
+	texture_pointer = font_mem + set * (MENU_TEXTURES_SIZE / sizeof(u32));
 
 	int cnt = 0;
 
 	//Main Menu
 	for (cnt = 0; cnt < menu_size; cnt++)
 	{
-		pngLoadFromBuffer(menu_textures[cnt].buffer, menu_textures[cnt].size, &menu_textures[cnt].texture);
+		png_texture *tex = &menu_textures[cnt];
+
+		// from the theme, if it has the image; the logo is always our own
+		memset(&image, 0, sizeof(image));
+		if (cnt == titlescr_logo_png_index ||
+			!theme_load_image(tex->file, tex->buffer, tex->size, cnt == bgimg_png_index, &image))
+			pngLoadFromBuffer(tex->buffer, tex->size, &image);
+
+		if (cnt == titlescr_logo_png_index && theme_dark && image.bmp_out)
+			theme_invert_image(&image);
 
 		// copy texture datas from PNG to the RSX memory allocated for textures
-		if (menu_textures[cnt].texture.bmp_out)
+		if (image.bmp_out)
 		{
-			memcpy(texture_pointer, menu_textures[cnt].texture.bmp_out, menu_textures[cnt].texture.pitch * menu_textures[cnt].texture.height);
-			free(menu_textures[cnt].texture.bmp_out); // free the PNG because i don't need this datas
-			menu_textures[cnt].texture_off = tiny3d_TextureOffset(texture_pointer);      // get the offset (RSX use offset instead address)
-			texture_pointer += ((menu_textures[cnt].texture.pitch * menu_textures[cnt].texture.height + 15) & ~15) / 4; // aligned to 16 bytes (it is u32) and update the pointer
+			memcpy(texture_pointer, image.bmp_out, image.pitch * image.height);
+			free(image.bmp_out); // free the PNG because i don't need this datas
+			tex->texture = image;
+			tex->texture_off = tiny3d_TextureOffset(texture_pointer);      // get the offset (RSX use offset instead address)
+			texture_pointer += ((image.pitch * image.height + 15) & ~15) / 4; // aligned to 16 bytes (it is u32) and update the pointer
 		}
 	}
+
+	RegisterButtons();
 
 	u32 tBytes __attribute__((unused)) = (texture_pointer - texture_mem) * sizeof(u32);   /* only logged */
 	LOG("LoadTextures_Menu() :: Allocated %db (%.02fkb, %.02fmb) for textures\n", tBytes, tBytes / (float)1024, tBytes / (float)(1024 * 1024));
@@ -988,6 +1043,19 @@ void sort_callback(int index, int sel)
 void ani_callback(int index, int sel)
 {
     doAni = !sel;
+}
+
+void theme_callback(int index, int sel)
+{
+    static int current = -1;
+
+    // at startup the theme is already loaded; with no themes there is only one
+    if (current >= 0 && sel != current)
+    {
+        theme_select(sel);
+        LoadTextures_Menu();
+    }
+    current = sel;
 }
 
 void plugin_callback(int index, int sel)
@@ -1838,39 +1906,11 @@ s32 main(s32 argc, const char* argv[])
     // register exit callback
     if(sysUtilRegisterCallback(SYSUTIL_EVENT_SLOT0, sys_callback, NULL)==0) inited |= INITED_CALLBACK;
     
-    // Load texture
+    // Load the fonts
     LoadTexture();
-    LoadTextures_Menu();
-    LoadSounds();
-    
-	// Setup font
-    SetExtraSpace(5);
-	SetCurrentFont(0);
-	RegisterSpecialCharacter(0x10,
-		menu_textures[footer_ico_cross_png_index].texture.width / 1,
-		4,
-		1.2,
-		1.2,
-		menu_textures[footer_ico_cross_png_index]);
-	RegisterSpecialCharacter(0x11,
-		menu_textures[footer_ico_square_png_index].texture.width / 1,
-		4,
-		1.2,
-		1.2,
-		menu_textures[footer_ico_square_png_index]);
-	RegisterSpecialCharacter(0x12,
-		menu_textures[footer_ico_triangle_png_index].texture.width / 1,
-		4,
-		1.2,
-		1.2,
-		menu_textures[footer_ico_triangle_png_index]);
-	RegisterSpecialCharacter(0x13,
-		menu_textures[footer_ico_circle_png_index].texture.width / 1,
-		4,
-		1.2,
-		1.2,
-		menu_textures[footer_ico_circle_png_index]);
 
+    // The settings: the theme is one of them
+    theme_list();
     menu_options_maxopt = 0;
     while (menu_options_options[menu_options_maxopt].name)
         menu_options_maxopt++;
@@ -1890,6 +1930,14 @@ s32 main(s32 argc, const char* argv[])
     }
     
     LoadOptions();
+    theme_select(menu_options_selections[OPT_THEME]);
+
+    LoadTextures_Menu();
+    LoadSounds();
+    
+	// Setup font
+    SetExtraSpace(5);
+	SetCurrentFont(0);
 
     videoState state;
     assert(videoGetState(0, 0, &state) == 0); // Get the state of the display
@@ -1904,6 +1952,7 @@ s32 main(s32 argc, const char* argv[])
     // Create directories
     sysLv2FsMkdir(ONLINE_LOCAL_CACHE, 0777);
     sysLv2FsMkdir(USERLIST_PATH_HDD, 0777);
+    sysLv2FsMkdir(THEMES_PATH, 0777);
     
     // Unpack cheat database on first run (it writes the plugin's index too)
     if (file_exists(ONLINE_LOCAL_CACHE "cheatdb.zip") == SUCCESS)
@@ -1952,7 +2001,7 @@ s32 main(s32 argc, const char* argv[])
             SetFontSize(18, 16);
             SetCurrentFont(0);
             SetFontAlign(1);
-            SetFontColor(0x00000000 | alpha, 0);
+            SetFontColor(text_color | alpha, 0);
             DrawString(0, 480, (char *)menu_pad_help[menu_id]);
             SetFontAlign(0);
         }

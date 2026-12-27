@@ -6,6 +6,7 @@
 
 #include "libfont.h"
 #include "menu.h"
+#include "theme.h"
 
 /*
     From sprite2D source
@@ -287,7 +288,7 @@ int init_loading_screen(const char* message)
 
 	SetFontAlign(1);
 	SetFontSize(14, 14);
-	SetFontColor(0x00000000 | 0xFF, 0);
+	SetFontColor(text_color | 0xFF, 0);
 
     int ret = sysThreadCreate (&tid, loading_screen_thread, (void*) message, 1000, 16*1024, THREAD_JOINABLE, "please_wait");
 
