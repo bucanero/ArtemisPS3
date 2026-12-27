@@ -12,7 +12,7 @@
  *
  * Values are the option values of the Options menu: for on/off options
  * 0 means on.  Except legacy_keys, which is off by default: older saves
- * have 0 there.
+ * have 0 there.  And theme, a number made from its name (theme.h).
  */
 #define ARTEMIS_SETTINGS_MAGIC      "ARTS"
 #define ARTEMIS_SETTINGS_VERSION    1
@@ -28,7 +28,9 @@ typedef struct
     uint8_t  update_check;      // 0 on, 1 off
     uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
     uint8_t  legacy_keys;       // 1: hold START/SELECT in game to attach/detach, 0: off (note: not 0 = on)
-    uint8_t  reserved[18];
+    uint8_t  reserved[2];
+    uint32_t theme;             // theme_id(), 0: the default look
+    uint8_t  reserved2[12];
 } artemis_settings_t;
 
 // Reads the current user's settings into s.  Returns 0, or -1 if there are

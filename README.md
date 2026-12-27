@@ -22,6 +22,7 @@ It also comes with a new Artemis plugin, rewritten for the [PSL1GHT](https://git
  - **Trophies:** a Trophies tab in the menu lists the running game's trophies and their state, and can
    unlock a trophy. A small agent (`artemis_trophy.sprx`) is loaded into the game for this.
  - **Settings:** the GUI's options are saved as save data, so each PS3 user keeps their own.
+ - **Themes:** change the images and the text color of the app, and pick a theme in the Options. See [GUI themes](./docs/THEMES.md).
 
 See [the menu notes](ArtemisPS3-PRX/MENU.md) for details on the menu and its Trophies tab.
 

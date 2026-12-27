@@ -5,6 +5,7 @@
 #include "codes.h"
 
 #include "menu.h"
+#include "theme.h"
 #include "menu_about.h"
 
 #include <tiny3d.h>
@@ -25,7 +26,7 @@ void Draw_AboutMenu_Ani()
 
 		tiny3d_Project2D();
 
-		DrawHeader_Ani(menu_textures[header_ico_abt_png_index], (char*)"About", (char*)VERSION, 0, 0xffffffff, ani, div);
+		DrawHeader_Ani(menu_textures[header_ico_abt_png_index], (char*)"About", (char*)VERSION, text_color, 0xffffffff, ani, div);
 
 		//------------- About Menu Contents
 
@@ -35,7 +36,7 @@ void Draw_AboutMenu_Ani()
 			about_a = 0;
 
 		SetFontSize(20, 20);
-		SetFontColor(0x00000000 | about_a, 0x00000000);
+		SetFontColor(text_color | about_a, 0x00000000);
 		SetFontAlign(1);
 		SetCurrentFont(font_comfortaa_bold);
 		DrawString(848 / 2, 70, "Thank You for using Artemis!");
@@ -109,7 +110,7 @@ void Draw_AboutMenu_Ani__()
         
         tiny3d_Project2D();
         
-		DrawHeader_Ani(menu_textures[header_ico_opt_png_index], "About", (char*)VERSION, 0x00000000, 0xffffffff, ani, div);
+		DrawHeader_Ani(menu_textures[header_ico_opt_png_index], "About", (char*)VERSION, text_color, 0xffffffff, ani, div);
         
         //------------- About Menu Contents
         
@@ -119,7 +120,7 @@ void Draw_AboutMenu_Ani__()
             about_a = 0;
         
 		SetFontSize(20, 20);
-		SetFontColor(0x00000000 | about_a, 0x00000000);
+		SetFontColor(text_color | about_a, 0x00000000);
 		SetFontAlign(1);
 		SetCurrentFont(font_comfortaa_bold);
 		DrawString(848 / 2, 70, "Thank You for using Artemis!");
@@ -180,11 +181,11 @@ void Draw_AboutMenu()
 {
 	int cnt = 0;
 
-	DrawHeader(menu_textures[header_ico_abt_png_index], 0, "About", (char*)VERSION, 0x000000ff, 0xffffffff, 0);
+	DrawHeader(menu_textures[header_ico_abt_png_index], 0, "About", (char*)VERSION, text_color | 0xff, 0xffffffff, 0);
     
     //------------- About Menu Contents
     SetFontSize(20, 20);
-    SetFontColor(0x000000FF, 0x00000000);
+    SetFontColor(text_color | 0xFF, 0x00000000);
     SetFontAlign(1);
 	SetCurrentFont(font_comfortaa_bold);
 	DrawString(848 / 2, 70, "Thank You for using Artemis!");

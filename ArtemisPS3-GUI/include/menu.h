@@ -45,6 +45,7 @@
 
 typedef struct t_png_texture
 {
+	const char *file;		// name of the .png file
 	const void *buffer;
 	u32 size;
 	pngData texture;

@@ -165,14 +165,14 @@ char * stripExt(const char * filename)
     
     if (len == 0)
     {
-        char * r = (char *)malloc(strlen(filename));
+        char * r = (char *)malloc(strlen(filename) + 1);
         memcpy(r, filename, strlen(filename));
         r[strlen(filename)] = 0;
         return r;
     }
     else
     {
-        char * b = (char *)malloc(len);
+        char * b = (char *)malloc(len + 1);
         memcpy(b, filename, len);
         b[len] = 0;
         return b;

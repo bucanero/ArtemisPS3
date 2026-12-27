@@ -5,12 +5,24 @@
 
 #include "codes.h"
 #include "menu.h"
+#include "theme.h"
 #include "menu_options.h"
 
 #include <tiny3d.h>
 #include <libfont.h>
 
 #define MENU_OPTION_OFF         700
+#define MENU_OPTION_WIDTH       220     // of a list's value, centered as the on/off icons
+
+static void DrawOptionList(int ind, int y_off)
+{
+	char value[256], text[272];
+
+	snprintf(value, sizeof(value), "%s", menu_options_options[ind].options[menu_options_selections[ind]]);
+	FitString(value, MENU_OPTION_WIDTH);
+	snprintf(text, sizeof(text), "<  %s  >", value);
+	DrawString(MENU_OPTION_OFF - 19, y_off, text);
+}
 
 void Draw_OptionsMenu_Ani(void)
 {
@@ -30,7 +42,7 @@ void Draw_OptionsMenu_Ani(void)
         
         tiny3d_Project2D();
         
-		DrawHeader_Ani(menu_textures[header_ico_opt_png_index], "Options", NULL, 0x00000000, 0xffffffff, ani, div);
+		DrawHeader_Ani(menu_textures[header_ico_opt_png_index], "Options", NULL, text_color, 0xffffffff, ani, div);
         
 		u8 icon_a = (u8)(((ani * 2) > 0xFF) ? 0xFF : (ani * 2));
         int _game_a = (int)(icon_a - (max / 2)) * 2;
@@ -45,7 +57,7 @@ void Draw_OptionsMenu_Ani(void)
 			SetCurrentFont(font_comfortaa_regular);
             while (menu_options_options[ind].name)
             {
-                SetFontColor(0x00000000 | game_a, 0x00000000);
+                SetFontColor(text_color | game_a, 0x00000000);
                 DrawString(MENU_ICON_OFF + MENU_TITLE_OFF, y_off, menu_options_options[ind].name);
                 
 				switch (menu_options_options[ind].type)
@@ -63,7 +75,7 @@ void Draw_OptionsMenu_Ani(void)
 						break;
 					case ARTEMIS_OPTION_LIST:
 						SetFontAlign(3);
-						DrawFormatString(MENU_OPTION_OFF, y_off, "<  %s  >", menu_options_options[ind].options[menu_options_selections[ind]]);
+						DrawOptionList(ind, y_off);
 						SetFontAlign(0);
 						break;
 					case ARTEMIS_OPTION_INC:
@@ -97,7 +109,7 @@ void Draw_OptionsMenu(void)
 	int c = 0, w = 0, h = 0;
 	char ARTEMIS_OPTION_INC_TEMP[24];
 
-	DrawHeader(menu_textures[header_ico_opt_png_index], 0, "Options", NULL, 0x000000ff, 0xffffffff, 0);
+	DrawHeader(menu_textures[header_ico_opt_png_index], 0, "Options", NULL, text_color | 0xff, 0xffffffff, 0);
     
     
     SetFontSize(14, 16);
@@ -122,7 +134,7 @@ void Draw_OptionsMenu(void)
 				break;
 			case ARTEMIS_OPTION_LIST:
 				SetFontAlign(3);
-				DrawFormatString(MENU_OPTION_OFF, y_off, "<  %s  >", menu_options_options[ind].options[menu_options_selections[ind]]);
+				DrawOptionList(ind, y_off);
 				SetFontAlign(0);
 				break;
 			case ARTEMIS_OPTION_INC:
