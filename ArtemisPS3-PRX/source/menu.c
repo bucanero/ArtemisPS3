@@ -26,6 +26,7 @@
 #include "menu.h"
 #include "xmbui.h"
 #include "cheats.h"
+#include "utf8.h"
 
 #ifdef ART_PAD_DEBUG
 void art_debug(const char *fmt, ...);  /* main.c */
@@ -59,7 +60,7 @@ static const char *const tab_name[MENU_TABS] = { "Cheats", "Trophies", "About" }
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
 
 typedef struct {
-	char text[CHEAT_NAME_MAX + 16];
+	char text[CHEAT_NAME_MAX * 2 + 16];     /* the names shown fit, in UTF-8 */
 	char mark[4];                   /* the selection column */
 	char tag[8];                    /* the right column: cheat state, IN USE, "n files", "n/m", a star */
 	float r, g, b;
@@ -67,7 +68,7 @@ typedef struct {
 
 typedef struct {
 	int tab;
-	char status[160], footer[128];
+	char status[200], footer[128];
 	row_t rows[ROWS];
 } view_t;
 
@@ -151,8 +152,8 @@ static void select_row(row_t *r)
 
 static void set_name(row_t *r, const char *name, int len, int max)
 {
-	if (len > max)
-		snprintf(r->text, sizeof(r->text), "%.*s...", max - 3, name);
+	if (utf8_fit(name, len, max) < len)
+		snprintf(r->text, sizeof(r->text), "%.*s...", utf8_fit(name, len, max - 3), name);
 	else
 		snprintf(r->text, sizeof(r->text), "%.*s", len, name);
 }
@@ -199,7 +200,7 @@ static void build_files_view(void)
 /* The Trophies screen's own line (a confirmation, a description) instead of
    the agent's status, until the selection moves. */
 static int confirm = -1;                /* the trophy a second Cross unlocks */
-static char note[160];
+static char note[200];
 
 static void clear_note(void)
 {
@@ -213,14 +214,11 @@ static void set_note(const char *text)
 {
 	int n = strlen(text);
 
-	if (n <= NOTE_SHOWN) {
+	if (utf8_fit(text, n, NOTE_SHOWN) == n) {
 		snprintf(note, sizeof(note), "%s", text);
 		return;
 	}
-	n = NOTE_SHOWN - 3;
-	while (n > 0 && (text[n] & 0xC0) == 0x80)
-		n--;
-	snprintf(note, sizeof(note), "%.*s...", n, text);
+	snprintf(note, sizeof(note), "%.*s...", utf8_fit(text, n, NOTE_SHOWN - 3), text);
 }
 
 static const char *grade_glyph(int grade)
@@ -340,7 +338,7 @@ static void build_view(void)
 				set_row(r, 0.55f, 0.55f, 0.55f, "Attach (no game running)");
 		} else if (item == ITEM_FILES) {
 			int src = ops->source();
-			char text[CHEAT_NAME_MAX + 16];
+			char text[sizeof(r->text)];
 
 			if (src < 0)
 				snprintf(text, sizeof(text), "Source: GUI selection");

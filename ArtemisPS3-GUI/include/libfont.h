@@ -100,6 +100,33 @@ void RegisterSpecialCharacter(char value, short fw, short fy, float sx, float sy
 
 int WidthFromStr(u8 * str);
 
+// cut str (between UTF-8 characters) until it is not wider than width
+
+void FitString(char * str, int width);
+
+// one glyph of the characters out of the bitmap fonts (from U+0100), made when first used (ttf_fonts.c)
+
+#define TTF_GLYPH_SIZE 32
+
+typedef struct
+{
+    u32 chr;
+    u32 texture_off;    // TTF_GLYPH_SIZE x TTF_GLYPH_SIZE, A4R4G4B4
+    short width;        // to the next character
+    short left;         // X correction
+    short fy;           // Y correction
+    short next;         // in its hash list
+    u32 used;           // when it was last drawn
+} ttf_glyph;
+
+// load the fonts for the glyphs. It receives one RSX texture pointer and returns it increased, as AddFontFromTTF()
+
+u8 * TTFInitGlyphs(u8 * texture, void * font, int font_size, const char * const * paths);
+
+// returns NULL if no font has the character
+
+const ttf_glyph * TTFGetGlyph(u32 chr);
+
 // function to draw one character
 
 void DrawChar(float x, float y, float z, u8 chr);

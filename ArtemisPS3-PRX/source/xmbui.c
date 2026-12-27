@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/systime.h>
 #include "xmbui.h"
+#include "utf8.h"
 
 void *malloc(size_t size);      /* the XMB's allocator: also what paf's new/delete use */
 
@@ -360,26 +361,16 @@ u32 xw_text(float x, float y, int align, float height)
 /* The XMB's std::wstring (UTF-16), pointing at our own buffer. */
 #define TEXT_MAX 120
 
-/* UTF-8 (up to 3-byte sequences: the button glyphs) to paf's UTF-16, at most
+/* UTF-8 to paf's UTF-16 (a '?' for characters above U+FFFF), at most
    max characters and a 0.  Returns the length. */
 static u32 utf16(u16 *buf, u32 max, const char *utf8)
 {
-	const u8 *s = (const u8 *)utf8;
-	u32 n = 0;
+	u32 c, n = 0;
+	int size;
 
-	while (*s && n < max) {
-		u32 c = *s++;
-
-		if (c >= 0xE0 && s[0] && s[1]) {
-			c = ((c & 0x0F) << 12) | ((s[0] & 0x3F) << 6) | (s[1] & 0x3F);
-			s += 2;
-		} else if (c >= 0xC0 && s[0]) {
-			c = ((c & 0x1F) << 6) | (s[0] & 0x3F);
-			s += 1;
-		} else if (c >= 0x80) {
-			c = '?';
-		}
-		buf[n++] = (u16)c;
+	while (n < max && (c = utf8_next(utf8, 4, &size)) != 0) {
+		buf[n++] = c > 0xFFFF ? '?' : (u16)c;
+		utf8 += size;
 	}
 	buf[n] = 0;
 	return n;

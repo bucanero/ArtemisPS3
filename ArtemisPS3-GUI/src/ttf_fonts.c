@@ -1,6 +1,10 @@
 #include <ft2build.h>
 #include <freetype/freetype.h> 
 #include <freetype/ftglyph.h>
+#include <string.h>
+#include <pngdec/pngdec.h>
+#include <tiny3d.h>
+#include "libfont.h"
 
 /******************************************************************************************************************************************************/
 /* TTF functions to load and convert fonts         
@@ -128,4 +132,141 @@ void TTF_to_Bitmap(uint8_t chr, uint8_t * bitmap, short *w, short *h, short *y_c
         *w = ((slot->advance.x + 31) >> 6) + ((slot->bitmap_left < 0) ? -slot->bitmap_left : 0) - 1;
         *h = slot->bitmap.rows;
     }
+}
+
+/* Glyphs of the characters out of the bitmap fonts (from U+0100): each one is
+   rendered when it is first drawn, with the first font that has it. When all
+   the textures are taken, the one that wasn't drawn for the longest time is
+   used again: there are many more than one screen shows. */
+
+#define MAX_GLYPHS      1536        // 2 KB of texture each
+#define MAX_GLYPH_FONTS 4
+#define GLYPH_LISTS     256
+
+static FT_Library glyph_library;
+static FT_Face glyph_font[MAX_GLYPH_FONTS];
+static int glyph_fonts = 0;
+
+static ttf_glyph glyphs[MAX_GLYPHS];
+static u16 * glyph_textures;
+static short glyph_list[GLYPH_LISTS];   // by the low bits of the character
+static int glyph_count = 0;
+static u32 glyph_clock = 0;
+
+u8 * TTFInitGlyphs(u8 * texture, void * font, int font_size, const char * const * paths)
+{
+    int n;
+
+    for (n = 0; n < GLYPH_LISTS; n++)
+        glyph_list[n] = -1;
+
+    if (FT_Init_FreeType(&glyph_library))
+        return texture;
+
+    if (!FT_New_Memory_Face(glyph_library, font, font_size, 0, &glyph_font[glyph_fonts]))
+        glyph_fonts++;
+
+    // these stay open: only the glyphs that are drawn are read
+    for (; *paths && glyph_fonts < MAX_GLYPH_FONTS; paths++)
+        if (!FT_New_Face(glyph_library, *paths, 0, &glyph_font[glyph_fonts]))
+            glyph_fonts++;
+
+    texture = (u8 *) ((((long) texture) + 127) & ~127);
+    glyph_textures = (u16 *) texture;
+
+    return texture + MAX_GLYPHS * TTF_GLYPH_SIZE * TTF_GLYPH_SIZE * 2;
+}
+
+/* The glyph of index in face, at the size of the bitmap fonts, or smaller if
+   it doesn't fit in the texture. Returns NULL if it can't be rendered. */
+static FT_GlyphSlot RenderGlyph(FT_Face face, FT_UInt index)
+{
+    int size = TTF_GLYPH_SIZE;
+
+    while (size >= TTF_GLYPH_SIZE / 2)
+    {
+        if (FT_Set_Pixel_Sizes(face, size, size) || FT_Load_Glyph(face, index, FT_LOAD_RENDER))
+            return NULL;
+        if (face->glyph->bitmap.width <= TTF_GLYPH_SIZE && face->glyph->bitmap.rows <= TTF_GLYPH_SIZE)
+            break;
+        size--;
+    }
+    return face->glyph;
+}
+
+static ttf_glyph * NewGlyph(void)
+{
+    int n, old = 0;
+    short * link;
+
+    if (glyph_count < MAX_GLYPHS)
+        return &glyphs[glyph_count++];
+
+    for (n = 1; n < MAX_GLYPHS; n++)
+        if (glyph_clock - glyphs[n].used > glyph_clock - glyphs[old].used)
+            old = n;
+
+    for (link = &glyph_list[glyphs[old].chr % GLYPH_LISTS]; *link != old; link = &glyphs[*link].next)
+        ;
+    *link = glyphs[old].next;
+    return &glyphs[old];
+}
+
+const ttf_glyph * TTFGetGlyph(u32 chr)
+{
+    FT_GlyphSlot slot = NULL;
+    FT_UInt index;
+    ttf_glyph * glyph;
+    u16 * texture;
+    int n, x, y;
+
+    if (!glyph_fonts)
+        return NULL;
+
+    glyph_clock++;
+    for (n = glyph_list[chr % GLYPH_LISTS]; n >= 0; n = glyphs[n].next)
+    {
+        if (glyphs[n].chr == chr)
+        {
+            glyphs[n].used = glyph_clock;
+            return glyphs[n].width < 0 ? NULL : &glyphs[n];
+        }
+    }
+
+    for (n = 0; n < glyph_fonts && !slot; n++)
+        if ((index = FT_Get_Char_Index(glyph_font[n], chr)) != 0)
+            slot = RenderGlyph(glyph_font[n], index);
+
+    glyph = NewGlyph();
+    glyph->chr = chr;
+    glyph->used = glyph_clock;
+    glyph->next = glyph_list[chr % GLYPH_LISTS];
+    glyph_list[chr % GLYPH_LISTS] = glyph - glyphs;
+
+    if (!slot)
+    {
+        glyph->width = -1;      // no font has it: don't search again
+        return NULL;
+    }
+
+    texture = glyph_textures + (glyph - glyphs) * TTF_GLYPH_SIZE * TTF_GLYPH_SIZE;
+    memset(texture, 0, TTF_GLYPH_SIZE * TTF_GLYPH_SIZE * 2);
+    for (y = 0; y < slot->bitmap.rows && y < TTF_GLYPH_SIZE; y++)
+    {
+        for (x = 0; x < slot->bitmap.width && x < TTF_GLYPH_SIZE; x++)
+        {
+            u8 c = slot->bitmap.buffer[y * slot->bitmap.pitch + x];
+
+            if (c)
+                texture[y * TTF_GLYPH_SIZE + x] = ((c >> 4) << 12) | 0xfff;
+        }
+    }
+
+    glyph->texture_off = tiny3d_TextureOffset(texture);
+    glyph->width = (slot->advance.x + 31) >> 6;
+    if (glyph->width < 0)
+        glyph->width = 0;
+    glyph->left = slot->bitmap_left;
+    glyph->fy = TTF_GLYPH_SIZE - 1 - slot->bitmap_top;
+    return glyph;
 }

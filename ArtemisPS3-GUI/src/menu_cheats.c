@@ -479,11 +479,9 @@ void DrawGameList(int selIndex, struct game_entry * games, int glen, u8 alpha)
             SetFontColor(0x00000000 | a, 0x00000000);
 			if (games[x].name)
 			{
-				char * nBuffer = (char*)malloc(strlen(games[x].name));
+				char * nBuffer = (char*)malloc(strlen(games[x].name) + 1);
 				strcpy(nBuffer, games[x].name);
-				int game_name_width = 0;
-				while ((game_name_width = WidthFromStr((u8*)nBuffer)) > 0 && (MENU_ICON_OFF + (MENU_TITLE_OFF * 1) - xo + game_name_width) > (800 - (MENU_ICON_OFF * 3) - xo))
-					nBuffer[strlen(nBuffer) - 1] = '\0';
+				FitString(nBuffer, 800 - (MENU_ICON_OFF * 4) - (MENU_TITLE_OFF * 1));
 				DrawString(MENU_ICON_OFF + (MENU_TITLE_OFF * 1) - xo, game_y, nBuffer);
 				free(nBuffer);
 			}

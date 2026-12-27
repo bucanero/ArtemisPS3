@@ -259,6 +259,8 @@ static int parse(const char *text, size_t len, int max, int ncl)
 	size_t l;
 	int n = 0;
 
+	if (len >= 3 && memcmp(p, "\xEF\xBB\xBF", 3) == 0)
+		p += 3;         /* the UTF-8 mark some editors put at the start */
 	while (p < end && n < max) {
 		const char *name, *body;
 		size_t name_len;

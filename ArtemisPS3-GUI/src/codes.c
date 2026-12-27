@@ -327,7 +327,11 @@ void readFileBuffered(const char * path, char * buffer)
 
     string[fsize] = 0;
     
-    memcpy(buffer, string, fsize);
+    // Without the UTF-8 mark some editors put at the start of the file
+    int bom = (fsize >= 3 && memcmp(string, "\xEF\xBB\xBF", 3) == 0) ? 3 : 0;
+    fsize -= bom;
+
+    memcpy(buffer, string + bom, fsize);
     free(string);
     
     //printf("\nBefore:\n%s\n\nAfter:\n", buffer);

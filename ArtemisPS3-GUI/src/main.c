@@ -812,6 +812,8 @@ void Draw_MainMenu(void)
 	SetFontAlign(0);
 }
 
+#define SONY_FONT(name) "/dev_flash/data/font/SCE-PS3-" name ".TTF"
+
 // Used only in initialization. Allocates 64 mb for textures and loads the font
 void LoadTexture(void)
 {
@@ -832,9 +834,19 @@ void LoadTexture(void)
 	TTFLoadFont(NULL, (void *)comfortaa_light_ttf, comfortaa_light_ttf_size);
     texture_pointer = (u32 *) AddFontFromTTF((u8 *) texture_pointer, 32, 255, 32, 32, TTF_to_Bitmap);
     
-    font_mem = texture_pointer;
-    
     TTFUnloadFont();
+
+    // Characters the menu font doesn't have. The Chinese font has the Japanese ones
+    // too, but some are written in another way
+    static const char * const fonts[] = { SONY_FONT("DH-R-CGB"), SONY_FONT("SR-R-JPN"), SONY_FONT("YG-R-KOR"), NULL };
+    static const char * const fonts_jpn[] = { SONY_FONT("SR-R-JPN"), SONY_FONT("DH-R-CGB"), SONY_FONT("YG-R-KOR"), NULL };
+    s32 lang = -1;
+
+    sysUtilGetSystemParamInt(SYSUTIL_SYSTEMPARAM_ID_LANG, &lang);
+    texture_pointer = (u32 *) TTFInitGlyphs((u8 *) texture_pointer, (void *)comfortaa_regular_ttf, comfortaa_regular_ttf_size,
+        lang == SYSUTIL_LANG_JAPANESE ? fonts_jpn : fonts);
+
+    font_mem = texture_pointer;
     
     if (!menu_textures && menu_size)
         menu_textures = (png_texture *)malloc(sizeof(png_texture) * menu_size);

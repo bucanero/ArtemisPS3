@@ -131,10 +131,7 @@ void DrawHeader_Ani(png_texture icon, char * headerTitle, char * headerSubTitle,
 		SetFontSize(20, 20);
 		char * tName = malloc(strlen(headerSubTitle) + 1);
 		strcpy(tName, headerSubTitle);
-		while (WidthFromStr((u8*)tName) > width)
-		{
-			tName[strlen(tName) - 1] = 0;
-		}
+		FitString(tName, width);
 		SetFontAlign(2);
 		DrawString(800, 35, tName);
 		free(tName);
@@ -188,10 +185,7 @@ void DrawHeader(png_texture icon, int xOff, char * headerTitle, char * headerSub
 		SetFontSize(20, 20);
 		char * tName = malloc(strlen(headerSubTitle) + 1);
 		strcpy(tName, headerSubTitle);
-		while (WidthFromStr((u8*)tName) > width)
-		{
-			tName[strlen(tName) - 1] = 0;
-		}
+		FitString(tName, width);
 		SetFontAlign(2);
 		DrawString(800, 35, tName);
 		free(tName);
