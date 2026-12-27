@@ -358,20 +358,88 @@ void RegisterSpecialCharacter(char value, short fw, short fy, float sx, float sy
 
 }
 
-int WidthFromStr(u8 * str)
+static int is_invisible(u32 chr)
 {
+    return chr == 0xAD || (chr >= 0x200B && chr <= 0x200F) || (chr >= 0x202A && chr <= 0x202E) ||
+        (chr >= 0x2060 && chr <= 0x2064) || (chr >= 0xFE00 && chr <= 0xFE0F) || chr == 0xFEFF;
+}
+
+// Next visible character of an UTF-8 string (0 at its end), and moves str past it.
+// A byte that isn't valid UTF-8 counts as a Latin-1 character
+static u32 next_char(const char ** str)
+{
+    static const u32 first[4] = { 0, 0x80, 0x800, 0x10000 };    // lower ones have a shorter form
+    u32 chr;
+
+    do
+    {
+        const u8 * s = (const u8 *) *str;
+        int n, len = (s[0] >= 0xF0 && s[0] < 0xF8) ? 3 : (s[0] >= 0xF0) ? 0 : (s[0] >= 0xE0) ? 2 : (s[0] >= 0xC0) ? 1 : 0;
+
+        if (!s[0])
+            return 0;
+
+        chr = len ? s[0] & (0x3F >> len) : s[0];
+        for (n = 1; n <= len && (s[n] & 0xC0) == 0x80; n++)
+            chr = (chr << 6) | (s[n] & 0x3F);
+
+        if (len && (n <= len || chr < first[len] || chr > 0x10FFFF || (chr >= 0xD800 && chr < 0xE000)))
+        {
+            chr = s[0];
+            len = 0;
+        }
+        *str += len + 1;
+    } while (is_invisible(chr));
+
+    return chr;
+}
+
+// The width of a character, in the units of the bitmap fonts
+static int char_width(u32 chr)
+{
+    const ttf_glyph * glyph;
+
+    if (chr < 0x100)
+        return font_datas.fonts[font_datas.current_font].fw[chr];
+
+    glyph = TTFGetGlyph(chr);
+    return glyph ? glyph->width : font_datas.fonts[font_datas.current_font].fw['?'];
+}
+
+// Extra space after a character: East Asian ones fill their own cell
+static int char_extra(u32 chr)
+{
+    return chr < 0x1100 ? font_datas.extra : font_datas.extra / 3;
+}
+
+int WidthFromStr(u8 * ustr)
+{
+    const char * str = (const char *) ustr;
+    u32 chr;
     int w = 0;
 
-    while(*str) {
-		special_char* schr = GetSpecialCharFromValue(*str);
+    while((chr = next_char(&str))) {
+		special_char* schr = chr < 0x100 ? GetSpecialCharFromValue(chr) : NULL;
 		if (schr)
 			w += ((font_datas.sx * schr->sx) + font_datas.extra) * schr->fw / (float)font_datas.fonts[font_datas.current_font].w;
 		else
-			w += (font_datas.sx + font_datas.extra) * font_datas.fonts[font_datas.current_font].fw[*str] / (float)font_datas.fonts[font_datas.current_font].w;
-		str++;
+			w += (font_datas.sx + char_extra(chr)) * char_width(chr) / (float)font_datas.fonts[font_datas.current_font].w;
     }
 
     return w;
+}
+
+void FitString(char * str, int width)
+{
+    int len = strlen(str);
+
+    while (len > 0 && WidthFromStr((u8*)str) > width)
+    {
+        do
+            len--;
+        while (len > 0 && (str[len] & 0xC0) == 0x80);   // inside a character
+        str[len] = 0;
+    }
 }
 
 int WidthFromStrMono(u8 * str)
@@ -538,19 +606,72 @@ void DrawChar(float x, float y, float z, u8 chr)
 	tiny3d_End();
 }
 
-static int i_must_break_line(char *str, float x)
+// A character out of the bitmap fonts, at their scale
+static void DrawUnicodeChar(float x, float y, float z, u32 chr)
+{
+	const ttf_glyph * glyph;
+	float dx = font_datas.sx / 0.95f, dy = font_datas.sy / 0.95f;   // DrawChar() draws 95% of the texture
+
+	if (chr < 0x100)
+	{
+		DrawChar(x, y, z, chr);
+		return;
+	}
+
+	glyph = TTFGetGlyph(chr);
+	if (!glyph)
+	{
+		DrawChar(x, y, z, '?');
+		return;
+	}
+
+	if (font_datas.bkcolor) {
+		float w = (float)(font_datas.sx * glyph->width) / TTF_GLYPH_SIZE;
+
+		tiny3d_SetPolygon(TINY3D_QUADS);
+
+		tiny3d_VertexPos(x, y, z);
+		tiny3d_VertexColor(font_datas.bkcolor);
+		tiny3d_VertexPos(x + w, y, z);
+		tiny3d_VertexPos(x + w, y + dy, z);
+		tiny3d_VertexPos(x, y + dy, z);
+
+		tiny3d_End();
+	}
+
+	x += (float)(glyph->left * font_datas.sx) / TTF_GLYPH_SIZE;
+	y += (float)(glyph->fy * font_datas.sy) / TTF_GLYPH_SIZE;
+
+	tiny3d_SetTextureWrap(0, glyph->texture_off, TTF_GLYPH_SIZE, TTF_GLYPH_SIZE, TTF_GLYPH_SIZE * 2,
+		TINY3D_TEX_FORMAT_A4R4G4B4, TEXTWRAP_CLAMP, TEXTWRAP_CLAMP, TEXTURE_LINEAR);
+
+	tiny3d_SetPolygon(TINY3D_QUADS);
+
+	tiny3d_VertexPos(x, y, z);
+	tiny3d_VertexColor(font_datas.color);
+	tiny3d_VertexTexture(0.0f, 0.0f);
+
+	tiny3d_VertexPos(x + dx, y, z);
+	tiny3d_VertexTexture(1.0f, 0.0f);
+
+	tiny3d_VertexPos(x + dx, y + dy, z);
+	tiny3d_VertexTexture(1.0f, 1.0f);
+
+	tiny3d_VertexPos(x, y + dy, z);
+	tiny3d_VertexTexture(0.0f, 1.0f);
+
+	tiny3d_End();
+}
+
+static int i_must_break_line(const char *str, float x)
 {
     int xx =0;
-	int dx = (font_datas.sx+font_datas.extra);
-	
-    while(*str) {
-        if(((u8)*str) <= 32) break;
-        xx += dx * font_datas.fonts[font_datas.current_font].fw[((u8)*str)] / font_datas.fonts[font_datas.current_font].w;
-        str++;
-    }
+    u32 chr;
 
-    
-    if(*str && (x+xx) >= font_datas.autonewline) return 1;
+    while((chr = next_char(&str)) > 32)
+        xx += (font_datas.sx + char_extra(chr)) * char_width(chr) / font_datas.fonts[font_datas.current_font].w;
+
+    if(chr && (x+xx) >= font_datas.autonewline) return 1;
 
     return 0;
 }
@@ -601,7 +722,9 @@ float DrawStringMono(float x, float y, char *str)
 
 float DrawString(float x, float y, char *str)
 {
-	int dx = (font_datas.sx+font_datas.extra);
+	const char * start = str;
+	const char * next = str;
+	u32 chr;
 	float initX = x;
 	
     if(font_datas.align == 1) {
@@ -616,39 +739,37 @@ float DrawString(float x, float y, char *str)
 		x -= WidthFromStr((u8 *) str)/2;
 	}
 
-    while (*str) {
+    for (; (chr = next_char(&next)); start = next) {
         
-		special_char* schr = GetSpecialCharFromValue(*str);
+		special_char* schr = chr < 0x100 ? GetSpecialCharFromValue(chr) : NULL;
 
-        if(*str == '\n') {
+        if(chr == '\n') {
             x = initX; 
             y += font_datas.sy * font_datas.fonts[font_datas.current_font].bh / font_datas.fonts[font_datas.current_font].h;
-            str++;
             continue;
         } else {
-            if(font_datas.autonewline && i_must_break_line(str, x)) {
+            if(font_datas.autonewline && i_must_break_line(start, x)) {
                 x = initX; 
                 y += font_datas.sy * font_datas.fonts[font_datas.current_font].bh / font_datas.fonts[font_datas.current_font].h;
             }
         }
 
-        DrawChar(x, y, font_datas.Z, (u8) *str);
+        DrawUnicodeChar(x, y, font_datas.Z, chr);
 		
 		if (schr)
 			x += (font_datas.sx * schr->sx) * schr->fw / (float)font_datas.fonts[font_datas.current_font].w;
 		else
 		{
 			//Make font look nicer by fixing bad spacing
-			float ddX = dx * font_datas.fonts[font_datas.current_font].fw[((u8)*str)] / font_datas.fonts[font_datas.current_font].w;
-			if (str[1] == 'j')
+			float ddX = (font_datas.sx + char_extra(chr)) * char_width(chr) / font_datas.fonts[font_datas.current_font].w;
+			if (*next == 'j')
 				ddX *= 2.0 / 3.0;
-			if (str[0] == 'm' || str[0] == 'M')
+			if (chr == 'm' || chr == 'M')
 				ddX *= 0.9;
-			if (str[0] == '.')
+			if (chr == '.')
 				ddX *= 3.0 / 2.0;
 			x += ddX;
 		}
-        str++; 
     }
 
     font_datas.X = x; font_datas.Y = y;
@@ -663,6 +784,9 @@ float DrawFormatString(float x, float y, char *format, ...)
 	int dx = font_datas.sx;
 	float initX = x;
     char *str = (char *) buff;
+	const char * start = str;
+	const char * next = str;
+	u32 chr;
     va_list	opt;
 	
 	va_start(opt, format);
@@ -681,24 +805,22 @@ float DrawFormatString(float x, float y, char *format, ...)
 		x -= WidthFromStr((u8 *) str)/2;
 	}
 
-    while (*str) {
+    for (; (chr = next_char(&next)); start = next) {
         
-        if(*str == '\n') {
+        if(chr == '\n') {
             x = initX; 
             y += font_datas.sy * font_datas.fonts[font_datas.current_font].bh / font_datas.fonts[font_datas.current_font].h; 
-            str++;
             continue;
         } else {
-            if(font_datas.autonewline && i_must_break_line(str, x)) {
+            if(font_datas.autonewline && i_must_break_line(start, x)) {
                 x = initX; 
                 y += font_datas.sy * font_datas.fonts[font_datas.current_font].bh / font_datas.fonts[font_datas.current_font].h;
             }
         }
 
-        DrawChar(x, y, font_datas.Z, (u8) *str);
+        DrawUnicodeChar(x, y, font_datas.Z, chr);
        
-        x += dx * font_datas.fonts[font_datas.current_font].fw[((u8)*str)] / font_datas.fonts[font_datas.current_font].w;
-        str++;
+        x += dx * char_width(chr) / font_datas.fonts[font_datas.current_font].w;
     }
 
     font_datas.X = x; font_datas.Y = y;

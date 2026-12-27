@@ -459,14 +459,14 @@ Archaeological Trail Biside Island,
 Trail of Trail Road title of Biside Island,
 Sunken Valley Biside Temple,
 Ballroom Porto-Keelica Ship landing (after Shin attack)
-Kielica Temple-Lift-Kielica Temple-In between-Porto-Kielica-Residence-Port-Kielica-Residence-Sea Remains-Sea Remains-Sunken Halls of the Sea-Passage Sea-Remains of the Sea-Remains of the Sea-Staircase Porto = Keyrica - Place mark Macaraña lake - Lake bottom Luka = ​​stadium - audience stolen The cave of the stolen face Luka = ​​stadium - VIP seat (I can not go back)
+Kielica Temple-Lift-Kielica Temple-In between-Porto-Kielica-Residence-Port-Kielica-Residence-Sea Remains-Sea Remains-Sunken Halls of the Sea-Passage Sea-Remains of the Sea-Remains of the Sea-Staircase Porto = Keyrica - Place mark Macaraña lake - Lake bottom Luka = stadium - audience stolen The cave of the stolen face Luka = stadium - VIP seat (I can not go back)
 Michen Highway · Travel Co.,
 Ltd. former Michen Highway · North End Biside village · punishment squadron Ships? Impossible Blitz ball game start Sea ruins,
 halls and seabeds ruins Keyrica temple,
 approach Bide Island,
 Sakai Bide village,
 killing party dormitory (after clearing the temple)
-Slopes to Biside Island Villages Biside Island Beaches Salvage Boats Deck Luka = ​​Stadium Auraka Backroom Luka = ​​Stadium-Underground Floor B
+Slopes to Biside Island Villages Biside Island Beaches Salvage Boats Deck Luka = Stadium Auraka Backroom Luka = Stadium-Underground Floor B
 Sea ruins,
 small rooms phantom light river,
 way of south coast Jose temple,
@@ -506,7 +506,7 @@ Between Macarana Temple and Monks (right)
 St. Bebel's Palace / Pass for monks (escalator)
 St. Bebel's Palace / Pass for monks (under escalator)
 St. Bebel's Palace / Pass for exclusive use of monks (Ahead)
-Macaraña Forest / Campground Luka = ​​Theater Main Hall Linkage Ship Huino No. / Steering Room Vision Light River / South Shore Schupaf Hall (right)
+Macaraña Forest / Campground Luka = Theater Main Hall Linkage Ship Huino No. / Steering Room Vision Light River / South Shore Schupaf Hall (right)
 Phantom light river,
 south shore shupuff center (center)
 Phantom light river - North shore shu puff landing (left)

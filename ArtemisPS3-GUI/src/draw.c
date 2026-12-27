@@ -17,14 +17,14 @@ void DrawBackground2D(u32 rgba)
 {
 	tiny3d_SetPolygon(TINY3D_QUADS);
 
-	tiny3d_VertexPos(-marginHorizontal, -marginVertical, 65535);
+	tiny3d_VertexPos(0, 0, 65535);
 	tiny3d_VertexColor(rgba);
 
-	tiny3d_VertexPos(847 + marginHorizontal, -marginVertical, 65535);
+	tiny3d_VertexPos(848, 0, 65535);
 
-	tiny3d_VertexPos(847 + marginHorizontal, 511 + marginVertical, 65535);
+	tiny3d_VertexPos(848, 512, 65535);
 
-	tiny3d_VertexPos(-marginHorizontal, 511 + marginVertical, 65535);
+	tiny3d_VertexPos(0, 512, 65535);
 	tiny3d_End();
 }
 
@@ -131,10 +131,7 @@ void DrawHeader_Ani(png_texture icon, char * headerTitle, char * headerSubTitle,
 		SetFontSize(20, 20);
 		char * tName = malloc(strlen(headerSubTitle) + 1);
 		strcpy(tName, headerSubTitle);
-		while (WidthFromStr((u8*)tName) > width)
-		{
-			tName[strlen(tName) - 1] = 0;
-		}
+		FitString(tName, width);
 		SetFontAlign(2);
 		DrawString(800, 35, tName);
 		free(tName);
@@ -188,10 +185,7 @@ void DrawHeader(png_texture icon, int xOff, char * headerTitle, char * headerSub
 		SetFontSize(20, 20);
 		char * tName = malloc(strlen(headerSubTitle) + 1);
 		strcpy(tName, headerSubTitle);
-		while (WidthFromStr((u8*)tName) > width)
-		{
-			tName[strlen(tName) - 1] = 0;
-		}
+		FitString(tName, width);
 		SetFontAlign(2);
 		DrawString(800, 35, tName);
 		free(tName);
@@ -201,10 +195,7 @@ void DrawHeader(png_texture icon, int xOff, char * headerTitle, char * headerSub
 
 void DrawBackgroundTexture(int x, u8 alpha)
 {
-	if (x == 0)
-		DrawTexture(menu_textures[bgimg_png_index], x - marginHorizontal, -marginVertical, 0, 848 - x + (marginHorizontal * 2), 512 + (marginVertical * 2), 0xFFFFFF00 | alpha);
-	else
-		DrawTexture(menu_textures[bgimg_png_index], x, -marginVertical, 0, 848 - x + marginHorizontal, 512 + (marginVertical * 2), 0xFFFFFF00 | alpha);
+	DrawTexture(menu_textures[bgimg_png_index], x, 0, 0, 848 - x, 512, 0xFFFFFF00 | alpha);
 }
 
 void DrawTexture(png_texture tex, int x, int y, int z, int w, int h, u32 rgba)

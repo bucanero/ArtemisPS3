@@ -24,13 +24,18 @@ backup_test: backup_test.c ../source/backup.c ../source/backup.h ../source/cheat
 tropconf_test: tropconf_test.c ../source/tropconf.c ../source/tropconf.h
 	$(CC) $(CFLAGS) -I../source -o $@ tropconf_test.c ../source/tropconf.c
 
-run: ncl_test cheats_test backup_test tropconf_test
+# The UTF-8 reader (utf8.h), and .ncl files in UTF-8
+utf8_test: utf8_test.c ../source/utf8.h ../source/cheats.c ../source/cheats.h ../source/backup.c ../source/ncl.c shim/sys/file.h
+	$(CC) $(CFLAGS) -Ishim -I../source -o $@ utf8_test.c ../source/cheats.c ../source/backup.c ../source/ncl.c
+
+run: ncl_test cheats_test backup_test tropconf_test utf8_test
 	./ncl_test
 	./cheats_test ../../docs/codes
 	./backup_test ../../docs/codes
 	./tropconf_test
+	./utf8_test
 
 clean:
-	rm -rf ncl_test cheats_test backup_test tropconf_test *.dSYM
+	rm -rf ncl_test cheats_test backup_test tropconf_test utf8_test *.dSYM
 
 .PHONY: all run clean

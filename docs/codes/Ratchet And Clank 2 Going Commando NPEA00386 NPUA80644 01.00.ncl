@@ -1,7 +1,7 @@
 Memory 99,999,999 Bolts
 0
 JAILBREAKJERRY
-0 01329A90 0‭5F5E0FF‬
+0 01329A90 05F5E0FF
 #
 Memory Dobbo Moon Big Clank 99 Ammo
 0
