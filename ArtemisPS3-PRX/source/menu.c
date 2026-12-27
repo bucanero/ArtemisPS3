@@ -3,16 +3,17 @@
 /*
  * The on-screen menu (menu.h).
  *
- *   Artemis PS3
+ *   L1 [ Cheats ][ Trophies ][ About ] R1
  *   <status: attached / not attached / no game, cheat count>
  *   > Attach to the game          (or Detach from the game)
+ *     Source: ...                 (the cheat list in use: opens the file screen)
  *     Infinite Armor                                   CONST
  *     Max Score                                           ON
- *     Hit Anywhere                                       OFF
- *     ...                          (11 rows, scrolling)
+ *     ...                         (11 rows, scrolling)
  *
  * The cheats are what the GUI last wrote to art.txt: read when the menu
  * opens while not attached.
+ *   L1/R1: other tab
  *   Up/Down: select   Cross: change   Left/Right: state   Circle: close
  *   START: attach, SELECT: detach (the footer shows the one that applies)
  *   (the footer shows these with the button glyphs)
@@ -36,19 +37,21 @@ void art_debug(const char *fmt, ...);  /* main.c */
 #define ROWS            11
 #define ITEM_ATTACH     0
 #define ITEM_FILES      1               /* the cheat list in use: opens the file screen */
-#define ITEM_TROPHIES   2               /* the running game's trophies: opens the trophy screen */
-#define ITEM_CHEATS     3
+#define ITEM_CHEATS     2
 
-/* Screens: the cheats, the running game's cheat files (item 0 is the GUI's
-   selection, art.txt; item i the file i - 1), or its trophies. */
-enum { SCREEN_CHEATS, SCREEN_FILES, SCREEN_TROPHIES };
+/* Screens: one per tab (the same numbers), and the running game's cheat files
+   (item 0 is the GUI's selection, art.txt; item i the file i - 1), which are
+   part of the Cheats tab. */
+enum { SCREEN_CHEATS = MENU_CHEATS, SCREEN_TROPHIES = MENU_TROPHIES, SCREEN_ABOUT = MENU_ABOUT,
+       SCREEN_FILES = MENU_TABS, SCREENS };
+static const char *const tab_name[MENU_TABS] = { "Cheats", "Trophies", "About" };
 
 /* Key repeat, when paf doesn't repeat key-down events itself. */
 #define REPEAT_FIRST_MS 400
 #define REPEAT_NEXT_MS  100
 #define FOCUS_LOST_MS   500             /* close if the panel lost the focus this long */
-#define CROSS_HELD_MS   600             /* opened with Cross: wait this long for its release */
-#define CROSS_AGAIN_MS  300             /* and this long after each repeat of it */
+#define HELD_MS         600             /* opened with a button: wait this long for its release */
+#define HELD_AGAIN_MS   300             /* and this long after each repeat of it */
 #define KEYS            0x40            /* paf keycodes kept track of */
 
 #define SELECTED_MARK   "\xEF\xA2\xB3"   /* U+F8B3, marks the selected row */
@@ -63,16 +66,20 @@ typedef struct {
 } row_t;
 
 typedef struct {
-	char title[64], status[160], footer[128];
+	int tab;
+	char status[160], footer[128];
 	row_t rows[ROWS];
 } view_t;
 
 static const menu_ops_t *ops;
 static int ready, is_open, sel, top;
-static int screen, nfiles, cheats_sel, cheats_top;
-static int home_screen;                 /* the page it opened on: Circle there closes it */
+static int screen, nfiles;
+static struct { int sel, top; } saved[SCREENS];         /* the selection of the other screens */
+static int trophies_asked;              /* load them: not just by passing through the tab */
+static int opened_by_xmb;
 static int repeat_key, paf_repeats, focused;
-static u64 opened_at, cross_ignored;    /* Cross is ignored until then (0: no) */
+static u64 opened_at;
+static u64 ignored[KEYS];               /* a button that opened the menu, ignored until then (0: no) */
 static u64 repeat_at, focus_lost_at;
 static u8 key_down[KEYS];
 
@@ -98,7 +105,7 @@ static void key_event(int code, int down, u32 w8, u32 w12)      /* UI thread */
 
 static view_t view, drawn;              /* to draw / on screen */
 static struct {
-	u32 panel, title, status, footer, rows[ROWS], marks[ROWS], tags[ROWS];
+	u32 panel, tabs[MENU_TABS], tab_text[MENU_TABS], l1, r1, line, status, footer, rows[ROWS], marks[ROWS], tags[ROWS];
 } w;
 
 /* Rows: the selection arrow at the left edge, then the names; the state
@@ -106,6 +113,8 @@ static struct {
 #define ROW_LEFT        -420
 #define NAME_LEFT       (ROW_LEFT + 36)
 #define ROW_RIGHT       420
+#define TAB_WIDTH       246             /* the tabs, between the L1 and R1 glyphs */
+#define TAB_X(i)        (((i) - 1) * (TAB_WIDTH + 4))
 #define NAME_SHOWN      52              /* characters of a name before "..." */
 #define LABEL_SHOWN     44              /* the same for file names (wider: capitals, digits) */
 
@@ -119,6 +128,8 @@ static int item_count(void)
 		return 1 + nfiles;
 	if (screen == SCREEN_TROPHIES)
 		return (t = ops->trophies()) && t->count ? (int)t->count : 1;
+	if (screen == SCREEN_ABOUT)
+		return 1;                       /* nothing to select */
 	return ITEM_CHEATS + cheats_count();
 }
 
@@ -161,7 +172,6 @@ static void build_files_view(void)
 {
 	int i, n = item_count(), in_use = ops->source() + 1;
 
-	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO "  cheat files");
 	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " load%s   " GLYPH_CIRCLE " back", shortcut());
 	for (i = 0; i < ROWS; i++) {
 		int item = top + i;
@@ -225,16 +235,28 @@ static const char *grade_glyph(int grade)
 }
 
 /* The running game's trophies: a grade icon and the name; unlocked ones
-   bright with a star on the right, locked ones dim. */
+   bright with a star on the right, locked ones dim.  They are read (which
+   loads a module into the game) when the user asks: Cross, or the XMB's item. */
 static void build_trophies_view(void)
 {
 	const tm_mailbox_t *t = ops->trophies();
 	int i, n = item_count();
 
-	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO "  trophies");
+	if (!ops->game_running()) {
+		trophies_asked = 0;
+		set_row(&view.rows[0], 0.55f, 0.55f, 0.55f, "No game running");
+		snprintf(view.footer, sizeof(view.footer), GLYPH_CIRCLE " close");
+		return;
+	}
+	if (!t && !trophies_asked) {
+		set_row(&view.rows[0], 1, 1, 1, "Load this game's trophies");
+		select_row(&view.rows[0]);
+		snprintf(view.footer, sizeof(view.footer), GLYPH_CROSS " load   " GLYPH_CIRCLE " close");
+		return;
+	}
 	snprintf(view.status, sizeof(view.status), "%s", note[0] ? note : ops->trophies_status());
 	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " unlock   "
-		 GLYPH_TRIANGLE " details   " GLYPH_CIRCLE " %s", home_screen == SCREEN_TROPHIES ? "close" : "back");
+		 GLYPH_TRIANGLE " details   " GLYPH_CIRCLE " close");
 	for (i = 0; i < ROWS; i++) {
 		int item = top + i;
 		row_t *r = &view.rows[i];
@@ -263,11 +285,33 @@ static void build_trophies_view(void)
 	}
 }
 
+static void build_about_view(void)
+{
+	static const char *const lines[] = {
+		"",
+		"Cheats and trophies for the running game",
+		"",
+		"Original Artemis plugin: Dnawrkshp",
+		"PSL1GHT plugin and menu: Bucanero",
+		"License: GPL-3.0-or-later",
+		"",
+		"github.com/bucanero/ArtemisPS3",
+	};
+	unsigned i;
+
+	set_row(&view.rows[0], 1, 1, 1, "Artemis " GLYPH_PS3_LOGO);
+	set_row(&view.rows[1], 1, 0.85f, 0.35f, ops->version);
+	for (i = 0; i < sizeof(lines) / sizeof(lines[0]); i++)
+		set_row(&view.rows[2 + i], 0.8f, 0.8f, 0.8f, lines[i]);
+	snprintf(view.footer, sizeof(view.footer), GLYPH_CIRCLE " close");
+}
+
 static void build_view(void)
 {
 	int i, n = item_count();
 
 	memset(&view, 0, sizeof(view));
+	view.tab = screen == SCREEN_FILES ? MENU_CHEATS : screen;
 	snprintf(view.status, sizeof(view.status), "%s", ops->status());
 	if (screen == SCREEN_FILES) {
 		build_files_view();
@@ -277,7 +321,10 @@ static void build_view(void)
 		build_trophies_view();
 		return;
 	}
-	snprintf(view.title, sizeof(view.title), "Artemis " GLYPH_PS3_LOGO);
+	if (screen == SCREEN_ABOUT) {
+		build_about_view();
+		return;
+	}
 	snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " change   " GLYPH_LEFT GLYPH_RIGHT " state%s   " GLYPH_CIRCLE " close", shortcut());
 
 	for (i = 0; i < ROWS; i++) {
@@ -306,16 +353,6 @@ static void build_view(void)
 				set_row(r, 0.55f, 0.55f, 0.55f, "");
 			}
 			set_name(r, text, strlen(text), LABEL_SHOWN);
-		} else if (item == ITEM_TROPHIES) {
-			const tm_mailbox_t *t = ops->trophies();
-
-			if (!ops->game_running()) {
-				set_row(r, 0.55f, 0.55f, 0.55f, "Trophies (no game running)");
-			} else {
-				set_row(r, 1, 1, 1, "Trophies");
-				if (t)
-					snprintf(r->tag, sizeof(r->tag), "%u/%u", (unsigned)t->unlocked[0], (unsigned)t->total[0]);
-			}
 		} else if (item < n) {
 			cheat_t *c = cheats_get(item - ITEM_CHEATS);
 			float g = c->state == CHEAT_OFF ? 0.55f : 1;
@@ -340,7 +377,13 @@ static void ui_update(void *unused)
 {
 	int i;
 
-	xw_set_text(w.title, view.title);
+	for (i = 0; i < MENU_TABS; i++) {
+		int on = i == view.tab;
+		float c = on ? 1 : 0.7f;
+
+		xw_set_color(w.tabs[i], on ? 0.09f : 0.17f, on ? 0.37f : 0.17f, on ? 0.65f : 0.21f, 1);
+		xw_set_color(w.tab_text[i], c, c, c, 1);
+	}
 	xw_set_text(w.status, view.status);
 	xw_set_text(w.footer, view.footer);
 	for (i = 0; i < ROWS; i++) {
@@ -362,8 +405,18 @@ static void ui_create(void *unused)
 	w.panel = xw_plane(0, 0, 900, 580, 0.03f, 0.03f, 0.07f, 0.90f);
 	if (!w.panel)
 		return;
-	w.title = xw_text(ROW_LEFT, 250, XW_LEFT, 34);
-	w.status = xw_text(ROW_LEFT, 212, XW_LEFT, 24);
+	for (i = 0; i < MENU_TABS; i++)
+		w.tabs[i] = xw_plane(TAB_X(i), 254, TAB_WIDTH, 44, 0, 0, 0, 1);
+	w.line = xw_plane(0, 231, ROW_RIGHT - ROW_LEFT, 3, 0.09f, 0.37f, 0.65f, 1);
+	for (i = 0; i < MENU_TABS; i++) {
+		w.tab_text[i] = xw_text(TAB_X(i), 254, XW_CENTER, 28);
+		xw_set_text(w.tab_text[i], tab_name[i]);
+	}
+	w.l1 = xw_text(ROW_LEFT, 254, XW_LEFT, 28);
+	w.r1 = xw_text(ROW_RIGHT, 254, XW_RIGHT, 28);
+	xw_set_text(w.l1, GLYPH_L1);
+	xw_set_text(w.r1, GLYPH_R1);
+	w.status = xw_text(ROW_LEFT, 206, XW_LEFT, 24);
 	xw_set_color(w.status, 0.6f, 0.8f, 1, 1);
 	for (i = 0; i < ROWS; i++) {
 		w.marks[i] = xw_text(ROW_LEFT, 165 - i * 37, XW_LEFT, 28);
@@ -390,7 +443,13 @@ static void ui_destroy(void *unused)
 		xw_destroy(w.marks[i]);
 	}
 	xw_destroy(w.status);
-	xw_destroy(w.title);
+	xw_destroy(w.r1);
+	xw_destroy(w.l1);
+	for (i = MENU_TABS - 1; i >= 0; i--)
+		xw_destroy(w.tab_text[i]);
+	xw_destroy(w.line);
+	for (i = MENU_TABS - 1; i >= 0; i--)
+		xw_destroy(w.tabs[i]);
 	xw_destroy(w.panel);
 	memset(&w, 0, sizeof(w));
 }
@@ -408,29 +467,26 @@ int menu_init(const menu_ops_t *o)
 
 int menu_is_open(void) { return is_open; }
 
-int menu_open(int page, int from_xmb)
+int menu_open(int tab, int from_xmb)
 {
 	if (!ready || is_open)
 		return is_open ? 0 : -1;
-	if (screen != SCREEN_CHEATS) {          /* closed on another page: its selection */
-		sel = cheats_sel;
-		top = cheats_top;
-	}
-	screen = home_screen = SCREEN_CHEATS;
-	clear_note();
+	saved[screen].sel = sel;
+	saved[screen].top = top;
+	saved[SCREEN_TROPHIES].sel = saved[SCREEN_TROPHIES].top = 0;
+#ifdef ART_MENU_AUTO
+	saved[SCREEN_CHEATS].sel = saved[SCREEN_CHEATS].top = 0;        /* the test script starts at the top */
+#endif
 	nfiles = ops->files();
-	if (sel >= item_count())
-		sel = top = 0;
-	if (page == MENU_TROPHIES) {
-		home_screen = SCREEN_TROPHIES;
-		show_screen(SCREEN_TROPHIES);
-	}
+	trophies_asked = tab == MENU_TROPHIES;
+	show_screen(tab);
 	build_view();
 	ring_tail = ring_head;
 	memset(key_down, 0, sizeof(key_down));
 	repeat_key = 0;
 	focus_lost_at = 0;
-	cross_ignored = from_xmb;       /* menu_poll sets the time */
+	memset(ignored, 0, sizeof(ignored));
+	opened_by_xmb = from_xmb;       /* menu_poll sets what it ignores */
 	opened_at = 0;
 	if (xmbui_run(ui_create, NULL) != 0 || !w.panel || !focused) {
 		xmbui_run(ui_destroy, NULL);            /* no input: don't stay open */
@@ -492,31 +548,34 @@ static void set_state(int item, int state)
 
 static void show_screen(int s)
 {
-	if (s == SCREEN_TROPHIES) {
-		if (screen == SCREEN_CHEATS) {
-			cheats_sel = sel;
-			cheats_top = top;
-		}
-		screen = SCREEN_TROPHIES;
-		sel = top = 0;
-		clear_note();
-		ops->trophies_open();           /* finds or loads the agent: may take a moment */
-		return;
+	if (s != screen) {
+		saved[screen].sel = sel;
+		saved[screen].top = top;
 	}
+	screen = s;
+	sel = saved[s].sel;
+	top = saved[s].top;
+	clear_note();
 	if (s == SCREEN_FILES) {
-		cheats_sel = sel;
-		cheats_top = top;
 		nfiles = ops->files();
-		screen = SCREEN_FILES;
 		sel = ops->source() + 1;        /* the list in use */
 		top = sel >= ROWS ? sel - ROWS + 1 : 0;
-	} else {
-		screen = SCREEN_CHEATS;
-		sel = cheats_sel;
-		top = cheats_top;
-		if (sel >= item_count())
-			sel = top = 0;
+	} else if (s == SCREEN_TROPHIES && ops->game_running() && (trophies_asked || ops->trophies())) {
+		trophies_asked = 1;
+		ops->trophies_open();           /* finds or loads the agent, reads the states again */
 	}
+	if (sel >= item_count())
+		sel = top = 0;
+}
+
+/* L1/R1: the next tab, around the ends. */
+static void change_tab(int delta)
+{
+	int tab = screen == SCREEN_FILES ? MENU_CHEATS : screen;
+
+	if (screen == SCREEN_FILES)
+		show_screen(SCREEN_CHEATS);
+	show_screen((tab + delta + MENU_TABS) % MENU_TABS);
 }
 
 /* Cross on a trophy: the first press asks, the second unlocks. */
@@ -576,18 +635,18 @@ static void activate(void)
 		return;
 	}
 	if (screen == SCREEN_TROPHIES) {
-		trophy_cross();
+		if (ops->trophies()) {
+			trophy_cross();
+		} else if (ops->game_running()) {
+			trophies_asked = 1;
+			ops->trophies_open();
+		}
 		return;
 	}
+	if (screen == SCREEN_ABOUT)
+		return;
 	if (sel == ITEM_FILES) {
 		show_screen(SCREEN_FILES);
-		return;
-	}
-	if (sel == ITEM_TROPHIES) {
-		if (ops->game_running())
-			show_screen(SCREEN_TROPHIES);
-		else
-			ops->trophies_open();   /* no game: it says so, as Attach does */
 		return;
 	}
 	if (sel == ITEM_ATTACH) {
@@ -608,11 +667,11 @@ static int key(int code, int down, u64 now_ms)
 {
 	int again = code < KEYS && key_down[code] && down;     /* paf's own repeat */
 
-	if (code == XW_KEY_CROSS && cross_ignored) {
-		if (!down || now_ms > cross_ignored) {
-			cross_ignored = 0;              /* released, or a new press */
+	if (code < KEYS && ignored[code]) {
+		if (!down || now_ms > ignored[code]) {
+			ignored[code] = 0;              /* released, or a new press */
 		} else {
-			cross_ignored = now_ms + CROSS_AGAIN_MS;
+			ignored[code] = now_ms + HELD_AGAIN_MS;
 			return 1;
 		}
 	}
@@ -628,11 +687,18 @@ static int key(int code, int down, u64 now_ms)
 		paf_repeats = 1;
 	switch (code) {
 	case XW_KEY_CIRCLE:
-		if (!again && screen != home_screen) {
+		if (!again && screen == SCREEN_FILES) {
 			show_screen(SCREEN_CHEATS);     /* back */
 		} else if (!again) {
 			menu_close();
 			return 0;
+		}
+		break;
+	case XW_KEY_L1:
+	case XW_KEY_R1:
+		if (!again) {
+			change_tab(code == XW_KEY_L1 ? -1 : 1);
+			repeat_key = 0;
 		}
 		break;
 	case XW_KEY_UP:
@@ -677,8 +743,10 @@ void menu_poll(u64 now_ms)
 		return;
 	if (!opened_at) {
 		opened_at = now_ms;
-		if (cross_ignored)
-			cross_ignored = now_ms + CROSS_HELD_MS;
+		if (opened_by_xmb)
+			ignored[XW_KEY_CROSS] = now_ms + HELD_MS;
+		else
+			ignored[XW_KEY_L1] = ignored[XW_KEY_R1] = now_ms + HELD_MS;
 	}
 	while (ring_tail != ring_head) {
 		int code, down;
@@ -715,5 +783,17 @@ void menu_poll(u64 now_ms)
 void menu_inject_key(int code, int down)
 {
 	key_event(code, down, 0, 0);
+}
+
+void menu_dump(void (*log)(const char *fmt, ...))
+{
+	int i;
+
+	if (!is_open)
+		return;
+	log("[menu] tab %s | %s\n", tab_name[drawn.tab], drawn.status);
+	for (i = 0; i < ROWS; i++)
+		if (drawn.rows[i].text[0])
+			log("[menu] %s %s | %s\n", drawn.rows[i].mark[0] ? ">" : " ", drawn.rows[i].text, drawn.rows[i].tag);
 }
 #endif

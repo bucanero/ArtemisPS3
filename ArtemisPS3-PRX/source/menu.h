@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
- * The on-screen menu: the cheat list with each cheat's state, attach/detach
- drawn with the XMB's widgets (xmbui.h).  Called from the
+ * The on-screen menu: tabs with the cheats and their state, the game's
+ * trophies and the plugin's version, drawn with the XMB's widgets (xmbui.h).  Called from the
  * plugin's thread only.  While open it has the XMB's input focus: paf sends
  * it key events, the pad isn't read.
  */
@@ -69,23 +69,24 @@ typedef struct {
 	int  (*load)(int i);                    /* load file i, or art.txt (-1): cheats, or -1 */
 	int  (*source)(void);                   /* the list in use: -1 art.txt, else a file */
 	/* the running game's trophies (trophies.h) */
-	int  (*trophies_open)(void);            /* the screen opens: find or load the agent;
-	                                           no game: warns, -1 */
+	int  (*trophies_open)(void);            /* find or load the agent, or read the states
+	                                           again; no game: warns, -1 */
 	const tm_mailbox_t *(*trophies)(void);  /* the trophies once read, or NULL */
 	const char *(*trophies_status)(void);   /* one line: the agent's state or the progress */
 	int  (*trophy_unlock)(int i);           /* unlock trophy i; the result comes as a notification */
 	const char *(*trophy_describe)(int i);  /* trophy i's description, or NULL */
+	const char *version;
 } menu_ops_t;
 
 /* Returns 0, or -1 if the XMB's widgets can't be used (then the menu never
    opens). */
 int menu_init(const menu_ops_t *ops);
 
-/* Open the menu on a page.  from_xmb: by an XMB item, with Cross (which may
-   still be held: ignored until it is released); Circle then goes back to the
-   XMB from that page.  0, or -1 if it couldn't be shown. */
-enum { MENU_CHEATS, MENU_TROPHIES };
-int menu_open(int page, int from_xmb);
+/* Open the menu on a tab; the trophies are loaded, as the user chose them.
+   from_xmb: by an XMB item, with Cross; else with L1+R1 (the buttons may still
+   be held: ignored until released).  0, or -1 if it couldn't be shown. */
+enum { MENU_CHEATS, MENU_TROPHIES, MENU_ABOUT, MENU_TABS };
+int menu_open(int tab, int from_xmb);
 void menu_close(void);
 int menu_is_open(void);
 
@@ -97,6 +98,8 @@ void menu_poll(u64 now_ms);
 #if defined(ART_MENU_AUTO) || defined(ART_XMB_AUTO)
 /* Test builds: a key event as if from paf. */
 void menu_inject_key(int code, int down);
+/* What the menu shows, to the log. */
+void menu_dump(void (*log)(const char *fmt, ...));
 #endif
 
 /* Redraw if something changed (states, attach, ...). */

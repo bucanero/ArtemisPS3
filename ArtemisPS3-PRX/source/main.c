@@ -13,7 +13,8 @@
  *
  * New: the menu (menu.h), opened from the Artemis folder in the XMB's Game
  * column (xmbitems.h) or with L1+R1, in the XMB or the in-game XMB.
- * It lists the cheats with their state, OFF / ON / CONST, which can be
+ * Its tabs (L1/R1) are the cheats, the game's trophies and the version.  The
+ * first lists the cheats with their state, OFF / ON / CONST, which can be
  * changed one by one, and attaches or detaches.  START/SELECT (attach,
  * detach in game) are only used when the menu can't be shown (no XMB
  * widgets): with the menu, games keep those buttons to themselves.  A cheat switched on while
@@ -531,6 +532,7 @@ static const menu_ops_t menu_ops = {
 	.trophies_status = trophies_status,
 	.trophy_unlock = trophies_unlock,
 	.trophy_describe = trophies_describe,
+	.version = VERSION,
 };
 
 /* ------------------------------------------------------------------------- */
@@ -568,6 +570,8 @@ static const struct { u32 at_ms, buttons; } script[] = {
 	{ 23000, PAD_CIRCLE }, { 23150, 0 },                    /* close */
 	{ 25000, PAD_L1 | PAD_R1 }, { 25150, 0 },               /* open again */
 	{ 26000, PAD_UP }, { 26150, 0 },                        /* wraps to the end */
+	{ 26300, PAD_R1 }, { 26400, 0 },                        /* Trophies: not loaded */
+	{ 26600, PAD_CROSS }, { 26700, 0 },                     /* load them */
 	{ 27000, PAD_CIRCLE }, { 27150, 0 },
 	{ 28000, PAD_L1 | PAD_R1 }, { 28150, 0 },               /* open */
 	{ 29000, PAD_DOWN }, { 29150, 0 },                      /* Cheat list */
@@ -594,11 +598,11 @@ static int read_pad(u32 *buttons)
 }
 #endif
 
-static void open_menu(int page, int from_xmb)
+static void open_menu(int tab, int from_xmb)
 {
 	if (!attached_pid && source < 0)
 		load_cheats();                  /* what the GUI wrote last (unless a file was picked) */
-	if (menu_open(page, from_xmb) != 0)
+	if (menu_open(tab, from_xmb) != 0)
 		warn(NOTIFY_TITLE "The menu can't be shown");
 }
 
@@ -614,7 +618,7 @@ static void handle_item(int item)
 		open_menu(MENU_TROPHIES, 1);
 		break;
 	case XMBITEM_ABOUT:
-		notify(NOTIFY_TITLE VERSION);
+		open_menu(MENU_ABOUT, 1);
 		break;
 	}
 }
@@ -644,6 +648,7 @@ static void inject_keys(u32 old, u32 now)
 	};
 	unsigned i;
 
+	menu_dump(plog);                        /* what the change before led to */
 	for (i = 0; i < sizeof(map) / sizeof(map[0]); i++)
 		if ((old ^ now) & map[i].bit)
 			menu_inject_key(map[i].code, (now & map[i].bit) != 0);

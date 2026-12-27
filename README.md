@@ -19,11 +19,11 @@ It also comes with a new Artemis plugin, rewritten for the [PSL1GHT](https://git
  - **Cheat restore:** turning a cheat `OFF` while attached puts the game's own values back.
  - **Cheat files in game:** besides the codes picked in the GUI, the menu can load any of the
    cheat files for the running game.
- - **Trophies:** a Trophies screen lists the running game's trophies and their state, and can
+ - **Trophies:** a Trophies tab in the menu lists the running game's trophies and their state, and can
    unlock a trophy. A small agent (`artemis_trophy.sprx`) is loaded into the game for this.
  - **Settings:** the GUI's options are saved as save data, so each PS3 user keeps their own.
 
-See [the menu notes](ArtemisPS3-PRX/MENU.md) for details on the menu and the Trophies screen.
+See [the menu notes](ArtemisPS3-PRX/MENU.md) for details on the menu and its Trophies tab.
 
 Download
 ----------

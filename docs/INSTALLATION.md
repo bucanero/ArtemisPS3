@@ -38,10 +38,10 @@ Using Artemis
 
 Trophies
 -----
-*	With a game running, pick **Trophy Unlocker** in the **Artemis** folder of the XMB's Game column, or open the Artemis menu and select **Trophies**
+*	With a game running, pick **Trophy Unlocker** in the **Artemis** folder of the XMB's Game column, or open the Artemis menu, switch to the **Trophies** tab with **L1**/**R1** and press **X** to load them
 *	The screen lists the game's trophies with their grade; unlocked trophies have a star, locked ones are dimmed
 *	Select a locked trophy and press **X**, then **X** again to confirm: the system shows its own trophy pop-up
-*	**Triangle** shows the selected trophy's description, **O** goes back
+*	**Triangle** shows the selected trophy's description, **O** closes the menu
 *	The platinum trophy can't be selected: the system awards it with the last trophy
 *	An unlocked trophy can't be locked again from the game
 
