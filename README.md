@@ -30,6 +30,8 @@ Download
 ----------
 Get a `.pkg` installer for the [latest version here][artemis_latest].
 
+See the [changelog](./CHANGELOG.md) for what is new in each version.
+
 How To Use
 ----------
 Please refer to the [Installation](./docs/INSTALLATION.md) file for installation and use instructions.
