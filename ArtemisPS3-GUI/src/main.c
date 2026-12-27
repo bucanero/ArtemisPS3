@@ -95,8 +95,6 @@ padData padB[MAX_PADS];
 void music_callback(int index, int sel);
 void sort_callback(int index, int sel);
 void ani_callback(int index, int sel);
-void horm_callback(int index, int sel);
-void verm_callback(int index, int sel);
 void update_callback(int index, int sel);
 void plugin_callback(int index, int sel);
 void legacy_callback(int index, int sel);
@@ -123,7 +121,7 @@ void clearcache_callback(int index, int sel);
 
 // Indexes in menu_options_options (the order of the Options menu)
 enum {
-    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_UPDATE_CHECK, OPT_MARGIN_H, OPT_MARGIN_V,
+    OPT_MUSIC, OPT_SORT, OPT_ANIMATIONS, OPT_UPDATE_CHECK,
     OPT_UPDATE_CHEATS, OPT_CLEAR_CACHE, OPT_PLUGIN, OPT_LEGACY_KEYS,
 };
 
@@ -132,8 +130,6 @@ const option menu_options_options[] = {
 	{ .name = "Sort Cheats", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = sort_callback },
 	{ .name = "Menu Animations", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = ani_callback },
 	{ .name = "Version Update Check", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = vercheck_callback },
-	{ .name = "Horizontal Margin", .options = NULL, .type = ARTEMIS_OPTION_INC, .callback = horm_callback },
-	{ .name = "Vertical Margin", .options = NULL, .type = ARTEMIS_OPTION_INC, .callback = verm_callback },
 	{ .name = "Update Local Cheats", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = update_callback },
 	{ .name = "Clear Local Cache", .options = NULL, .type = ARTEMIS_OPTION_CALL, .callback = clearcache_callback },
 	{ .name = "Use Artemis Cheat Plugin", .options = NULL, .type = ARTEMIS_OPTION_BOOL, .callback = plugin_callback },
@@ -143,8 +139,6 @@ const option menu_options_options[] = {
 
 int doSort = 1;
 int doAni = 1;
-int marginHorizontal = 0;
-int marginVertical = 0;
 
 int menu_options_maxopt = 0;
 int * menu_options_maxsel;
@@ -422,12 +416,10 @@ static void LoadOptions(void)
     menu_options_selections[OPT_SORT] = s.sort ? 1 : 0;
     menu_options_selections[OPT_ANIMATIONS] = s.animations ? 1 : 0;
     menu_options_selections[OPT_UPDATE_CHECK] = s.update_check ? 1 : 0;
-    menu_options_selections[OPT_MARGIN_H] = s.margin_h <= 100 ? s.margin_h : 0;
-    menu_options_selections[OPT_MARGIN_V] = s.margin_v <= 100 ? s.margin_v : 0;
     menu_options_selections[OPT_PLUGIN] = s.plugin_off ? 1 : 0;
     menu_options_selections[OPT_LEGACY_KEYS] = s.legacy_keys ? 0 : 1;
-    LOG("settings: music %d sort %d ani %d update %d margins %d/%d plugin off %d legacy keys %d",
-        s.music, s.sort, s.animations, s.update_check, s.margin_h, s.margin_v, s.plugin_off, s.legacy_keys);
+    LOG("settings: music %d sort %d ani %d update %d plugin off %d legacy keys %d",
+        s.music, s.sort, s.animations, s.update_check, s.plugin_off, s.legacy_keys);
 }
 
 static void SaveOptions(void)
@@ -439,8 +431,6 @@ static void SaveOptions(void)
     s.sort = menu_options_selections[OPT_SORT];
     s.animations = menu_options_selections[OPT_ANIMATIONS];
     s.update_check = menu_options_selections[OPT_UPDATE_CHECK];
-    s.margin_h = menu_options_selections[OPT_MARGIN_H];
-    s.margin_v = menu_options_selections[OPT_MARGIN_V];
     s.plugin_off = menu_options_selections[OPT_PLUGIN];
     s.legacy_keys = menu_options_selections[OPT_LEGACY_KEYS] == 0;
     if (settings_save(&s) != 0)
@@ -998,26 +988,6 @@ void legacy_callback(int index, int sel)
     menu_options_selections[index] = sel ? 1 : 0;
     if (sel)
         unlink_secure(LEGACY_KEYS_PATH);    // off: at once (on: written with art.txt)
-}
-
-void horm_callback(int index, int sel)
-{
-	if (sel < 0)
-		sel = 0;
-	if (sel > 100)
-		sel = 100;
-	marginHorizontal = sel;
-	menu_options_selections[index] = sel;
-}
-
-void verm_callback(int index, int sel)
-{
-	if (sel < 0)
-		sel = 0;
-	if (sel > 100)
-		sel = 100;
-	marginVertical = sel;
-	menu_options_selections[index] = sel;
 }
 
 void _unzip_cheat_db(void)
@@ -1842,6 +1812,10 @@ s32 main(s32 argc, const char* argv[])
 	http_init();
 
     tiny3d_Init(1024*1024);
+    // use the full screen (tiny3d leaves a border by default)
+    tiny3d_UserViewport(1, 0, 0, // 2D position
+        (float) (Video_Resolution.width / 848.0f),  (float) (Video_Resolution.height / 512.0f),   // 2D scale
+        (float) (Video_Resolution.width / 1920.0f), (float) (Video_Resolution.height / 1080.0f)); // 3D scale
 
     ioPadInit(7);
     
@@ -1943,7 +1917,13 @@ s32 main(s32 argc, const char* argv[])
             TINY3D_BLEND_FUNC_SRC_ALPHA_ONE_MINUS_SRC_ALPHA | TINY3D_BLEND_FUNC_SRC_RGB_ONE_MINUS_SRC_ALPHA,
             TINY3D_BLEND_RGB_FUNC_ADD | TINY3D_BLEND_ALPHA_FUNC_ADD);
                     
+        int drawn_menu = menu_id;
         drawScene();
+
+        // Switched to another menu: nothing was drawn after its animation, so
+        // start a new frame instead of showing this one
+        if (menu_id != drawn_menu)
+            continue;
         
         //Draw help
         if (menu_pad_help[menu_id])

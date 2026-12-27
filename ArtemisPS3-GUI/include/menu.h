@@ -74,8 +74,6 @@ extern const option menu_options_options[];
 
 extern int doSort;
 extern int doAni;
-extern int marginHorizontal;
-extern int marginVertical;
 
 extern int menu_options_maxopt;
 extern int * menu_options_maxsel;

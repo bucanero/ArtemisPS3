@@ -26,11 +26,9 @@ typedef struct
     uint8_t  sort;              // 0 on, 1 off
     uint8_t  animations;        // 0 on, 1 off
     uint8_t  update_check;      // 0 on, 1 off
-    uint8_t  margin_h;          // 0..100
-    uint8_t  margin_v;          // 0..100
     uint8_t  plugin_off;        // 0: use the Artemis plugin, 1: don't (cheats run by webMAN MOD)
     uint8_t  legacy_keys;       // 1: hold START/SELECT in game to attach/detach, 0: off (note: not 0 = on)
-    uint8_t  reserved[20];
+    uint8_t  reserved[18];
 } artemis_settings_t;
 
 // Reads the current user's settings into s.  Returns 0, or -1 if there are
