@@ -11,7 +11,8 @@
  *  - while attached, constant-write codes are applied again and again;
  *  - it stops working when /dev_hdd0/tmp/turnoff is gone (shutting down).
  *
- * New: the menu (menu.h), opened with L1+R1 in the XMB or the in-game XMB.
+ * New: the menu (menu.h), opened from the Artemis folder in the XMB's Game
+ * column (xmbitems.h) or with L1+R1, in the XMB or the in-game XMB.
  * It lists the cheats with their state, OFF / ON / CONST, which can be
  * changed one by one, and attaches or detaches.  START/SELECT (attach,
  * detach in game) are only used when the menu can't be shown (no XMB
@@ -48,6 +49,7 @@
 #include "cheats.h"
 #include "menu.h"
 #include "xmbui.h"
+#include "xmbitems.h"
 #include "trophies.h"
 
 SYS_MODULE_INFO(ART, 0, 1, 0);
@@ -245,6 +247,7 @@ static void attach(int fresh)
 	u32 pid = vshmain_get_game_process_id();
 
 	if (!pid) {
+		plog("attach: no game running\n");
 		warn(NOTIFY_TITLE "No game running");
 		return;
 	}
@@ -591,14 +594,36 @@ static int read_pad(u32 *buttons)
 }
 #endif
 
+static void open_menu(int page, int from_xmb)
+{
+	if (!attached_pid && source < 0)
+		load_cheats();                  /* what the GUI wrote last (unless a file was picked) */
+	if (menu_open(page, from_xmb) != 0)
+		warn(NOTIFY_TITLE "The menu can't be shown");
+}
+
+/* An item of the Artemis folder was pressed in the XMB. */
+static void handle_item(int item)
+{
+	plog("XMB item %d\n", item);
+	switch (item) {
+	case XMBITEM_CHEATS:
+		open_menu(MENU_CHEATS, 1);
+		break;
+	case XMBITEM_TROPHIES:
+		open_menu(MENU_TROPHIES, 1);
+		break;
+	case XMBITEM_ABOUT:
+		notify(NOTIFY_TITLE VERSION);
+		break;
+	}
+}
+
 /* One pad report while the menu is closed: pressed = buttons that went down. */
 static void handle_pad(u32 pressed, u32 held, u32 pid)
 {
 	if (have_menu && (held & (PAD_L1 | PAD_R1)) == (PAD_L1 | PAD_R1) && (pressed & (PAD_L1 | PAD_R1))) {
-		if (!attached_pid && source < 0)
-			load_cheats();          /* what the GUI wrote last (unless a file was picked) */
-		if (menu_open() != 0)
-			warn(NOTIFY_TITLE "The menu can't be shown");
+		open_menu(MENU_CHEATS, 0);
 	} else if (!have_menu && (pressed & PAD_START) && pid && !attached_pid) {
 		attach(1);
 	} else if (!have_menu && (pressed & PAD_SELECT) && attached_pid) {
@@ -640,6 +665,7 @@ static void run(vsh_plugin_thread *t)
 	trophies_init(plog, trophy_notify);
 	have_menu = xmbui_init(log_line) == 0 && menu_init(&menu_ops) == 0;
 	plog("menu %s\n", have_menu ? "available" : "NOT available (XMB widgets not found)");
+	xmbitems_init(log_line);
 #ifdef ART_MENU_AUTO
 	u64 auto_start = now_ms();
 	int auto_notes = 0;
@@ -694,6 +720,16 @@ static void run(vsh_plugin_thread *t)
 			}
 		}
 
+		/* the Artemis folder in the XMB */
+		if (have_menu) {
+			int item;
+
+			xmbitems_poll(ms, menu_is_open());
+			item = xmbitems_pressed();
+			if (item >= 0 && !menu_is_open())
+				handle_item(item);
+		}
+
 		if (menu_is_open()) {
 			/* paf sends the menu its key events: don't read the pad, the
 			   reports would be taken away from paf */
@@ -740,6 +776,8 @@ static void run(vsh_plugin_thread *t)
 		sysUsleep((menu_is_open() ? MENU_TICK_MS : TICK_MS) * 1000);
 	}
 	menu_close();
+	if (have_menu)
+		xmbitems_remove();
 	detach("plugin stopped");
 	cheats_free();
 	plog("stopped\n");
