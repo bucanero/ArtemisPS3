@@ -271,6 +271,10 @@ back when it stops.
   anything (paf::View::GetInterface, `CAT0`). The plugin has that import slot,
   and so gets to explore_plugin's file calls in time to add its folder to
   `category_game.xml` as it is read.
+- The column's file depends on the console type: `category_game.xml` on retail
+  consoles, `category_game_tool2.xml` on debug ones and on CFW in DEX mode
+  (which also reads parts of the first). Both get the folder. The log has the
+  one in use: `column category_game.xml#root`.
 - The items are `module-action` items for `explore_plugin` itself; the plugin
   has the entry of its `ACT0` interface that runs them, and handles
   `artemis:...` actions.
