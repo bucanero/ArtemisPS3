@@ -223,7 +223,7 @@ const char * menu_pad_help[] = { NULL,																//Main
 								"\x13 Back",														//About
 								"\x10 Select    \x13 Back",											//Options
 								"\x10 Enable    \x11 Toggle Mode    \x12 View Code    \x13 Back",	//Select Cheats
-								"\x13 Back",														//View Cheat
+								"\x10 Edit Line    \x12 Rename    \x13 Back",									//View Cheat
 								"\x10 Select    \x13 Back"											//Cheat Option
 								};
 
@@ -406,6 +406,168 @@ void LoadGames(void)
 	LOG("Detected %d titles", user_installed_titleids_count);
 
 	stop_loading_screen();
+}
+
+/*
+ * Editing a line or the name in the Cheat View.
+ */
+
+// Adds a list, not read yet, at position pos of the user or online list.  The
+// array is longer than its count while it's filtered.
+static int InsertGame(struct game_entry ** list, int * count, int * filter_count, int pos, const char * path)
+{
+    int total = *filter_count ? *filter_count : *count;
+    struct game_entry * grown = (struct game_entry *)realloc(*list, sizeof(struct game_entry) * (total + 1));
+
+    if (!grown)
+        return 0;
+    *list = grown;
+    memmove(&grown[pos + 1], &grown[pos], sizeof(struct game_entry) * (total - pos));
+    memset(&grown[pos], 0, sizeof(struct game_entry));
+    SetGamePath(&grown[pos], path);
+    (*count)++;
+    if (*filter_count)
+        (*filter_count)++;
+    return 1;
+}
+
+// The first edit of a list made a copy (dest).  The game on the screen, with
+// its enabled cheats, is now that copy; the original is listed before it.
+static void SwitchToEditedList(int menu, const char * dest)
+{
+    struct game_entry ** list = (menu == 2) ? &online_game_list : &user_game_list;
+    int * count = (menu == 2) ? &online_game_count : &user_game_count;
+    int * filter_count = (menu == 2) ? &filter_online_count : &filter_user_count;
+    int sel = menu_old_sel[menu], i;
+
+    if (InsertGame(list, count, filter_count, sel, (*list)[sel].path))
+        sel++;
+    SetGamePath(&(*list)[sel], dest);
+    selected_entry = (*list)[sel];
+    menu_old_sel[menu] = sel;
+
+    // from the online list: it's a new local file
+    if (menu == 2 && user_game_list)
+    {
+        for (i = 0; i < user_game_count && strcasecmp(user_game_list[i].name, selected_entry.name) <= 0; i++)
+            ;
+        InsertGame(&user_game_list, &user_game_count, &filter_user_count, i, dest);
+    }
+    WriteCheatsIndex();         // for the plugin
+}
+
+// The files a change reads (path) and writes (dest), 256 bytes each.  Returns
+// 0, after telling why, if the list can't be changed.
+static int GetEditPaths(char * path, char * dest)
+{
+    // a list from the online cache has only its file name
+    snprintf(path, 256, "%s%s", selected_entry.path[0] == '/' ? "" : ONLINE_LOCAL_CACHE, selected_entry.path);
+    if (isOwnList(path))
+    {
+        snprintf(dest, 256, "%s", path);
+        return 1;
+    }
+    EditedListPath(path, dest, 256);
+    if (strlen(dest) >= 256 - 5)
+    {
+        show_dialog(0, "This cheat list can't be edited: its name is too long.");
+        return 0;
+    }
+    if (file_exists(dest) == SUCCESS)
+    {
+        show_dialog(0, "You already have an edited copy of this cheat list.\n\nMake your changes there: it's in Cheats, with \"(edited)\" in its name.");
+        return 0;
+    }
+    return 1;
+}
+
+// After trying to save a change
+static void EndEdit(int saved, const char * path, const char * dest)
+{
+    if (!saved)
+    {
+        show_dialog(0, "The change couldn't be saved.");
+        return;
+    }
+    if (strcmp(path, dest) != 0)
+        SwitchToEditedList(last_menu_id[5], dest);          // the user or the online list
+    selected_centry = selected_entry.codes[menu_old_sel[5]];
+}
+
+static void RenameCode(void)
+{
+    struct code_entry * code = &selected_entry.codes[menu_old_sel[5]];
+    char text[OSK_TEXT_MAX], path[256], dest[256];
+    char * name = text, * c;
+    int ret;
+
+    if (!code->name || strlen(code->name) >= sizeof(text))
+    {
+        show_dialog(0, "This cheat can't be renamed: its name is missing or too long.");
+        return;
+    }
+    if (!GetEditPaths(path, dest))
+        return;
+
+    strcpy(text, code->name);
+    ret = osk_edit_text("Name of the cheat", text, sizeof(text), 1);
+    if (ret == OSK_TEXT_CANCELED)
+        return;
+
+    for (c = text + strlen(text); c > text && c[-1] == ' '; c--)
+        c[-1] = 0;
+    while (*name == ' ')
+        name++;
+    if (ret == OSK_TEXT_OK && strcmp(name, code->name) == 0)
+        return;
+    if (ret != OSK_TEXT_OK || !isCodeNameValid(name))
+    {
+        show_dialog(0, "That name can't be used, so nothing was changed.\n\nIt can't be empty, or have the characters # { }");
+        return;
+    }
+    EndEdit(SaveCodeName(path, dest, code, name), path, dest);
+}
+
+static void EditCodeLine(int line)
+{
+    struct code_entry * code = &selected_entry.codes[menu_old_sel[5]];
+    char old[OSK_TEXT_MAX], text[OSK_TEXT_MAX], path[256], dest[256];
+    char * c;
+    int ret;
+
+    if (!GetCodeLine(code->codes, line, old, sizeof(old)) || !isCodeLineEditable(old))
+    {
+        show_dialog(0, "This line can't be edited.\n\nOnly code lines can: type, address and value, up to 511 characters.");
+        return;
+    }
+
+    if (!GetEditPaths(path, dest))
+        return;
+
+    strcpy(text, old);
+    ret = osk_edit_text("Edit the code line (hexadecimal)", text, sizeof(text), 0);
+    if (ret == OSK_TEXT_CANCELED)
+        return;
+
+    // no spaces at the end, and hex digits in capitals (Z marks an option)
+    for (c = text + strlen(text); c > text && c[-1] == ' '; c--)
+        c[-1] = 0;
+    if (text[0] != '1')
+        for (c = text; *c; c++)
+            *c = toupper((unsigned char)*c);
+    if (ret == OSK_TEXT_OK && strcmp(text, old) == 0)
+        return;
+
+    if (ret != OSK_TEXT_OK || !isCodeLineEditable(text))
+    {
+        show_dialog(0, "That isn't a valid code line, so nothing was changed.\n\nIt needs a type, an address and a value, with a space between them.");
+        return;
+    }
+    if (!isValueLengthEqual(old, text) &&
+        !show_dialog(1, "The new value has a different length, so the cheat will write a different number of bytes.\n\nSave it anyway?"))
+        return;
+
+    EndEdit(SaveCodeLine(path, dest, code, line, text), path, dest);
 }
 
 /*
@@ -1844,6 +2006,14 @@ void drawScene(void)
                 {
                     SetMenu(last_menu_id[6]);
                     return;
+                }
+                else if (paddata[0].BTN_CROSS)
+                {
+                    EditCodeLine(menu_sel);
+                }
+                else if (paddata[0].BTN_TRIANGLE)
+                {
+                    RenameCode();
                 }
             }
             

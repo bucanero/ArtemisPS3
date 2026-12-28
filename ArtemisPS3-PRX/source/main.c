@@ -13,7 +13,8 @@
  *
  * New: the menu (menu.h), opened from the Artemis folder in the XMB's Game
  * column (xmbitems.h) or with L1+R1, in the XMB or the in-game XMB.
- * Its tabs (L1/R1) are the cheats, the game's trophies and the version.  The
+ * Its tabs (L1/R1) are the cheats, the cheat finder (finder.h), the game's
+ * trophies and the version.  The
  * first lists the cheats with their state, OFF / ON / CONST, which can be
  * changed one by one, and attaches or detaches.  Holding START (attach) or
  * SELECT (detach) in game, as in the original, only works if the GUI's
@@ -55,6 +56,7 @@
 #include "utf8.h"
 #include "xmbitems.h"
 #include "trophies.h"
+#include "finder.h"
 
 SYS_MODULE_INFO(ART, 0, 1, 0);
 SYS_MODULE_START(art_start);
@@ -176,15 +178,15 @@ static int game_write(void *user, uint64_t addr, const void *buf, uint32_t size)
 }
 
 /* Which memory calls this console has: DEX's, CCAPI's, or Cobra/Mamba's. */
-static void pick_memory_api(void)
+static void pick_memory_api(u32 pid)
 {
 	char elf[4] = { 0 };
 
-	use_dex = dex_get_process_mem(attached_pid, 0x10000, elf, 4) != LV2_ENOSYS && !memcmp(elf, "\x7f" "ELF", 4);
+	use_dex = dex_get_process_mem(pid, 0x10000, elf, 4) != LV2_ENOSYS && !memcmp(elf, "\x7f" "ELF", 4);
 	use_ccapi = 0;
 	if (!use_dex) {
 		memset(elf, 0, sizeof(elf));
-		use_ccapi = ccapi_get_process_mem(attached_pid, 0x10000, elf, 4) != LV2_ENOSYS &&
+		use_ccapi = ccapi_get_process_mem(pid, 0x10000, elf, 4) != LV2_ENOSYS &&
 			    !memcmp(elf, "\x7f" "ELF", 4);
 	}
 	plog("memory calls: %s\n", use_dex ? "DEX" : use_ccapi ? "CCAPI" : "Cobra/Mamba");
@@ -264,7 +266,7 @@ static void attach(int fresh)
 		return;
 	}
 	attached_pid = pid;
-	pick_memory_api();
+	pick_memory_api(pid);
 	apply_all();
 	plog("attached to 0x%08x\n", (unsigned)pid);
 	notify(NOTIFY_TITLE "Attached and Wrote");
@@ -348,7 +350,7 @@ static const char *game_label(void)
    each title ID in each file's name. */
 
 #define CHEATS_INDEX    "/dev_hdd0/game/ARTPS3001/USRDIR/cheats.idx"
-#define FILES_MAX       8               /* more for one game: use the GUI */
+#define FILES_MAX       16              /* more for one game: use the GUI */
 #define FILE_PATH_MAX   256
 
 static struct {
@@ -481,6 +483,69 @@ static int menu_load(int i)
 
 static int menu_source(void) { return source; }
 
+/* ------------------------------------------------------------------------- */
+/* The cheat finder (finder.h) */
+
+#define USERLIST_USB    "/dev_usb000/USERLIST"  /* where the GUI looks for cheat files: here if it exists, */
+#define USERLIST_HDD    "/dev_hdd0/game/ARTPS3001/USRDIR/USERLIST"      /* else here */
+
+static int finder_read(uint32_t pid, uint32_t addr, void *buf, uint32_t size)
+{
+	return get_process_mem(pid, addr, buf, size, use_dex, use_ccapi);
+}
+
+static int finder_write(uint32_t pid, uint32_t addr, const void *buf, uint32_t size)
+{
+	return set_process_mem(pid, addr, (char *)buf, size, use_dex, use_ccapi);
+}
+
+static uint64_t finder_now(void) { return sysGetSystemTime(); }
+
+static const finder_io_t finder_io = {
+	.read = finder_read,
+	.write = finder_write,
+	.now_us = finder_now,
+	.log = plog,
+	.tmp = "/dev_hdd0/tmp/artemis_find",
+};
+
+static int menu_find(u32 value, int width)
+{
+	u32 pid = vshmain_get_game_process_id();
+
+	if (!pid)
+		return -1;
+	if (finder_count() < 0)
+		pick_memory_api(pid);
+	return finder_search(pid, value, width);
+}
+
+/* Match i as a cheat in the game's own file, which the GUI's index gets too. */
+static int menu_find_save(int i, u32 value)
+{
+	char path[FILE_PATH_MAX], line[FILE_PATH_MAX + 16];
+	int k, n, known = 0;
+	u64 done = 0;
+	s32 fd;
+
+	if (!vshmain_get_game_process_id() || !*game_label())
+		return -1;
+	menu_files();
+	sysLv2FsMkdir(USERLIST_HDD, 0777);
+	finder_file(path, sizeof(path), file_exists(USERLIST_USB) ? USERLIST_USB "/" : USERLIST_HDD "/", game.id, game.name);
+	if (finder_save(i, value, path) != 0)
+		return -1;
+	for (k = 0; k < files.count; k++)
+		known |= strcmp(files.path[k], path) == 0;
+	if (!known && sysLv2FsOpen(CHEATS_INDEX, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_APPEND, &fd, 0666, NULL, 0) == 0) {
+		n = snprintf(line, sizeof(line), "%s %s\n", game.id, path);
+		sysLv2FsWrite(fd, line, n, &done);
+		sysLv2FsClose(fd);
+		files.pid = 0;                  /* look them up again: it's the last one */
+	}
+	return 0;
+}
+
 static const char *menu_status(void)
 {
 	int n = cheats_count();
@@ -533,6 +598,8 @@ static const menu_ops_t menu_ops = {
 	.file_label = menu_file_label,
 	.load = menu_load,
 	.source = menu_source,
+	.find = menu_find,
+	.find_save = menu_find_save,
 	.trophies_open = menu_trophies_open,
 	.trophies = trophies_data,
 	.trophies_status = trophies_status,
@@ -619,6 +686,9 @@ static void handle_item(int item)
 	switch (item) {
 	case XMBITEM_CHEATS:
 		open_menu(MENU_CHEATS, 1);
+		break;
+	case XMBITEM_FINDER:
+		open_menu(MENU_FINDER, 1);
 		break;
 	case XMBITEM_TROPHIES:
 		open_menu(MENU_TROPHIES, 1);
@@ -734,6 +804,7 @@ static void run(vsh_plugin_thread *t)
 	engine.read = game_read;
 	engine.write = game_write;
 	trophies_init(plog, trophy_notify);
+	finder_init(&finder_io);
 	have_menu = xmbui_init(log_line) == 0 && menu_init(&menu_ops) == 0;
 	plog("menu %s\n", have_menu ? "available" : "NOT available (XMB widgets not found)");
 	xmbitems_init(log_line);
@@ -768,6 +839,7 @@ static void run(vsh_plugin_thread *t)
 		if (pid != last_pid) {
 			detach(pid ? "new game" : "game exited");
 			trophies_forget();
+			finder_reset();
 			cheats_drop_backups();  /* they were that game's bytes */
 			if (source >= 0) {
 				source = -1;    /* that game's file: back to the GUI's list */
@@ -789,6 +861,7 @@ static void run(vsh_plugin_thread *t)
 			last_turnoff = ms;
 			if (!file_exists(TURNOFF_PATH)) {
 				menu_close();
+				finder_reset();
 				detach("shutting down");
 			}
 		}
@@ -845,6 +918,7 @@ static void run(vsh_plugin_thread *t)
 			last_const = ms;
 			apply_constant();
 		}
+		finder_work();                          /* the next part of a search */
 		menu_refresh();                         /* status changes (attach, game exit) */
 		if (menu_is_open())
 			trophies_work();                /* after drawing: "Starting the trophy agent" shows first */
@@ -853,6 +927,7 @@ static void run(vsh_plugin_thread *t)
 	menu_close();
 	if (have_menu)
 		xmbitems_remove();
+	finder_reset();
 	detach("plugin stopped");
 	cheats_free();
 	plog("stopped\n");

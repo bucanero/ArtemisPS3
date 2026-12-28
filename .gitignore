@@ -62,6 +62,7 @@ ArtemisPS3-PRX/tests/cheats_test
 ArtemisPS3-PRX/tests/backup_test
 ArtemisPS3-PRX/tests/tropconf_test
 ArtemisPS3-PRX/tests/utf8_test
+ArtemisPS3-PRX/tests/finder_test
 ArtemisPS3-PRX/tests/*.dSYM/
 ArtemisPS3-PRX/tests/ncl_diff
 ArtemisPS3-PRX/out/

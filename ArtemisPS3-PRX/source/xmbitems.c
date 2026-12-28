@@ -4,7 +4,10 @@
  * xmbitems: the Artemis folder in the XMB's Game column (xmbitems.h).
  *
  * explore_plugin (the XMB's columns) reads each column from an XML file in
- * dev_flash.  Only data in the XMB's memory is changed, no code and no files:
+ * dev_flash.  The Game column's depends on the console type: category_game.xml
+ * or, on debug consoles (and CFW in DEX mode), category_game_tool2.xml, which
+ * also uses parts of the first.  Only data in the XMB's memory is changed, no
+ * code and no files:
  *   - in xmb_plugin, which starts the columns: its import slot for
  *     paf::View::GetInterface.  It asks explore_plugin for its columns before
  *     they read anything: that is when we attach;
@@ -105,11 +108,14 @@ static const struct {
 	[XMBITEM_CHEATS] = { "cheats", "Cheats", "Open the cheats menu",
 		/* controller and wrench: Settings, Game Settings */
 		{ SPARE_NAME, "tex_game", "tex_game" } },
+	[XMBITEM_FINDER] = { "finder", "Cheat Finder", "Find new cheats in the running game",
+		/* magnifying glass: Network, Internet Search */
+		{ "WNT_XmbItemInetSearch", "tex_kensaku", "tex_game" } },
 	[XMBITEM_TROPHIES] = { "trophies", "Trophy Unlocker", "The running game's trophies",
 		{ "WNT_XmbItemTrophy", "item_tex_trophy", "item_tex_ps3logo" } },
 	[XMBITEM_ABOUT] = { "about", "About", "The plugin's version",
-		/* magnifying glass: Network, Internet Search */
-		{ "WNT_XmbItemInetSearch", "tex_kensaku", "tex_manual" } },
+		/* Network, Online Instruction Manuals */
+		{ "WNT_XmbItemOnlineManual", "tex_manual", "tex_manual" } },
 };
 #define ITEMS ((int)(sizeof(items) / sizeof(items[0])))
 
@@ -198,10 +204,12 @@ static char *edit_xml(const char *in, u32 size, u32 *out_size)
 	char *out, *o;
 	u32 roots = 0;
 
-	if (!end)
-		return NULL;
 	for (q = in; (q = strstr(q, "<View id=\"root")); q++)
 		roots++;
+	if (!end || !roots) {
+		ulog("xmbitems: unknown column file: %u roots, %s end\n", roots, end ? "an" : "no");
+		return NULL;
+	}
 	out = malloc(size + roots * sizeof(item_query) + VIEW_MAX + 1);
 	if (!out)
 		return NULL;
@@ -249,19 +257,27 @@ static memfile_t *file_of(s32 fd)
 	return NULL;
 }
 
-static volatile int served_real;        /* the column's own file had our items */
+/* The column's files, by console type: what follows "category". */
+static const char *const file_ends[] = { "_" COLUMN ".xml", "_" COLUMN "_tool2.xml" };
+#define FILE_ENDS ((int)(sizeof(file_ends) / sizeof(file_ends[0])))
 
-/* The column's file, by its own name or by ours (".../inject01_game.xml"):
- * its real path.  0 for other paths. */
-static int real_path(const char *path, char *real, u32 max)
+static volatile int served_real[FILE_ENDS];     /* read by its own name, with our items */
+
+/* One of the column's files, by its own name or by ours
+ * (".../inject01_game.xml"): its real path, and which.  0 for other paths. */
+static int real_path(const char *path, char *real, u32 max, int *which)
 {
+	int i;
 	const char *name = path ? strrchr(path, '/') : NULL;
 
 	if (!name || strlen(path) >= max || strlen(name + 1) <= NAME_LEN ||
-	    strcmp(name + 1 + NAME_LEN, "_" COLUMN ".xml") != 0 ||
 	    (strncmp(name + 1, REAL_NAME, NAME_LEN) != 0 &&
 	     strncmp(name + 1, VIRTUAL_NAME, sizeof(VIRTUAL_NAME) - 1) != 0))
 		return 0;
+	for (i = 0; strcmp(name + 1 + NAME_LEN, file_ends[i]) != 0; )
+		if (++i == FILE_ENDS)
+			return 0;
+	*which = i;
 	strcpy(real, path);
 	memcpy(real + (name + 1 - path), REAL_NAME, NAME_LEN);
 	return 1;
@@ -294,8 +310,9 @@ static s32 my_stat(const char *path, sysFSStat *st)
 	char real[256], *out;
 	u32 size;
 	s32 ret;
+	int which;
 
-	if (!real_path(path, real, sizeof(real)))
+	if (!real_path(path, real, sizeof(real), &which))
 		return (s32)CALL(h_stat.original, path, st);
 	ret = (s32)CALL(h_stat.original, real, st);
 	if (ret == 0 && (out = edited_copy(real, &size)) != NULL) {
@@ -310,9 +327,9 @@ static s32 my_open(const char *path, s32 flags, s32 *fd, const void *arg, u64 ar
 	char real[256], *out;
 	u32 size = 0;
 	s32 ret;
-	int i;
+	int i, which;
 
-	if (!real_path(path, real, sizeof(real)))
+	if (!real_path(path, real, sizeof(real), &which))
 		return (s32)CALL(h_open.original, path, (s64)flags, fd, arg, argsize);
 	ret = (s32)CALL(h_open.original, real, (s64)flags, fd, arg, argsize);
 	if (ret != 0)
@@ -327,7 +344,7 @@ static s32 my_open(const char *path, s32 flags, s32 *fd, const void *arg, u64 ar
 			__sync_synchronize();
 			files[i].used = 2;
 			if (strcmp(path, real) == 0)
-				served_real = 1;
+				served_real[which] = 1;
 			ulog("xmbitems: served %s, %u bytes\n", path, size);
 			return 0;
 		}
@@ -464,6 +481,12 @@ static int find_column(void)
 	return -1;
 }
 
+/* The URL the column comes from on this console. */
+static const char *column_url(void)
+{
+	return (const char *)(u64)((entry_t *)(u64)rd32(column + COLUMN_CURRENT))->url;
+}
+
 static void start_columns(void)
 {
 	u32 cat0 = interface_of(explore_view, CAT0);
@@ -568,7 +591,7 @@ static void attach_files(u32 view)
 	if (module_find("explore_plugin_module", &explore) != 0)
 		return;
 	explore_view = view;
-	served_real = 0;
+	memset((void *)served_real, 0, sizeof(served_real));
 	normal_xmb = is_normal();
 	spare_entry = 0;
 	if (normal_xmb)
@@ -647,7 +670,9 @@ void xmbitems_init(xmbui_log_fn log)
 
 void xmbitems_poll(u64 now_ms, int menu_open)
 {
+	const char *url;
 	u32 act0;
+	int i, served = 0;
 
 	if (now_ms - last_poll < POLL_MS)
 		return;
@@ -680,14 +705,17 @@ void xmbitems_poll(u64 now_ms, int menu_open)
 	state = READY;
 	if (normal_xmb && !spare_entry)
 		ulog("xmbitems: no theme icon for Cheats\n");
-	ulog("xmbitems: %s XMB, explore_plugin 0x%08x, actions %s, items %s\n",
+	/* was the file this column comes from read with our items? */
+	url = find_column() == 0 ? column_url() : NULL;
+	for (i = 0; i < FILE_ENDS; i++)
+		if (served_real[i] && (!url || strncmp(url + sizeof(URL_PREFIX) - 1 + NAME_LEN,
+						       file_ends[i], strlen(file_ends[i])) == 0))
+			served = 1;
+	ulog("xmbitems: %s XMB, explore_plugin 0x%08x, actions %s, column %s, items %s\n",
 	     normal_xmb ? "normal" : "in-game", explore.id, h_action.slot ? "ok" : "NOT found",
-	     served_real ? "in the first read" : "not in the first read");
-	if (served_real || !h_action.slot || !normal_xmb)
-		return;
-	if (find_column() != 0) {
-		column = 0;
-		ulog("xmbitems: the Game column wasn't found\n");
+	     url ? url + sizeof(URL_PREFIX) - 1 : "not found", served ? "in the first read" : "not in the first read");
+	if (served || !h_action.slot || !normal_xmb || !url) {
+		column = 0;             /* its list stays as it is */
 		return;
 	}
 	ulog("xmbitems: reading the Game column again: %d\n", xmbui_run(ui_show_items, NULL));

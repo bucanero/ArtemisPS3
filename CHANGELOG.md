@@ -9,17 +9,19 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
 ### Added
 
 * New Artemis plugin, rewritten for the open source [PSL1GHT](https://github.com/ps3dev/PSL1GHT) SDK
-  - **Artemis** folder in the XMB's Game column, also in game (PS button): `Cheats`, `Trophy Unlocker` and `About`
-  - Cheat menu drawn with the XMB's own widgets, with Cheats, Trophies and About tabs. It can also be opened with `L1 + R1` in the XMB
+  - **Artemis** folder in the XMB's Game column, also in game (PS button): `Cheats`, `Cheat Finder`, `Trophy Unlocker` and `About`
+  - Cheat menu drawn with the XMB's own widgets, with Cheats, Finder, Trophies and About tabs. It can also be opened with `L1 + R1` in the XMB
   - Attach to the game or detach from it, and switch each cheat between `OFF`, `ON` (written once) and `CONST` (written every 100 ms)
   - Turning a cheat `OFF` while attached restores the game's own values
   - Load any of the cheat files for the running game, without going back to the app
+  - Find new cheats: search the running game's memory for a number, narrow it down, change it and save it as a cheat
   - List the running game's trophies, and unlock them
   - The Joker Select codes (code type 5) work without a separate plugin
 * GUI themes: change the images and the text color of the app (see [GUI themes](./docs/THEMES.md))
   - New `Theme` option, applied at once
   - Includes a `dark` theme
 * UTF-8 support in game names and cheat codes, with Japanese, Chinese and other characters (#73)
+* Rename a cheat or edit its code lines in the app, for example to change its value. The changes are saved in a copy of the cheat list
 * New `Enable Legacy Hotkeys` option (off by default): hold `START` in game to attach and `SELECT` to detach, as in older versions
 * New `In-Game Start Notification` option (on by default): turn it off to skip the plugin's message when a game starts
 

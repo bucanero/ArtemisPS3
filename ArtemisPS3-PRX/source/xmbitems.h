@@ -12,7 +12,7 @@
 #include <ppu-types.h>
 #include "xmbui.h"
 
-enum { XMBITEM_CHEATS, XMBITEM_TROPHIES, XMBITEM_ABOUT };
+enum { XMBITEM_CHEATS, XMBITEM_FINDER, XMBITEM_TROPHIES, XMBITEM_ABOUT };
 
 void xmbitems_init(xmbui_log_fn log);
 

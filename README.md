@@ -58,6 +58,7 @@ Screenshots
 
 ![plugin-xmb](./docs/screenshots/plugin-xmb.png "Artemis folder in the XMB")
 ![plugin-cheats](./docs/screenshots/plugin-cheats.png "Cheat menu")
+![plugin-finder](./docs/screenshots/plugin-finder.png "Finder tab")
 ![plugin-about](./docs/screenshots/plugin-about.png "About tab")
 
 Status
@@ -72,6 +73,7 @@ Status
 - [X] Restore the game's values when a cheat is turned off
 - [X] Load cheat files for the running game from the menu
 - [X] Trophy list and unlocker
+- [X] Cheat finder: search the running game's memory
 
 
 Credits
