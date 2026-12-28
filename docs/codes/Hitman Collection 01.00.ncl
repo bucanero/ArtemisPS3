@@ -1,6 +1,5 @@
 //Hitman Contracts//
 0
-
 #
 Memory Infinite Ammo + No Reload
 0
@@ -39,7 +38,6 @@ jgduff1
 #
 //Hitman 2 Silent Assassin//
 0
-
 #
 Memory Infinite Ammo + No Reload
 0
@@ -90,7 +88,6 @@ jgduff1
 #
 //Hitman Blood Money//
 0
-
 #
 Memory Infinite Ammo + No Reload
 0

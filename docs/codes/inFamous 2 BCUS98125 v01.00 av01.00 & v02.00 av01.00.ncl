@@ -271,7 +271,7 @@ bungholio
 [Z]0=Evil;1=Good[/Z]
 /*
 It is a visual thing to
-set whether Cole's 
+set whether Cole's
 electricity looks good or
 evil without having to be
 good or evil.
@@ -714,7 +714,7 @@ B 7C0BFE707D6902787D2B48503929FFFF55230FFE419E001CE80100907C6307B4 7C0BFE707D690
 [Z]0=Evil;1=Good[/Z]
 /*
 It is a visual thing to
-set whether Cole's 
+set whether Cole's
 electricity looks good or
 evil without having to be
 good or evil.

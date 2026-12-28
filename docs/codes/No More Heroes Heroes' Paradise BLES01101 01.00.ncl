@@ -29,7 +29,7 @@ It has only been tested
 at the 1st boss, I do not
 know if it works on other
 bosses.
-/*
+*/
 #
 Non-Boss Enemes Freeze When Trying To Attack
 0
@@ -45,7 +45,7 @@ Randy97Killa
 It also affects enemies.
 
 Disable Speed = FC20F890
-/*
+*/
 #
 Max LB On Gain
 0

@@ -9,7 +9,7 @@ veritassdg and jgduff1
 did find the same memory
 addresses for codes.
 Edit by:Stinger101
-addressing for values 
+addressing for values
 on some of these cheats.
 tested on NPUB version of.
 */

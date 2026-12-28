@@ -169,7 +169,7 @@ bungholio
 /*
 If you buy the vehicle
 armor repair item and
-equip it, you basically 
+equip it, you basically
 have infinite vehicle
 health.
 */

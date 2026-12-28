@@ -24,7 +24,7 @@ syncing up operation-wise
 again.
 
 BLUS31067 then has
-an unused nop at 
+an unused nop at
 0x00084E5C, then at
 BLUS31067 0x00084E60 and
 BLES01760 0x00084E58 they

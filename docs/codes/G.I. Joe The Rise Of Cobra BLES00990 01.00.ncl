@@ -26,7 +26,7 @@ reach the Ranking
 Progress/Result for
 counting you score or you
 will get stuck.
-/*
+*/
 #
 AoB Infinite Health For All Party Character
 0

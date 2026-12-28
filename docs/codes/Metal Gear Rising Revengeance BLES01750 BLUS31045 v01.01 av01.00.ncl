@@ -1063,7 +1063,8 @@ The AR Display stuff I mention were the yellow lines + text displaying "MODE / A
 AR Display Text Never Visible
 0
 bungholio
-0 007CDCF8 4800000C // 4182000C
+0 007CDCF8 4800000C
+/* 4182000C */
 /*
 It is the yellow lines
 and text displaying

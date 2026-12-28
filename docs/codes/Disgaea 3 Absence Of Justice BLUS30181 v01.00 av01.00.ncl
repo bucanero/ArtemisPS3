@@ -1362,7 +1362,7 @@ when you select a
 character.
 
 If you do this outside of
-battle, anything that is 
+battle, anything that is
 not generic that you could
 normally get for a
 character from the Evility
@@ -1776,6 +1776,7 @@ Fire Demon
 089C = Fires of Megiddo = Unique: ATK A secret weapon for the final battle with God. (Fire)
 089D = Burning Fever = Magichange: ATK Where is my doctor-prescribed cowbell?. (Fire)
 089E = Flare Circle = Magichange: ATK Two hearts on fire is the same as one. (Fire)
+*/
 #
 AoB Infinite Actions In Battle
 0
@@ -2951,7 +2952,7 @@ when you select a
 character.
 
 If you do this outside of
-battle, anything that is 
+battle, anything that is
 not generic that you could
 normally get for a
 character from the Evility
@@ -3365,4 +3366,5 @@ Fire Demon
 089C = Fires of Megiddo = Unique: ATK A secret weapon for the final battle with God. (Fire)
 089D = Burning Fever = Magichange: ATK Where is my doctor-prescribed cowbell?. (Fire)
 089E = Flare Circle = Magichange: ATK Two hearts on fire is the same as one. (Fire)
+*/
 #

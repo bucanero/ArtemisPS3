@@ -153,7 +153,7 @@ Randy97Killa
 /*
 Turn it off if you are
 already at level 100.
-/*
+*/
 #
 Infinite Protect The Target Health [Raid Mode]
 0

@@ -23,7 +23,8 @@ games24.blog.fc2.com/blog-entry-180.html
 Do not use with Infinite
 Items In Battle or
 the game will freeze.
-*/#
+*/
+#
 Synthesis Does Not Decrease Materials Or Items
 0
 games24.blog.fc2.com/blog-entry-180.html

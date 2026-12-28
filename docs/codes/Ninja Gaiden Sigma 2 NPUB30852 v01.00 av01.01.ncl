@@ -428,16 +428,19 @@ bungholio
 0 010FF4D4 7C1F002E
 0 010FF4D8 7F9C0040
 0 010FF4DC 409E000C
-0 010FF4E0 3C00Z /* Damage multiplier for what the player receives. */
+0 010FF4E0 3C00Z
+/* Damage multiplier for what the player receives. */
 0 010FF4E4 48000024
 0 010FF4E8 881F0F0D
 0 010FF4EC 1C000018
 0 010FF4F0 7C1F002E
 0 010FF4F4 7F9C0040
 0 010FF4F8 409E000C
-0 010FF4FC 3C00ZZ /* Damage multiplier for what your partner receives. */
+0 010FF4FC 3C00ZZ
+/* Damage multiplier for what your partner receives. */
 0 010FF500 48000008
-0 010FF504 3C00ZZZ /* Damage multiplier for what everything else receives. */
+0 010FF504 3C00ZZZ
+/* Damage multiplier for what everything else receives. */
 0 010FF508 90010070
 0 010FF50C C0010070
 0 010FF510 EFFF0032
@@ -923,7 +926,8 @@ nothing.
 Character Appearance Modifier
 0
 bungholio
-0 003589E8 3920Z // A1290000
+0 003589E8 3920Z
+/* A1290000 */
 [Z]020D=Ryu Costume 1;0219=Ryu Costume 2;021B=Ryu Costume 3;021D=Ryu Costume 4;021F=Ryu Costume 5;0221=Ryu Costume 6;05EB=Rachel Costume 1;05EF=Rachel Costume 2;05F1=Rachel Costume 3;05F3=Rachel Costume 4;05F5=Rachel Costume 5;1D75=Rachel Costume 6;05CD=Ayane Costume 1;05D0=Ayane Costume 2;05D2=Ayane Costume 3;1D6D=Ayane Costume 4;05D9=Momiji Costume 1 (Crashes for Ryu);05DC=Momiji Costume 2;05DE=Momiji Costume 3;1D71=Momiji Costume 4[/Z]
 /*
 This only affects your

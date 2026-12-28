@@ -1,4 +1,5 @@
 Infinite HP
+0
 CodeFreak/PS3UserCheat
 6 01937D9C 0000004C
 6 00000000 0000001C

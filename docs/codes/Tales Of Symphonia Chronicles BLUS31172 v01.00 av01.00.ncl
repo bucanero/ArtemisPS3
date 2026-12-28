@@ -406,7 +406,7 @@ replace the value.
 Battle Rank Modifier
 0
 hustla_77
-119BE097 Z
+0 119BE097 Z
 [Z]01=Normal;02=Hard;03=Mania[/Z]
 #
 Enter City Or Dungeon From Field To Go To Flanoir
@@ -788,7 +788,8 @@ bungholio
 0 010CDA00 39080001
 0 010CDA04 4200FFE4
 0 010CDA08 48000008
-0 010CDA0C A0650028 // Change to 38600000 to give them 0 TP if they use TP.
+0 010CDA0C A0650028
+/* Change to 38600000 to give them 0 TP if they use TP. */
 0 010CDA10 F8C1FFF8
 0 010CDA14 F8E1FFF0
 0 010CDA18 F901FFE8
@@ -945,7 +946,7 @@ control and that
 instantly crashed the
 game too. Not sure if
 there is anything worth
-pursuing there. 
+pursuing there.
 */
 #
 AoB Max Level After 1 Battle

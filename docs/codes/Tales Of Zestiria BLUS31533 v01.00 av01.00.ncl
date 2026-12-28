@@ -652,7 +652,7 @@ With this code active, if
 you receive 2 of these key
 items, the boost on the
 stats will be "BIG", I
-played from beginning 
+played from beginning
 until the second Weapon
 Vessel acquired (the
 second transformation) and

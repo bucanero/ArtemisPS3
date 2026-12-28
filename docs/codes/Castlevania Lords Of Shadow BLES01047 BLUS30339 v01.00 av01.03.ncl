@@ -24,7 +24,7 @@ dron_3
 0 0015B2F4 80A5002C
 #
 Infinite Crystals (use after Sanctuary Entrance)
-0 
+0
 dron_3
 0 0015B2B4 38800004
 0 0015B2B8 9083002C

@@ -198,7 +198,7 @@ bungholio
 Needs to be turned on for
 freezing enemies and
 flying by jumping to work.
-/*
+*/
 #
 Hold X To Fly
 0
@@ -411,7 +411,7 @@ B A01C0214394000007808EFE22F880000 48E091A2394000007808EFE22F880000
 Needs to be turned on for
 freezing enemies and
 flying by jumping to work.
-/*
+*/
 #
 AoB Hold X To Fly
 0

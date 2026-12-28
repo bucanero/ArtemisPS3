@@ -326,15 +326,22 @@ activated.
 Movement Speed Modifiers
 0
 bungholio
-0 00391D3C Z // Run Speed.
-0 01894E98 3FA0ZZ // Walking Speed Modifier (Hold O While Moving)
-0 01894E9C 93A3030C // Walking Speed Modifier (Hold O While Moving)
-0 01894EA0 C383030C // Walking Speed Modifier (Hold O While Moving)
-0 01894EA4 48391EE2 // Walking Speed Modifier (Hold O While Moving)
-0 00391EDC 49894E9A // Walking Speed Modifier (Hold O While Moving)
-0 003923EC 38600001 // Disables the teleportation effect that happens when you run down steps or other things with very quick speed. Default value is 60000000.
+0 00391D3C Z
+/* Run Speed. */
+0 01894E98 3FA0ZZ
+/* Walking Speed Modifier (Hold O While Moving) */
+0 01894E9C 93A3030C
+/* Walking Speed Modifier (Hold O While Moving) */
+0 01894EA0 C383030C
+/* Walking Speed Modifier (Hold O While Moving) */
+0 01894EA4 48391EE2
+/* Walking Speed Modifier (Hold O While Moving) */
+0 00391EDC 49894E9A
+/* Walking Speed Modifier (Hold O While Moving) */
+0 003923EC 38600001
+/* Disables the teleportation effect that happens when you run down steps or other things with very quick speed. Default value is 60000000. */
 [Z]3F8CCCCD=Default 1.1;3FC00000=1.5;40000000=2;40400000=3;40800000=4;40A00000=5[/Z]
-[Z]4348=Default 200;4396=300;43C8=400;4448=800;44C8=1600;4548=3200;45C8=6400[/Z]
+[ZZ]4348=Default 200;4396=300;43C8=400;4448=800;44C8=1600;4548=3200;45C8=6400[/ZZ]
 /*
 Memory location of your
 walking speed
@@ -445,7 +452,7 @@ The maximum value in Seoul change
 0 01BA4044 481D3AAA
 0 001D3AA4 499D058C
 
-* Since trouble may occur, please take responsibility at your own risk ... 
+* Since trouble may occur, please take responsibility at your own risk ...
 
 
 
@@ -489,7 +496,7 @@ MAX by Seoul Changes
 I was sorry for a long time.
 * Soul fluctuation MAX because the process of Seoul is sharing of enemy ally (there may also be individual processing?) So from the original code
 I skipped to the vacant lot, made judgment processing there and returned to the original code.
-Just because judgment is impossible, there may be troubles again ... 
+Just because judgment is impossible, there may be troubles again ...
 
 
 
@@ -529,7 +536,7 @@ Seoul movement
 0 01BA4010 481D010E
 0 001D0108 499D3EF8
 
-* I use part of the status storage area of ??each character for judgment 
+* I use part of the status storage area of ??each character for judgment
 
 
 
@@ -565,7 +572,7 @@ The exploration time was checking the internal organs' time
 Because it did not hit even if it searched many times ...
 If that happens, I do not know how to talk about internal organs during game startup,
 It seems to be only to search back from IDva processing at LvUP ...
-If you know the progress judgment it will be possible to crush it and complete it immediately. 
+If you know the progress judgment it will be possible to crush it and complete it immediately.
 
 
 

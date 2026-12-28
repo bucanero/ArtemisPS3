@@ -12,6 +12,7 @@ jgduff1
 0 00056094 805B0000
 /*
 It also affects bosses.
+*/
 #
 Memory Unknown Code 1
 0

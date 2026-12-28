@@ -20,7 +20,8 @@ All Food + Money Max On Start (999,999)
 jgduff1
 0 0037CE14 90830000
 0 0037CECC 90830004
-0 0037CF90 90830008 // Max Gold on gain
+0 0037CF90 90830008
+/* Max Gold on gain */
 #
 Memory Infinite Stratagem
 0

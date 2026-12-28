@@ -448,7 +448,8 @@ bungholio
 0 017F0BDC 3863008C
 0 017F0BE0 7F842840
 0 017F0BE4 409E000C
-0 017F0BE8 3C6049C8 // default value 43C8.
+0 017F0BE8 3C6049C8
+/* default value 43C8. */
 0 017F0BEC 90640000
 0 017F0BF0 A0660048
 0 017F0BF4 480D3D36
@@ -546,6 +547,7 @@ There's nothing I couldn't
 kill with 1 hit the entire
 game except it still can't
 pierce enemy shields.
+*/
 #
 Quickest Staff Firing Rate
 0
@@ -792,6 +794,7 @@ by accident.
 If you set it to 7F800000
 enemies will never see
 you but the game will lag.
+*/
 #
 AoB God Mode
 0

@@ -41,7 +41,6 @@ Zero, Fuel, and Probes.
 AoB Max And Infinite Ammo On Reload
 0
 FBML
-
 B 00010000 04000000
 B 7C641810907C0000 386003E7907C0000
 #
