@@ -40,6 +40,8 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
 * Fixed cheat codes with option tags of different lengths, and with long lines
 * Fixed the first option of the cheats with options: its code line was left out
 * Fixed crashes when many or long cheats are enabled, and with some cheat comments
+* Fixed code lines left out when they end with a space, or with a space and a comment
+* Fixed cheats missing from the plugin's list, or listed as "#", after a heading or a repeated `#`
 * Fixed several bugs of the original code engine in the plugin
   - Memory overflows with long values and lines
   - Float write (type 2) didn't write the 4 bytes of the value
@@ -58,6 +60,7 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
   - Merged codes from [RPCS3toArtemisPatches](https://github.com/DoSpamu/RPCS3toArtemisPatches) (#109)
   - Added cheats for Jak and Daxter (#106) and Ace Combat Infinity (#116)
   - Fixed invalid codes, hidden characters and wrong title IDs in many files (#118)
+  - Fixed typos that stopped about 40 cheats from working, and cleaned up the file format (131 files)
 * New `tools/check_codes.py` script to check the cheat files
 * The package is built with the ps3dev GCC 13 toolchain
 

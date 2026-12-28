@@ -1772,6 +1772,17 @@ void ShrinkCode(char * buffer)
     {
         if (buffer[x] == '\n')
         {
+            // Spaces at the end of the line, such as before a comment (the text of a type 1 line can have them)
+            if (strncmp(&buffer[lineStart], "1 ", 2) != 0)
+            {
+                int end = x;
+                while (end > lineStart && (buffer[end-1] == ' ' || buffer[end-1] == '\t'))
+                    end--;
+                memmove(&buffer[end], &buffer[x], max - x);
+                max -= (x - end);
+                x = end;
+            }
+            
             if ((x - lineStart) > 2)
             {
                 memcpy(line, &buffer[lineStart], x - lineStart);

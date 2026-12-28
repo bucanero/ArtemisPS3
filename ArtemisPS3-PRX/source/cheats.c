@@ -267,9 +267,15 @@ static int parse(const char *text, size_t len, int max, int ncl)
 		int constant;
 
 		name = next_line(&p, end, &name_len);           /* name (skip blank lines) */
-		if (!name_len)
+		if (!name_len || (name_len == 1 && name[0] == '#'))     /* or a second "#" */
 			continue;
 		line = next_line(&p, end, &l);                  /* flag */
+		if (l == 1 && line[0] == '#') {                 /* a heading, without code */
+			if (cheats)
+				(ncl ? add_ncl_cheat : add_cheat)(name, name_len, 0, line, p - line);
+			n++;
+			continue;
+		}
 		constant = l > 0 && (line[0] == '1' || line[0] == 'T' || line[0] == 't');
 		body = p;
 		while (p < end) {                               /* code lines up to "#" */
