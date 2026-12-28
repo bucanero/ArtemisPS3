@@ -332,6 +332,7 @@ void readFileBuffered(const char * path, char * buffer)
     fsize -= bom;
 
     memcpy(buffer, string + bom, fsize);
+    buffer[fsize] = 0;          // removeAtIndex() needs the end
     free(string);
     
     //printf("\nBefore:\n%s\n\nAfter:\n", buffer);
@@ -677,6 +678,7 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
             }
             
             ret[cur_count].activated = 0;
+            ret[cur_count].index = cur_count;
             cur_count++;
             //ret[cur_count].codes = NULL;
             //ret[cur_count].name = NULL;
@@ -713,6 +715,7 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
                         ret[cur_count].name = (char *)malloc(name_length + 1);
                         memcpy(ret[cur_count].name, &buffer[x], name_length);
                         ret[cur_count].name[name_length] = 0;
+                        ret[cur_count].name_offset = x;
                         
                         //printf ("readNCL() :: code[%d].name = %s\n", cur_count, ret[cur_count].name);
                         
@@ -735,6 +738,7 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
                         ret[cur_count].codes = (char *)malloc(code_len + 1);
                         memcpy(ret[cur_count].codes, &buffer[x], code_len);
                         ret[cur_count].codes[code_len] = 0;
+                        ret[cur_count].offset = x;
                         
                         x += code_len - 1;
                         break;
@@ -750,6 +754,7 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
                         ret[cur_count].name = (char *)malloc(name_length + 1);
                         memcpy(ret[cur_count].name, &buffer[x], name_length);
                         ret[cur_count].name[name_length] = 0;
+                        ret[cur_count].name_offset = x;
                         
                         x += name_length - 1;
                         break;
@@ -769,6 +774,7 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
                         ret[cur_count].codes = (char *)malloc(code_len + 1);
                         memcpy(ret[cur_count].codes, &buffer[x], code_len);
                         ret[cur_count].codes[code_len] = 0;
+                        ret[cur_count].offset = x;
                         //printf ("readNCL() :: code[%d].name = %s\ncode[%d].codes = %s\n", cur_count, ret[cur_count].name, cur_count, ret[cur_count].codes);
                         
                         x += code_len - 1;
@@ -784,6 +790,211 @@ struct code_entry * ReadNCL(const char * path, int * _code_count)
     //printf ("cur_count=%d,code_count=%d\n", cur_count, code_count);
     
     return ret;
+}
+
+/*
+ * Editing a cheat's name or a code line.  The change goes to a copy of the
+ * cheat file with EDITED_TAG in its name, so the original stays, and Update
+ * Local Cheats doesn't undo it.  Later changes go to that copy.  The cheats
+ * found with the plugin (FOUND_TAG) aren't in the database: they're changed in
+ * their own file.
+ */
+
+/* Line number line of codes, without its end.  Returns 1, or 0 if there is no
+   such line or it doesn't fit in out. */
+int GetCodeLine(const char * codes, int line, char * out, int size)
+{
+    const char * end;
+
+    while (codes && line-- > 0)
+    {
+        codes = strchr(codes, '\n');
+        if (codes)
+            codes++;
+    }
+    if (!codes || !(end = strchr(codes, '\n')) || end - codes >= size)
+        return 0;
+    memcpy(out, codes, end - codes);
+    out[end - codes] = 0;
+    return 1;
+}
+
+/* Is it a code the plugin runs: "<type> <address> <value>" in hex, where runs
+   of Z stand for an option's value?  Type 1 has text as its value, type 2 a
+   decimal number.  Not the lines with option lists, notes, etc. */
+int isCodeLineEditable(const char * line)
+{
+    int field = 0, len[3] = { 0, 0, 0 };
+    const char * c;
+
+    for (c = line; *c; c++)
+    {
+        if (*c < ' ' || *c > '~' || strchr("#{}[]", *c))
+            return 0;           // they have a meaning in the file
+        if (*c == ' ' && field < 2)
+        {
+            field++;
+            continue;
+        }
+        len[field]++;
+        if (field == 2 && line[0] == '1')
+            continue;
+        if (!isxdigit((unsigned char)*c) && *c != 'Z' &&
+            !(field == 2 && line[0] == '2' && (*c == '.' || *c == '-')))
+            return 0;
+    }
+    return len[0] == 1 && line[0] != 'Z' && len[1] > 0 && len[2] > 0;
+}
+
+/* The value's length is how many bytes are written (not for decimal numbers). */
+int isValueLengthEqual(const char * a, const char * b)
+{
+    const char * va = strrchr(a, ' '), * vb = strrchr(b, ' ');
+
+    if (a[0] == '1' && b[0] == '1')
+        return strlen(a) == strlen(b);
+    return (a[0] == '2' && b[0] == '2') || (va && vb && strlen(va) == strlen(vb));
+}
+
+/* A cheat's name is one line of the file, where these end a cheat. */
+int isCodeNameValid(const char * name)
+{
+    return name[strspn(name, " ")] != 0 && !strpbrk(name, "#{}\r\n");
+}
+
+/* Is it the user's own file, to change as it is? */
+int isOwnList(const char * path)
+{
+    const char * slash = strrchr(path, '/');
+
+    path = slash ? slash : path;
+    return strstr(path, EDITED_TAG) || strstr(path, FOUND_TAG);
+}
+
+/* The edited copy's path: "Name (edited) BLES00000 01.00.ncl" in the user
+   list's folder. */
+void EditedListPath(const char * path, char * out, int size)
+{
+    const char * dir = (dir_exists(USERLIST_PATH_USB) == SUCCESS) ? USERLIST_PATH_USB : USERLIST_PATH_HDD;
+    const char * slash = strrchr(path, '/');
+    char * name = stripExt(slash ? slash + 1 : path);
+    int length = 0, at = strlen(name), off;
+
+    // before the title ID and the version, if it has them
+    off = parseVTID_ParseVersion(name, &length);
+    if (off > 0 && (length == 4 || length == 5))
+        at = off;
+    off = parseVTID_ParseTitleID(name, &length);
+    if (off > 0 && off < at)
+        at = off;
+    while (at > 0 && name[at - 1] == ' ')
+        at--;
+    snprintf(out, size, "%s%.*s" EDITED_TAG "%s.ncl", dir, at, name, name + at);
+    free(name);
+}
+
+/* Replaces a part of a cheat (read from the file path) with text: length bytes
+   at from in its codes, or its whole name.  Writes the whole file as dest.
+   Returns 1, or 0 with nothing changed. */
+static int SaveCodeChange(const char * path, const char * dest, struct code_entry * code, int is_name, int from, int length, const char * text)
+{
+    char tmp[260];
+    int count = 0, ok = 0, i, at;
+    struct code_entry * list = ReadNCL(path, &count);
+    struct code_entry * cur = (list && code->index < count) ? &list[code->index] : NULL;
+    char * buffer = (char *)calloc(1, getFileSize(path) + 1);
+    FILE * f;
+
+    // the file must still hold what is on the screen
+    if (cur && buffer && cur->name && code->name && strcmp(cur->name, code->name) == 0 &&
+        cur->codes && code->codes && strcmp(cur->codes, code->codes) == 0)
+    {
+        at = is_name ? cur->name_offset : cur->offset + from;
+        readFileBuffered(path, buffer);
+        snprintf(tmp, sizeof(tmp), "%s.tmp", dest);
+        if ((f = fopen(tmp, "wb")) != NULL)
+        {
+            const char * rest = buffer + at + length;
+
+            ok = fwrite(buffer, 1, at, f) == at &&
+                 fwrite(text, 1, strlen(text), f) == strlen(text) &&
+                 fwrite(rest, 1, strlen(rest), f) == strlen(rest);
+            ok = (fclose(f) == 0) && ok;
+            if (ok)
+            {
+                sysLv2FsUnlink(dest);
+                ok = sysLv2FsRename(tmp, dest) == 0;
+            }
+            else
+                sysLv2FsUnlink(tmp);
+        }
+    }
+    LOG("SaveCodeChange() :: %s, cheat %d: %s", dest, code->index, ok ? "saved" : "failed");
+
+    free(buffer);
+    for (i = 0; list && i < count; i++)
+    {
+        free(list[i].name);
+        free(list[i].codes);
+    }
+    free(list);
+    return ok;
+}
+
+/* Changes line number line of a cheat (in the file, and in code). */
+int SaveCodeLine(const char * path, const char * dest, struct code_entry * code, int line, const char * text)
+{
+    const char * p = code->codes, * end;
+    char * codes;
+    int from;
+
+    while (p && line-- > 0)
+        if ((p = strchr(p, '\n')) != NULL)
+            p++;
+    if (!p || !(end = strchr(p, '\n')))
+        return 0;
+    from = p - code->codes;
+    if (!(codes = (char *)malloc(strlen(code->codes) + strlen(text) + 1)))
+        return 0;
+    memcpy(codes, code->codes, from);
+    strcpy(codes + from, text);
+    strcat(codes, end);
+
+    if (!SaveCodeChange(path, dest, code, 0, from, end - p, text))
+    {
+        free(codes);
+        return 0;
+    }
+    free(code->codes);
+    code->codes = codes;
+    return 1;
+}
+
+/* Changes the name of a cheat (in the file, and in code). */
+int SaveCodeName(const char * path, const char * dest, struct code_entry * code, const char * text)
+{
+    char * name = strdup(text);
+
+    if (!name || !code->name || !SaveCodeChange(path, dest, code, 1, 0, strlen(code->name), text))
+    {
+        free(name);
+        return 0;
+    }
+    free(code->name);
+    code->name = name;
+    return 1;
+}
+
+/* The file a game's list comes from, and the name, title ID and version in it. */
+void SetGamePath(struct game_entry * game, const char * path)
+{
+    const char * slash = strrchr(path, '/');
+
+    game->path = strdup(path);
+    game->name = stripExt(slash ? slash + 1 : path);
+    game->version = NULL;
+    game->title_id = NULL;
+    parseVTID(game);
 }
 
 /*

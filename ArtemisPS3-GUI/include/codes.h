@@ -36,6 +36,9 @@ struct code_entry
     int options_count;
     char * codes;
     struct option_entry * options;
+    int index;              // position in the file (the list may be sorted)
+    int offset;             // of codes, in the text readFileBuffered() gives
+    int name_offset;        // of name, the same
 };
 
 struct game_entry
@@ -74,6 +77,26 @@ int http_download(const char* url, const char* filename, const char* local_dst, 
 int extract_zip(const char* zip_file, const char* dest_path);
 
 int show_dialog(int tdialog, const char * str);
+
+// editing a cheat's name and code lines (codes.c)
+#define EDITED_TAG              " (edited)"
+#define FOUND_TAG               "(found)"       // the plugin's Finder saves here
+int GetCodeLine(const char * codes, int line, char * out, int size);
+int isCodeLineEditable(const char * line);
+int isValueLengthEqual(const char * a, const char * b);
+int isCodeNameValid(const char * name);
+int isOwnList(const char * path);
+void EditedListPath(const char * path, char * out, int size);
+int SaveCodeLine(const char * path, const char * dest, struct code_entry * code, int line, const char * text);
+int SaveCodeName(const char * path, const char * dest, struct code_entry * code, const char * name);
+void SetGamePath(struct game_entry * game, const char * path);
+
+// on-screen keyboard (osk.c)
+#define OSK_TEXT_MAX            512
+#define OSK_TEXT_OK             1
+#define OSK_TEXT_CANCELED       0
+#define OSK_TEXT_ERROR          (-1)
+int osk_edit_text(const char * title, char * text, int size, int any_language);
 void init_progress_bar(const char* progress_bar_title, const char* msg);
 void update_progress_bar(long unsigned int* progress, const long unsigned int total_size, const char* msg);
 void end_progress_bar(void);

@@ -28,14 +28,19 @@ tropconf_test: tropconf_test.c ../source/tropconf.c ../source/tropconf.h
 utf8_test: utf8_test.c ../source/utf8.h ../source/cheats.c ../source/cheats.h ../source/backup.c ../source/ncl.c shim/sys/file.h
 	$(CC) $(CFLAGS) -Ishim -I../source -o $@ utf8_test.c ../source/cheats.c ../source/backup.c ../source/ncl.c
 
-run: ncl_test cheats_test backup_test tropconf_test utf8_test
+# The cheat finder (finder.c) on a fake game's memory
+finder_test: finder_test.c ../source/finder.c ../source/finder.h ../source/cheats.c ../source/ncl.c ../source/backup.c shim/sys/file.h
+	$(CC) $(CFLAGS) -Ishim -I../source -o $@ finder_test.c ../source/finder.c ../source/cheats.c ../source/ncl.c ../source/backup.c
+
+run: ncl_test cheats_test backup_test tropconf_test utf8_test finder_test
 	./ncl_test
 	./cheats_test ../../docs/codes
 	./backup_test ../../docs/codes
 	./tropconf_test
 	./utf8_test
+	./finder_test
 
 clean:
-	rm -rf ncl_test cheats_test backup_test tropconf_test utf8_test *.dSYM
+	rm -rf ncl_test cheats_test backup_test tropconf_test utf8_test finder_test *.dSYM
 
 .PHONY: all run clean

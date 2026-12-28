@@ -3,16 +3,11 @@
      Copyright (C) 2026 Damián Parrino (bucanero) -->
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
-    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="98">
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="30" x2="0" y2="98">
       <stop offset="0" stop-color="#e2e5ea"/><stop offset="1" stop-color="#b3b8c1"/>
     </linearGradient>
-    <radialGradient id="glass" cx="0.35" cy="0.3" r="0.8">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
-    </radialGradient>
   </defs>
-  <!-- handle -->
-  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" transform="translate(54 54) rotate(-45)" d="M-3.5 24 H3.5 V30 H5.5 V53 A5.5 5.5 0 0 1 -5.5 53 V30 H-3.5 Z"/>
-  <!-- lens and ring -->
-  <circle cx="54" cy="54" r="19" fill="url(#glass)"/>
-  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" d="M29 54 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0 M35.5 54 a18.5 18.5 0 1 1 37 0 a18.5 18.5 0 1 1 -37 0"/>
+  <!-- question mark: hook and dot -->
+  <path fill="url(#g)" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" d="M42 50 C42 37 51 30 64 30 C77 30 86 38 86 49 C86 57 82 61 77 65 C72 69 70 71 70 77 H58 C58 68 61 64 67 59 C71 56 73 54 73 49.5 C73 44.5 69.5 41.5 64 41.5 C58.5 41.5 55 44.5 55 50 Z"/>
+  <rect fill="url(#g)" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" x="57.5" y="84" width="13" height="13" rx="1.5"/>
 </svg>

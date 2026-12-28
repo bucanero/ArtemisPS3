@@ -37,6 +37,25 @@ Using Artemis
 *	To attach without opening the menu, as in older versions, turn on **Enable Legacy Hotkeys** in the Options menu. In game, hold **START** for a second to attach and write the picked codes, and hold **SELECT** for a second to detach. The game also receives those buttons
 *	To use the cheats picked in Artemis with another tool instead (such as webMAN MOD), turn off **Use Artemis Cheat Plugin** in the Options menu
 
+Finding new cheats
+-----
+The **Finder** tab looks for a number in the running game's memory, such as your lives, ammo or money, so you can change it and make a cheat.
+
+*	In game, pick **Cheat Finder** in the **Artemis** folder of the XMB's Game column, or open the Artemis menu and switch to the **Finder** tab with **L1**/**R1**
+*	On **Number to find**, press **X** and enter the number you see in the game: **Left/Right** picks a digit, **Up/Down** changes it, **X** accepts
+*	Pick **Search**. There can be thousands of matches
+*	Go back to the game and make the number change, for example by losing a life
+*	Open the menu again, set the new number (**Left/Right** takes one off or adds one) and pick **Search in the matches**
+*	Repeat until only a few matches are left. They're listed with the number the game has there now
+*	Press **X** on a match to change it, and check in the game if it's the right one
+*	Press **Triangle** to save it as a cheat, with the number you want it to write
+*	To use it, go to the **Cheats** tab, open **Source** and pick the file with **(found)** in its name. It's also in the app's Cheats list, where you can give it a better name (see [below](#editing-or-renaming-a-cheat))
+
+Tips:
+*	If the number isn't found, pick **New search** and try another **Size**. Most games use 4 bytes, but small numbers can use 2 or 1
+*	Changing the wrong match can freeze the game, so save your progress first, and don't do this while playing online
+*	In some games a found cheat stops working after a restart, because the game keeps the number in a different place each time
+
 Trophies
 -----
 *	With a game running, pick **Trophy Unlocker** in the **Artemis** folder of the XMB's Game column, or open the Artemis menu, switch to the **Trophies** tab with **L1**/**R1** and press **X** to load them
@@ -45,6 +64,17 @@ Trophies
 *	**Triangle** shows the selected trophy's description, **O** closes the menu
 *	The platinum trophy can't be selected: the system awards it with the last trophy
 *	An unlocked trophy can't be locked again from the game
+
+Editing or renaming a cheat
+-----
+*	In the cheat list, press **Triangle** on a cheat to view its code
+*	Move to a line and press **X** to edit it with the on-screen keyboard. A code line has a type, an address and a value: to change the cheat, change the value and keep its length
+*	Values are in hexadecimal. For example, 99 is `63` and 50 is `32`, so to get 50 lives instead of 99, change `00000063` to `00000032`
+*	Press **Triangle** to rename the cheat. The name can't have the characters `#`, `{` or `}`
+*	The first change makes a copy of the cheat list, with **(edited)** in its name, in **Cheats**. The original list stays as it was, and **Update Local Cheats** doesn't change your copy
+*	The cheats saved with the **Finder** (files with **(found)** in their name) are changed directly, without a copy
+*	To edit it again, open the **(edited)** list. To undo everything, delete that file from `/dev_hdd0/game/ARTPS3001/USRDIR/USERLIST/` (or the USB drive's `USERLIST` folder)
+*	Then enable the cheat and press **Start** as usual
 
 Creating cheat lists (.ncl)
 -----

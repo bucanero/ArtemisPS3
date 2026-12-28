@@ -105,11 +105,14 @@ static const struct {
 	[XMBITEM_CHEATS] = { "cheats", "Cheats", "Open the cheats menu",
 		/* controller and wrench: Settings, Game Settings */
 		{ SPARE_NAME, "tex_game", "tex_game" } },
+	[XMBITEM_FINDER] = { "finder", "Cheat Finder", "Find new cheats in the running game",
+		/* magnifying glass: Network, Internet Search */
+		{ "WNT_XmbItemInetSearch", "tex_kensaku", "tex_game" } },
 	[XMBITEM_TROPHIES] = { "trophies", "Trophy Unlocker", "The running game's trophies",
 		{ "WNT_XmbItemTrophy", "item_tex_trophy", "item_tex_ps3logo" } },
 	[XMBITEM_ABOUT] = { "about", "About", "The plugin's version",
-		/* magnifying glass: Network, Internet Search */
-		{ "WNT_XmbItemInetSearch", "tex_kensaku", "tex_manual" } },
+		/* Network, Online Instruction Manuals */
+		{ "WNT_XmbItemOnlineManual", "tex_manual", "tex_manual" } },
 };
 #define ITEMS ((int)(sizeof(items) / sizeof(items[0])))
 

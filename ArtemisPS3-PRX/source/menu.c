@@ -3,7 +3,7 @@
 /*
  * The on-screen menu (menu.h).
  *
- *   L1 [ Cheats ][ Trophies ][ About ] R1
+ *   L1 [ Cheats ][ Finder ][ Trophies ][ About ] R1
  *   <status: attached / not attached / no game, cheat count>
  *   > Attach to the game          (or Detach from the game)
  *     Source: ...                 (the cheat list in use: opens the file screen)
@@ -26,6 +26,7 @@
 #include "menu.h"
 #include "xmbui.h"
 #include "cheats.h"
+#include "finder.h"
 #include "utf8.h"
 
 #ifdef ART_PAD_DEBUG
@@ -39,13 +40,19 @@ void art_debug(const char *fmt, ...);  /* main.c */
 #define ITEM_ATTACH     0
 #define ITEM_FILES      1               /* the cheat list in use: opens the file screen */
 #define ITEM_CHEATS     2
+/* the Finder tab's */
+#define ITEM_NUMBER     0
+#define ITEM_SIZE       1
+#define ITEM_SEARCH     2
+#define ITEM_NEW        3               /* forget the matches */
+#define ITEM_MATCHES    4
 
 /* Screens: one per tab (the same numbers), and the running game's cheat files
    (item 0 is the GUI's selection, art.txt; item i the file i - 1), which are
    part of the Cheats tab. */
-enum { SCREEN_CHEATS = MENU_CHEATS, SCREEN_TROPHIES = MENU_TROPHIES, SCREEN_ABOUT = MENU_ABOUT,
+enum { SCREEN_CHEATS = MENU_CHEATS, SCREEN_FINDER = MENU_FINDER, SCREEN_TROPHIES = MENU_TROPHIES, SCREEN_ABOUT = MENU_ABOUT,
        SCREEN_FILES = MENU_TABS, SCREENS };
-static const char *const tab_name[MENU_TABS] = { "Cheats", "Trophies", "About" };
+static const char *const tab_name[MENU_TABS] = { "Cheats", "Finder", "Trophies", "About" };
 
 /* Key repeat, when paf doesn't repeat key-down events itself. */
 #define REPEAT_FIRST_MS 400
@@ -62,7 +69,7 @@ static const char *const tab_name[MENU_TABS] = { "Cheats", "Trophies", "About" }
 typedef struct {
 	char text[CHEAT_NAME_MAX * 2 + 16];     /* the names shown fit, in UTF-8 */
 	char mark[4];                   /* the selection column */
-	char tag[8];                    /* the right column: cheat state, IN USE, "n files", "n/m", a star */
+	char tag[20];                   /* the right column: cheat state, IN USE, "n files", a number, a star */
 	float r, g, b;
 } row_t;
 
@@ -78,6 +85,13 @@ static int screen, nfiles;
 static struct { int sel, top; } saved[SCREENS];         /* the selection of the other screens */
 static int trophies_asked;              /* load them: not just by passing through the tab */
 static int opened_by_xmb;
+static u32 find_number = 99;            /* the Finder's number and size (bytes) */
+static int find_width = 4;
+static struct {                         /* a number being typed on a row of the Finder */
+	enum { EDIT_OFF, EDIT_NUMBER, EDIT_SET, EDIT_SAVE } what;
+	int item, digit;                /* digit 0: the last one */
+	u32 number;
+} edit;
 static int repeat_key, paf_repeats, focused;
 static u64 opened_at;
 static u64 ignored[KEYS];               /* a button that opened the menu, ignored until then (0: no) */
@@ -114,8 +128,8 @@ static struct {
 #define ROW_LEFT        -420
 #define NAME_LEFT       (ROW_LEFT + 36)
 #define ROW_RIGHT       420
-#define TAB_WIDTH       246             /* the tabs, between the L1 and R1 glyphs */
-#define TAB_X(i)        (((i) - 1) * (TAB_WIDTH + 4))
+#define TAB_WIDTH       184             /* the tabs, between the L1 and R1 glyphs */
+#define TAB_X(i)        (((i) * 2 - (MENU_TABS - 1)) * (TAB_WIDTH + 4) / 2)
 #define NAME_SHOWN      52              /* characters of a name before "..." */
 #define LABEL_SHOWN     44              /* the same for file names (wider: capitals, digits) */
 
@@ -131,6 +145,8 @@ static int item_count(void)
 		return (t = ops->trophies()) && t->count ? (int)t->count : 1;
 	if (screen == SCREEN_ABOUT)
 		return 1;                       /* nothing to select */
+	if (screen == SCREEN_FINDER)
+		return ops->game_running() ? ITEM_MATCHES + finder_shown() : 1;
 	return ITEM_CHEATS + cheats_count();
 }
 
@@ -197,8 +213,8 @@ static void build_files_view(void)
 	}
 }
 
-/* The Trophies screen's own line (a confirmation, a description) instead of
-   the agent's status, until the selection moves. */
+/* The Trophies and Finder screens' own line (a confirmation, a description,
+   a result) instead of the status, until the selection moves. */
 static int confirm = -1;                /* the trophy a second Cross unlocks */
 static char note[200];
 
@@ -283,6 +299,94 @@ static void build_trophies_view(void)
 	}
 }
 
+/* The largest number of the finder's size, and its digits. */
+static u32 number_max(void)
+{
+	return find_width == 4 ? 0xFFFFFFFFu : (1u << (find_width * 8)) - 1;
+}
+
+static int number_digits(void)
+{
+	return find_width == 4 ? 10 : find_width == 2 ? 5 : 3;
+}
+
+/* The number being typed, with the digit that changes in brackets: "00[9]9" */
+static void edit_text(char *text, int size)
+{
+	char digits[16];
+	int n = number_digits(), at = n - 1 - edit.digit;
+
+	snprintf(digits, sizeof(digits), "%0*u", n, (unsigned)edit.number);
+	snprintf(text, size, "%.*s[%c]%s", at, digits, digits[at], digits + at + 1);
+}
+
+/* The cheat finder: the number, its size, search, then the matches with what
+   the game has there now. */
+static void build_finder_view(void)
+{
+	int i, n = item_count(), busy = finder_busy(), count = finder_count();
+
+	if (!ops->game_running()) {
+		set_row(&view.rows[0], 0.55f, 0.55f, 0.55f, "No game running");
+		snprintf(view.footer, sizeof(view.footer), GLYPH_CIRCLE " close");
+		return;
+	}
+	snprintf(view.status, sizeof(view.status), "%s", note[0] ? note : finder_status());
+	if (edit.what)
+		snprintf(view.footer, sizeof(view.footer), GLYPH_LEFT GLYPH_RIGHT " digit   " GLYPH_UP GLYPH_DOWN " change   "
+			 GLYPH_CROSS " %s   " GLYPH_CIRCLE " cancel",
+			 edit.what == EDIT_SET ? "write" : edit.what == EDIT_SAVE ? "save as a cheat" : "ok");
+	else if (sel >= ITEM_MATCHES)
+		snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " change it in the game   "
+			 GLYPH_TRIANGLE " save as a cheat   " GLYPH_CIRCLE " close");
+	else if (sel == ITEM_NUMBER)
+		snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " type   "
+			 GLYPH_LEFT GLYPH_RIGHT " one less, one more   " GLYPH_CIRCLE " close");
+	else
+		snprintf(view.footer, sizeof(view.footer), GLYPH_UP GLYPH_DOWN " select   " GLYPH_CROSS " %s   " GLYPH_CIRCLE " close",
+			 sel == ITEM_SIZE ? "change" : "ok");
+	for (i = 0; i < ROWS; i++) {
+		int item = top + i;
+		row_t *r = &view.rows[i];
+		float g = 1;
+		u32 v;
+
+		if (item >= n)
+			break;
+		switch (item) {
+		case ITEM_NUMBER:
+			set_row(r, 1, 1, 1, "Number to find");
+			snprintf(r->tag, sizeof(r->tag), "%u", (unsigned)find_number);
+			break;
+		case ITEM_SIZE:
+			g = busy || count >= 0 ? 0.55f : 1;     /* the matches have their size */
+			set_row(r, g, g, g, "Size");
+			snprintf(r->tag, sizeof(r->tag), "%d byte%s", find_width, find_width == 1 ? "" : "s");
+			break;
+		case ITEM_SEARCH:
+			g = busy ? 0.55f : 1;
+			set_row(r, g, g, g, count < 0 ? "Search" : "Search in the matches");
+			break;
+		case ITEM_NEW:
+			g = busy || count >= 0 ? 1 : 0.55f;
+			set_row(r, g, g, g, busy ? "Cancel" : "New search");
+			break;
+		default:
+			set_row(r, 0.8f, 0.9f, 1, "");
+			snprintf(r->text, sizeof(r->text), "%08X", (unsigned)finder_address(item - ITEM_MATCHES));
+			if (finder_value(item - ITEM_MATCHES, &v) == 0)
+				snprintf(r->tag, sizeof(r->tag), "%u", (unsigned)v);
+			else
+				snprintf(r->tag, sizeof(r->tag), "?");
+			break;
+		}
+		if (edit.what && item == edit.item)
+			edit_text(r->tag, sizeof(r->tag));
+		if (item == sel)
+			select_row(r);
+	}
+}
+
 static void build_about_view(void)
 {
 	static const char *const lines[] = {
@@ -313,6 +417,10 @@ static void build_view(void)
 	snprintf(view.status, sizeof(view.status), "%s", ops->status());
 	if (screen == SCREEN_FILES) {
 		build_files_view();
+		return;
+	}
+	if (screen == SCREEN_FINDER) {
+		build_finder_view();
 		return;
 	}
 	if (screen == SCREEN_TROPHIES) {
@@ -507,8 +615,10 @@ void menu_refresh(void)
 {
 	if (!is_open)
 		return;
-	if (sel >= item_count())
+	if (sel >= item_count()) {
 		sel = item_count() - 1;
+		edit.what = EDIT_OFF;
+	}
 	if (top > sel)
 		top = sel;
 	build_view();
@@ -551,6 +661,7 @@ static void show_screen(int s)
 		saved[screen].top = top;
 	}
 	screen = s;
+	edit.what = EDIT_OFF;
 	sel = saved[s].sel;
 	top = saved[s].top;
 	clear_note();
@@ -574,6 +685,137 @@ static void change_tab(int delta)
 	if (screen == SCREEN_FILES)
 		show_screen(SCREEN_CHEATS);
 	show_screen((tab + delta + MENU_TABS) % MENU_TABS);
+}
+
+/* --- the Finder tab ------------------------------------------------------- */
+
+static void edit_start(int what, u32 number)
+{
+	clear_note();
+	edit.what = what;
+	edit.item = sel;
+	edit.digit = 0;
+	edit.number = number;
+}
+
+/* Up/Down on a digit: 0 to 9 and around, as far as the size allows. */
+static void edit_change(int delta)
+{
+	u32 unit = 1;
+	int i, digit;
+	u64 rest;
+
+	for (i = 0; i < edit.digit; i++)
+		unit *= 10;
+	digit = edit.number / unit % 10;
+	rest = edit.number - digit * unit;
+	do
+		digit = (digit + delta + 10) % 10;
+	while (rest + (u64)digit * unit > number_max());
+	edit.number = rest + digit * unit;
+}
+
+static void edit_done(void)
+{
+	int what = edit.what, i = edit.item - ITEM_MATCHES;
+	char text[80];
+
+	edit.what = EDIT_OFF;
+	if (what == EDIT_NUMBER) {
+		find_number = edit.number;
+		sel = ITEM_SEARCH;
+	} else if (what == EDIT_SET) {
+		if (finder_set(i, edit.number) == 0)
+			snprintf(text, sizeof(text), "Written: see if it changed in the game");
+		else
+			snprintf(text, sizeof(text), "The game's memory can't be written there");
+		set_note(text);
+	} else if (what == EDIT_SAVE) {
+		if (ops->find_save(i, edit.number) == 0)
+			snprintf(text, sizeof(text), "Saved: pick the \"(found)\" file in Cheats, Source");
+		else
+			snprintf(text, sizeof(text), "The cheat can't be saved");
+		set_note(text);
+		nfiles = ops->files();
+	}
+}
+
+static void change_size(int delta)
+{
+	static const u8 widths[] = { 4, 2, 1 };
+	int i = find_width == 4 ? 0 : find_width == 2 ? 1 : 2;
+
+	if (finder_busy() || finder_count() >= 0) {
+		set_note("The matches have this size: pick New search to change it");
+		return;
+	}
+	find_width = widths[(i + delta + 3) % 3];
+	if (find_number > number_max())
+		find_number = number_max();
+}
+
+static void finder_cross(void)
+{
+	u32 v;
+
+	if (!ops->game_running())
+		return;
+	if (edit.what) {
+		edit_done();
+		return;
+	}
+	clear_note();
+	switch (sel) {
+	case ITEM_NUMBER:
+		edit_start(EDIT_NUMBER, find_number);
+		break;
+	case ITEM_SIZE:
+		change_size(1);
+		break;
+	case ITEM_SEARCH:
+		if (!finder_busy() && ops->find(find_number, find_width) == 0)
+			sel = ITEM_NUMBER;      /* what changes for the next search */
+		break;
+	case ITEM_NEW:
+		finder_reset();
+		break;
+	default:
+		if (finder_value(sel - ITEM_MATCHES, &v) == 0)
+			edit_start(EDIT_SET, v);
+		break;
+	}
+}
+
+static void finder_left_right(int delta)
+{
+	if (!ops->game_running())
+		return;
+	if (edit.what) {
+		edit.digit = (edit.digit - delta + number_digits()) % number_digits();
+	} else if (sel == ITEM_NUMBER) {
+		if (delta < 0 ? find_number > 0 : find_number < number_max())
+			find_number += delta;
+	} else if (sel == ITEM_SIZE) {
+		change_size(delta);
+	}
+}
+
+/* Triangle on a match: save it, with the number to write. */
+static void finder_triangle(void)
+{
+	u32 v;
+
+	if (!edit.what && sel >= ITEM_MATCHES && finder_value(sel - ITEM_MATCHES, &v) == 0)
+		edit_start(EDIT_SAVE, v);
+}
+
+/* Up/Down: the selection, or the digit being changed. */
+static void up_down(int delta)
+{
+	if (edit.what)
+		edit_change(-delta);
+	else
+		move(delta);
 }
 
 /* Cross on a trophy: the first press asks, the second unlocks. */
@@ -632,6 +874,10 @@ static void activate(void)
 		top = 0;
 		return;
 	}
+	if (screen == SCREEN_FINDER) {
+		finder_cross();
+		return;
+	}
 	if (screen == SCREEN_TROPHIES) {
 		if (ops->trophies()) {
 			trophy_cross();
@@ -687,6 +933,8 @@ static int key(int code, int down, u64 now_ms)
 	case XW_KEY_CIRCLE:
 		if (!again && screen == SCREEN_FILES) {
 			show_screen(SCREEN_CHEATS);     /* back */
+		} else if (!again && edit.what) {
+			edit.what = EDIT_OFF;           /* cancel */
 		} else if (!again) {
 			menu_close();
 			return 0;
@@ -701,7 +949,7 @@ static int key(int code, int down, u64 now_ms)
 		break;
 	case XW_KEY_UP:
 	case XW_KEY_DOWN:
-		move(code == XW_KEY_UP ? -1 : 1);
+		up_down(code == XW_KEY_UP ? -1 : 1);
 		DEBUG("move -> %d\n", sel);
 		repeat_key = code;
 		repeat_at = now_ms + REPEAT_FIRST_MS;
@@ -713,13 +961,15 @@ static int key(int code, int down, u64 now_ms)
 	case XW_KEY_TRIANGLE:
 		if (!again && screen == SCREEN_TROPHIES)
 			trophy_triangle();
+		else if (!again && screen == SCREEN_FINDER)
+			finder_triangle();
 		break;
 	case XW_KEY_START:                      /* shortcuts, as in the original plugin */
-		if (!again && !ops->attached() && ops->game_running())
+		if (!again && !edit.what && !ops->attached() && ops->game_running())
 			ops->attach();
 		break;
 	case XW_KEY_SELECT:
-		if (!again && ops->attached())
+		if (!again && !edit.what && ops->attached())
 			ops->detach();
 		break;
 	case XW_KEY_LEFT:
@@ -729,6 +979,8 @@ static int key(int code, int down, u64 now_ms)
 
 			if (c)
 				set_state(sel, c->state + (code == XW_KEY_RIGHT ? 1 : -1));
+		} else if (!again && screen == SCREEN_FINDER) {
+			finder_left_right(code == XW_KEY_RIGHT ? 1 : -1);
 		}
 		break;
 	}
@@ -759,7 +1011,7 @@ void menu_poll(u64 now_ms)
 	}
 	/* our own key repeat, unless paf repeats key-down itself */
 	if (!paf_repeats && repeat_key && key_down[repeat_key] && now_ms >= repeat_at) {
-		move(repeat_key == XW_KEY_UP ? -1 : 1);
+		up_down(repeat_key == XW_KEY_UP ? -1 : 1);
 		DEBUG("move (repeat) -> %d\n", sel);
 		repeat_at = now_ms + REPEAT_NEXT_MS;
 	}

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Copyright (C) 2026 Damián Parrino (bucanero) */
 /*
- * The on-screen menu: tabs with the cheats and their state, the game's
- * trophies and the plugin's version, drawn with the XMB's widgets (xmbui.h).  Called from the
+ * The on-screen menu: tabs with the cheats and their state, the cheat finder,
+ * the game's trophies and the plugin's version, drawn with the XMB's widgets (xmbui.h).  Called from the
  * plugin's thread only.  While open it has the XMB's input focus: paf sends
  * it key events, the pad isn't read.
  */
@@ -68,6 +68,9 @@ typedef struct {
 	const char *(*file_label)(int i);
 	int  (*load)(int i);                    /* load file i, or art.txt (-1): cheats, or -1 */
 	int  (*source)(void);                   /* the list in use: -1 art.txt, else a file */
+	/* the cheat finder (finder.h) */
+	int  (*find)(u32 value, int width);     /* search the running game; 0, or -1 */
+	int  (*find_save)(int i, u32 value);    /* match i as a cheat, in the game's file; 0, or -1 */
 	/* the running game's trophies (trophies.h) */
 	int  (*trophies_open)(void);            /* find or load the agent, or read the states
 	                                           again; no game: warns, -1 */
@@ -85,7 +88,7 @@ int menu_init(const menu_ops_t *ops);
 /* Open the menu on a tab; the trophies are loaded, as the user chose them.
    from_xmb: by an XMB item, with Cross; else with L1+R1 (the buttons may still
    be held: ignored until released).  0, or -1 if it couldn't be shown. */
-enum { MENU_CHEATS, MENU_TROPHIES, MENU_ABOUT, MENU_TABS };
+enum { MENU_CHEATS, MENU_FINDER, MENU_TROPHIES, MENU_ABOUT, MENU_TABS };
 int menu_open(int tab, int from_xmb);
 void menu_close(void);
 int menu_is_open(void);

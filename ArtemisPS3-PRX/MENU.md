@@ -9,8 +9,9 @@ The GUI works as before: pick the game and its codes, Start (it writes
 `/dev_hdd0/tmp/art.txt` and loads the plugin).
 
 - **The Artemis folder** at the top of the XMB's Game column, in the XMB and
-  in game (PS button), has three shortcuts:
+  in game (PS button), has four shortcuts:
   - **Cheats**: opens the menu, as L1+R1 does;
+  - **Cheat Finder**: opens the menu on the Finder tab;
   - **Trophy Unlocker**: opens the menu on the Trophies tab and loads the
     game's trophies;
   - **About**: opens it on the About tab (version and credits).
@@ -19,8 +20,8 @@ The GUI works as before: pick the game and its codes, Start (it writes
   focus: the XMB's own page gets no keys, and focus goes back to it when the
   menu closes (or the menu closes by itself if something else takes the
   focus, e.g. the PS button).
-- **L1/R1**: the previous or next tab: Cheats, Trophies, About (around the
-  ends). Each keeps its selection while the menu is open. **Circle** closes the
+- **L1/R1**: the previous or next tab: Cheats, Finder, Trophies, About
+  (around the ends). Each keeps its selection while the menu is open. **Circle** closes the
   menu from any of them; from the cheat files, which are part of the Cheats
   tab, it goes back to the cheats. The buttons that opened the menu (L1+R1, or
   Cross on an XMB item) are ignored until they are released.
@@ -79,7 +80,7 @@ The GUI works as before: pick the game and its codes, Start (it writes
   (Cheats menu): a line `<title ID> <path>` for each title
   ID in each `.ncl` file's name (the folder is `USERLIST` on the HDD, or
   `/dev_usb000/USERLIST`). The plugin reads the lines for the running game
-  (up to 8 files; a game with more: use the GUI) and loads a file as the GUI would: comments removed,
+  (up to 16 files; a game with more: use the GUI) and loads a file as the GUI would: comments removed,
   option lists dropped and each `Z` placeholder filled with its list's first
   value, author lines ignored (they aren't code lines), trailing spaces
   trimmed. Files over 256 KB (the two Kingdom Hearts 2.5 BLUS31460 files,
@@ -116,6 +117,54 @@ The GUI works as before: pick the game and its codes, Start (it writes
   stack arguments (`EXPORT_VA`).  The code is kept in xmbui.c behind
   `-DXMBUI_NOTIFY_ICON`; it calls `vshNotifyIcon`, which needs a PSL1GHT
   whose libvsh has vshcommon.
+
+## Finder
+
+Finds where the running game keeps a number, to make a cheat of it.
+
+1. **Number to find**: Cross types it (Left/Right pick the digit, Up/Down
+   change it, Cross is ok, Circle cancels); Left/Right alone take one off or
+   add one. **Size**: 4 bytes (most games), 2 or 1.
+2. **Search** reads the game's whole memory. Back in the game, make the number
+   change (lose a life), open the menu, set the new number and **Search in the
+   matches**. Repeat until few are left. If a number isn't found, the matches
+   before it are kept. **New search** forgets them (**Cancel** while
+   searching).
+3. With 200 matches or fewer they are listed: the address, and what the game
+   has there now. **Cross** changes it in the game; **Triangle** saves it as a
+   cheat, with the number to write.
+
+Saved cheats go to `<game's name> (found) <title ID>.ncl` in the GUI's cheat
+folder (`/dev_usb000/USERLIST` if it exists, else the HDD's), named
+`Found <address> = <number>`, and the file is added to `cheats.idx`: it is in
+the Cheats tab's Source list at once. The GUI can rename them (View Code,
+Triangle) and edit them, in that same file.
+
+How it works (`source/finder.c`, tested on a PC by `tests/finder_test.c`):
+
+- Memory is read with PS3MAPI from the XMB, no module in the game. Block size
+  matters: on a 4.84 HEN console, 2 KB blocks gave 54 to 77 MB/s and 64 KB
+  blocks 379 to 522 MB/s (After Burner Climax, BlazBlue Central Fiction,
+  Lightning Returns, Persona 5; 127 to 215 MB of memory each).
+- PS3MAPI doesn't say what memory a game has, so the first search probes for
+  it: each 64 KB page up to 0x20000000, then each 1 MB (the blocks up there
+  start on those in the games measured; the main one was at 0x30000000 or
+  0x50000000) up to 0xC0000000. Above that are the graphics memory and the
+  threads' stacks, which aren't searched.
+- Numbers are searched aligned to their size, as games keep them.
+- A search runs in slices of 80 ms, so the menu shows its progress.
+- Up to 4096 matches are kept in memory, more in
+  `/dev_hdd0/tmp/artemis_find0` and `1` (removed with the search). A search
+  with over 2,000,000 is given up. The buffers (96 KB) are only there during a
+  search, then 16 KB for the matches.
+- Limits: only whole numbers whose value is known (no floats, no "it went
+  down"). A game that keeps its data in another place each time needs a
+  pointer code, which the finder can't make.
+- The log has the time and speed of each search.
+- Checked on a PS3 (4.84, HEN) with After Burner Climax: 205 MB searched in
+  0.7 s, after 0.3 s to find the memory; two searches (5 aircraft, then 4) left
+  one match, 014976D8, the address of the "Infinite Aircraft Count" cheat in
+  `docs/codes`.
 
 ## Trophies
 
@@ -181,6 +230,7 @@ How it works (TROPHY-MENU.md has the details and the measurements):
   list of its own, so the engine (`ncl.c`) runs cheats one by one.
 - `source/menu.c`: the menu (view built on the plugin thread, drawn on the
   UI thread).
+- `source/finder.c`: the Finder's searches, matches and saving.
 - `source/trophies.c`: the Trophies screen's data: the agent (found or
   loaded), its mailbox, TROPCONF.SFM (`source/tropconf.c`), unlocking.
 - `agent/`: the trophy agent, a module for the game's process (no libc:

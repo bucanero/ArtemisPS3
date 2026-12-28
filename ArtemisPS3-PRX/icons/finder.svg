@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Damián Parrino (bucanero) -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="28" x2="0" y2="98">
+      <stop offset="0" stop-color="#e2e5ea"/><stop offset="1" stop-color="#b3b8c1"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.6"/><stop offset="1" stop-color="#ffffff" stop-opacity="0.12"/>
+    </radialGradient>
+  </defs>
+  <!-- handle -->
+  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" transform="translate(54 54) rotate(-45)" d="M-3.5 24 H3.5 V30 H5.5 V53 A5.5 5.5 0 0 1 -5.5 53 V30 H-3.5 Z"/>
+  <!-- lens and ring -->
+  <circle cx="54" cy="54" r="19" fill="url(#glass)"/>
+  <path fill="url(#g)" fill-rule="evenodd" stroke="#f4f6f8" stroke-width="1.2" stroke-linejoin="round" d="M29 54 a25 25 0 1 0 50 0 a25 25 0 1 0 -50 0 M35.5 54 a18.5 18.5 0 1 1 37 0 a18.5 18.5 0 1 1 -37 0"/>
+</svg>
