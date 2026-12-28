@@ -38,6 +38,8 @@ Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dn
 
 * Fixed black boxes around text and icons when switching between menu screens
 * Fixed cheat codes with option tags of different lengths, and with long lines
+* Fixed the first option of the cheats with options: its code line was left out
+* Fixed crashes when many or long cheats are enabled, and with some cheat comments
 * Fixed several bugs of the original code engine in the plugin
   - Memory overflows with long values and lines
   - Float write (type 2) didn't write the 4 bytes of the value
