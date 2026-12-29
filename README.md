@@ -1,8 +1,12 @@
 # Artemis PS3
-An Open Source Playstation 3 Hacking System created under the [Project Artemis initiative](http://www.gamehacking.org/artemis)
 
 [![Downloads][img_downloads]][artemis_downloads] [![Release][img_latest]][artemis_latest] [![License][img_license]][app_license]
 [![Build package](https://github.com/bucanero/ArtemisPS3/actions/workflows/build.yml/badge.svg)](https://github.com/bucanero/ArtemisPS3/actions/workflows/build.yml)
+![PS3](https://img.shields.io/badge/-PS3-003791?style=flat&logo=PlayStation)
+[![Twitter](https://img.shields.io/twitter/follow/dparrino?label=Follow)](https://x.com/dparrino)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/bucanero/ArtemisPS3)
+
+An Open Source PlayStation 3 Hacking System created under the [Project Artemis initiative](http://www.gamehacking.org/artemis).
 
 Notes
 -----------
@@ -49,17 +53,29 @@ Screenshots
 ### App
 
 ![main](./docs/screenshots/main.png "Main Menu")
+
+<details>
+<summary>Screenshots Gallery (Click to Expand)</summary>
+
 ![games](./docs/screenshots/games.png "Games List")
 ![cheats](./docs/screenshots/cheats.png "Cheats List")
 ![options](./docs/screenshots/options.png "Options")
 ![about](./docs/screenshots/about.png "About")
 
+</details>
+
 ### Plugin
 
-![plugin-xmb](./docs/screenshots/plugin-xmb.png "Artemis folder in the XMB")
 ![plugin-cheats](./docs/screenshots/plugin-cheats.png "Cheat menu")
+
+<details>
+<summary>Screenshots Gallery (Click to Expand)</summary>
+
+![plugin-xmb](./docs/screenshots/plugin-xmb.png "Artemis folder in the XMB")
 ![plugin-finder](./docs/screenshots/plugin-finder.png "Finder tab")
 ![plugin-about](./docs/screenshots/plugin-about.png "About tab")
+
+</details>
 
 Status
 -------
@@ -67,7 +83,7 @@ Status
 - [X] Load artemis_ps3.sprx into VSH
 - [X] Access codes from an online database
 - [X] Access user codes
-- [ ] Allow for users to enter their own codes from Artemis
+- [x] Allow for users to enter their own codes from Artemis
 - [X] Sorts codes and games alphabetically
 - [X] In-game cheat menu (XMB, L1+R1)
 - [X] Restore the game's values when a cheat is turned off
