@@ -153,7 +153,7 @@ int menu_options_maxopt = 0;
 int * menu_options_maxsel;
 int * menu_options_selections;
 
-const char * VERSION = "r7.0";              //Artemis PS3 version (about menu)
+const char * VERSION = "r7";                //Artemis PS3 version (about menu)
 const int MENU_TITLE_OFF = 30;              //Offset of menu title text from menu mini icon
 const int MENU_ICON_OFF = 70;               //X Offset to start printing menu mini icon
 const int MENU_ANI_MAX = 0x80;              //Max animation number
@@ -222,7 +222,7 @@ const char * menu_pad_help[] = { NULL,																//Main
 								"\x10 Select    \x13 Back    \x12 Filter    \x11 Refresh",			//Online list
 								"\x13 Back",														//About
 								"\x10 Select    \x13 Back",											//Options
-								"\x10 Enable    \x11 Toggle Mode    \x12 View Code    \x13 Back",	//Select Cheats
+								"\x10 Enable    \x11 Toggle Mode    \x12 Edit Code    \x13 Back",	//Select Cheats
 								"\x10 Edit Line    \x12 Rename    \x13 Back",									//View Cheat
 								"\x10 Select    \x13 Back"											//Cheat Option
 								};
