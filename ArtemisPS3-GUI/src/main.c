@@ -123,7 +123,7 @@ void clearcache_callback(int index, int sel);
 //  silent:  no notification when a game starts (the opposite of the menu's
 //           In-Game Start Notification)
 // Written on Start and when leaving the Options menu; without it they are 0.
-#define PLUGIN_CONFIG_PATH  ARTEMIS_PATH "art.cfg"
+#define PLUGIN_CONFIG_PATH  ARTEMIS_PATH "plugin.cfg"
 #define USE_LEGACY_KEYS()   (USE_PLUGIN() && menu_options_selections[OPT_LEGACY_KEYS])
 
 // Indexes in menu_options_options (the order of the Options menu)
@@ -604,9 +604,21 @@ static void LoadOptions(void)
 static void WritePluginConfig(void)
 {
     char cfg[64];
+    char *old = readFile(PLUGIN_CONFIG_PATH);
+    int log = 0;
 
-    snprintf(cfg, sizeof(cfg), "hotkeys=%d\nsilent=%d\n",
-        USE_LEGACY_KEYS() ? 1 : 0, !menu_options_selections[OPT_START_MSG]);
+    // "log=1" (the plugin's debug log) has no option here, it's set by hand: keep it
+    for (char *p = old; p; p = strchr(p, '\n'))
+    {
+        if (*p == '\n')
+            p++;
+        if (strncmp(p, "log=", 4) == 0)
+            log = (p[4] == '1');
+    }
+    free(old);
+
+    snprintf(cfg, sizeof(cfg), "hotkeys=%d\nsilent=%d\nlog=%d\n",
+        USE_LEGACY_KEYS() ? 1 : 0, !menu_options_selections[OPT_START_MSG], log);
     writeFile(PLUGIN_CONFIG_PATH, cfg, "");
 }
 

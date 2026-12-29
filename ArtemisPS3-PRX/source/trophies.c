@@ -28,6 +28,7 @@ static const char *const agent_paths[] = {
 
 static trophies_log_fn plog;
 static trophies_notify_fn notify;
+static int agent_log;           /* the agent keeps a log */
 static u32 pid;                 /* the game the data is for (0: none) */
 static u32 mailbox;             /* the agent's mailbox in that game (0: not found yet) */
 static tm_mailbox_t *data;      /* our copy (XMB heap) */
@@ -57,8 +58,24 @@ static void set_status(int busy, const char *fmt, ...)
 }
 
 
-void trophies_init(trophies_log_fn log, trophies_notify_fn note)
+/* The agent writes its log only if the file is there: a new, empty one if
+   logging is on, none if not. */
+static void prepare_agent_log(void)
 {
+	s32 fd;
+
+	sysLv2FsUnlink(TM_LOG_PATH);
+	if (!agent_log)
+		return;
+	if (sysLv2FsOpen(TM_LOG_PATH, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_TRUNC, &fd, 0666, NULL, 0) != 0)
+		return;
+	sysLv2FsClose(fd);
+	sysLv2FsChmod(TM_LOG_PATH, 0666);       /* the game's process writes it */
+}
+
+void trophies_init(trophies_log_fn log, trophies_notify_fn note, int with_agent_log)
+{
+	agent_log = with_agent_log;
 	plog = log;
 	notify = note;
 }
@@ -124,6 +141,7 @@ static int load_agent(void)
 	for (i = 0; i < sizeof(agent_paths) / sizeof(agent_paths[0]); i++) {
 		if (!file_exists(agent_paths[i]))
 			continue;
+		prepare_agent_log();
 		plog("trophies: loading %s into 0x%08x\n", agent_paths[i], (unsigned)pid);
 		r = ps3mapi_load_process_modules(pid, (char *)agent_paths[i], NULL, 0);
 		plog("trophies: load = 0x%08x\n", (unsigned)r);

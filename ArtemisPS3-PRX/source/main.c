@@ -64,7 +64,7 @@ SYS_MODULE_STOP(art_stop);
 
 #define VERSION         "Artemis r7 (2027-01-01)"
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
-#define CONFIG_PATH     "/dev_hdd0/game/ARTPS3001/USRDIR/art.cfg"   /* written by the GUI: see config_on */
+#define CONFIG_PATH     "/dev_hdd0/game/ARTPS3001/USRDIR/plugin.cfg"   /* written by the GUI: see config_on */
 #define TURNOFF_PATH    "/dev_hdd0/tmp/turnoff"
 #ifdef ART_PAD_DEBUG                    /* test builds: kept across reboots (RPCS3 empties tmp) */
 #define LOG_PATH        "/dev_hdd0/plugins/artemis_debug.log"
@@ -90,6 +90,7 @@ static cheat_t *recording;              /* the cheat being written: its backup g
 static int use_dex, use_ccapi;
 static int have_menu;
 static char status_line[160];
+static int log_on;                      /* "log=1" in the GUI's file, read once at start */
 
 /* ------------------------------------------------------------------------- */
 
@@ -98,6 +99,8 @@ static void log_line(const char *line)
 	s32 fd;
 	u64 written;
 
+	if (!log_on)
+		return;
 	if (sysLv2FsOpen(LOG_PATH, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_APPEND, &fd, 0666, NULL, 0) != 0)
 		return;
 	sysLv2FsWrite(fd, line, strlen(line), &written);
@@ -799,11 +802,16 @@ static void run(vsh_plugin_thread *t)
 	u64 game_seen = 0, last_const = 0, last_turnoff = 0, last_trophies = 0;
 	int hinted = 0, drained, menu_was_open = 0;
 
-	sysLv2FsUnlink(LOG_PATH);
+#if defined(ART_PAD_DEBUG) || defined(ART_MENU_AUTO) || defined(ART_XMB_AUTO)
+	log_on = 1;                     /* test builds */
+#else
+	log_on = config_on("log");
+#endif
+	sysLv2FsUnlink(LOG_PATH);       /* the last start's */
 	plog("%s started\n", VERSION);
 	engine.read = game_read;
 	engine.write = game_write;
-	trophies_init(plog, trophy_notify);
+	trophies_init(plog, trophy_notify, log_on);
 	finder_init(&finder_io);
 	have_menu = xmbui_init(log_line) == 0 && menu_init(&menu_ops) == 0;
 	plog("menu %s\n", have_menu ? "available" : "NOT available (XMB widgets not found)");

@@ -29,6 +29,7 @@
 #include <ppu-types.h>
 
 #define TM_ADDR_PATH    "/dev_hdd0/tmp/artemis_trophy.addr"
+#define TM_LOG_PATH     "/dev_hdd0/tmp/artemis_trophy.log"      /* made by the plugin if logging is on */
 #define TM_MAGIC        "ARTTRPH1"
 #define TM_VERSION      3
 #define TM_MAX          128     /* trophies kept (a set has at most 128) */
