@@ -67,7 +67,7 @@ jgduff1
 ASM Blue Pearls Gained Multiplier
 0
 jgduff1
-0 0033DBE4 3929Z 
+0 0033DBE4 3929Z
 0 0033DC08 3929Z
 [Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 #

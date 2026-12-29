@@ -391,7 +391,7 @@ replace the value.
 Battle Rank Modifier
 0
 hustla_77
-119BE097 Z
+0 119BE097 Z
 [Z]01=Normal;02=Hard;03=Mania[/Z]
 #
 Enter City Or Dungeon From Field To Go To Flanoir

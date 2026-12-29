@@ -22,7 +22,7 @@ xtatu
 Infinite AP
 0
 xtatu
-0 00B32128 
+0 00B32128 Z
 [Z]60000000=On;EC010828=Off[/Z]
 /*
 Doors can not be

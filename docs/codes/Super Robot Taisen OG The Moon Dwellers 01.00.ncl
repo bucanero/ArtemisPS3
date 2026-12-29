@@ -13,19 +13,27 @@ nichecode.blog.fc2.com/blog-category-12.html
 Experience Multipliers
 0
 nichecode.blog.fc2.com/blog-category-12.html
-0 0067B364 1C6300Z /* Main unit display */
-0 0067CEC0 1C6300Z /* Main unit actual */
-0 0067B664 1C6300Z /* Sub unit display */
-0 0067D480 1C6300Z /* Sub unit actual */
+0 0067B364 1C6300Z
+/* Main unit display */
+0 0067CEC0 1C6300Z
+/* Main unit actual */
+0 0067B664 1C6300Z
+/* Sub unit display */
+0 0067D480 1C6300Z
+/* Sub unit actual */
 [Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 #
 PP Multiplier
 0
 nichecode.blog.fc2.com/blog-category-12.html
-0 0067B384 1C6300Z /* Main unit display */
-0 0067CEA0 1C6300Z /* Main unit actual */
-0 0067B684 1C6300Z /* Sub unit display */
-0 0067D460 1C6300Z /* Sub unit actual */
+0 0067B384 1C6300Z
+/* Main unit display */
+0 0067CEA0 1C6300Z
+/* Main unit actual */
+0 0067B684 1C6300Z
+/* Sub unit display */
+0 0067D460 1C6300Z
+/* Sub unit actual */
 [Z]000A=10x;0064=100x;03E8=1,000x;2710=10,000x[/Z]
 #
 Shots Multiplier
@@ -138,7 +146,7 @@ aircraft ability screen.
 Enhanced parts frame
 normal display of the
 unit ability screen.
-Unit formation screen 
+Unit formation screen
 reinforcement parts frame
 normal display /
 reinforcement parts
@@ -653,15 +661,19 @@ nichecode.blog.fc2.com/blog-category-12.html
 0 00E521A4 7C632214
 0 00E521A8 38800001
 0 00E521AC 9883001C
-0 00E521B0 3B60000Z /* number of forms */
-0 00E521B4 38800ZZ /* unit ID */
+0 00E521B0 3B60000Z
+/* number of forms */
+0 00E521B4 38800ZZ
+/* unit ID */
 0 00E521B8 9081000C
 0 00E521BC 38E00001
 0 00E521C0 3C603009
 0 00E521C4 60639370
 0 00E521C8 38A00000
-0 00E521CC 38C0000ZZZ /* initial ability equipment flag */
-0 00E521D0 3900000ZZZZ /* Initial conversion weapon equipment flag */
+0 00E521CC 38C0000ZZZ
+/* initial ability equipment flag */
+0 00E521D0 3900000ZZZZ
+/* Initial conversion weapon equipment flag */
 0 00E521D4 4B37AF89
 0 00E521D8 3B7BFFFF
 0 00E521DC 8081000C

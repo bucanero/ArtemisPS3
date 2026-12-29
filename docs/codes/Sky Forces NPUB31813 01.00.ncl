@@ -70,7 +70,6 @@ jgduff1
 /*Unfreezing After*/
 /*30Sec To 1 Min And You*/
 /*Can Play Normaly After*/
-
 /*In Game, The Game Freeze*/
 /*When You Take "Shield",*/
 /*Laser Or Bomb But It*/

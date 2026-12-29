@@ -86,7 +86,7 @@ Tonic Modifier
 001D93F8 81650000 lwz        r11,0x0(r5)
 
 001D93B8 8003003C r0 = base address.
-001D93BC 54A51838 slwi       r5,r5,3 
+001D93BC 54A51838 slwi       r5,r5,3
 001D93C0 81240000 lwz        r9,0x0(r4)	The specific plasmid/tonic.
 
 001D93D4 91250000 <---When choosing a new Plasmid/Tonic. r3, r9, r11,
@@ -332,6 +332,6 @@ Empty spot = 01450300
 
 
 0 005541E8 48E5F3A2
-0 00E5F3A0 
+0 00E5F3A0
 */
 #

@@ -27,7 +27,7 @@ With this code active, if
 you receive 2 of these key
 items, the boost on the
 stats will be "BIG", I
-played from beginning 
+played from beginning
 until the second Weapon
 Vessel acquired (the
 second transformation) and
@@ -83,11 +83,13 @@ bbs.duowan.com/thread-42161227-1-1.html
 0 0018DFD4 9083001C
 #
 Exp Gained Multiplier
+0
 bbs.duowan.com/thread-42161227-1-1.html
 0 000FAED4 1FBDZ
 [Z]000A=10x;0064=100x;03E8=1000x;2710=10000x[/Z]
 #
 Combo Multiplier
+0
 bbs.duowan.com/thread-42161227-1-1.html
 0 000F867C 3084Z
 [Z]000A=10x;0064=100x;03E8=1000x;2710=10000x[/Z]
@@ -355,7 +357,7 @@ With this code active, if
 you receive 2 of these key
 items, the boost on the
 stats will be "BIG", I
-played from beginning 
+played from beginning
 until the second Weapon
 Vessel acquired (the
 second transformation) and
@@ -412,12 +414,14 @@ B 00010000 04000000
 B 9243001CE80101407C0803A6CB410100 9083001CE80101407C0803A6CB410100
 #
 AoB Exp Gained Multiplier
+0
 bbs.duowan.com/thread-42161227-1-1.html
 B 00010000 04000000
 B 60000000806317847C63E814907B17843860000A4BFEA391 1FBDZ806317847C63E814907B17843860000A4BFEA391
 [Z]000A=10x;0064=100x;03E8=1000x;2710=10000x[/Z]
 #
 AoB Combo Multiplier
+0
 bbs.duowan.com/thread-42161227-1-1.html
 B 00010000 04000000
 B 3084000190830230829A0028807402302C0300144081001C 3084Z90830230829A0028807402302C0300144081001C

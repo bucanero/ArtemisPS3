@@ -1,19 +1,19 @@
 99 Items (need at least 2 items)
 0
 Hiei-YYH
-0 00CDC308  3B000000
-0 00CDC30C  3B18F000
-0 00CDC310  7F182850
-0 00CDC314  2C18014F
-0 00CDC318  40820018
-0 00CDC31C  2C1F0002
-0 00CDC320  41800010
-0 00CDC324  2C1F0064
-0 00CDC328  40800008
-0 00CDC32C  3BE00063
-0 00CDC330  93E30008
-0 00CDC334  4B78B940
-0 00467C70  48874698
+0 00CDC308 3B000000
+0 00CDC30C 3B18F000
+0 00CDC310 7F182850
+0 00CDC314 2C18014F
+0 00CDC318 40820018
+0 00CDC31C 2C1F0002
+0 00CDC320 41800010
+0 00CDC324 2C1F0064
+0 00CDC328 40800008
+0 00CDC32C 3BE00063
+0 00CDC330 93E30008
+0 00CDC334 4B78B940
+0 00467C70 48874698
 #
 Multiple Cheats (See Info Below)
 0
@@ -82,7 +82,7 @@ Fast Movement.
 */
 #
 Disable Strength
-0 
+0
 Hiei-YYH
 0 00CDCF38 60000000
 /*
@@ -91,7 +91,7 @@ Cheats Activated.
 */
 #
 Disable Dexterity
-0 
+0
 Hiei-YYH
 0 00CDCF44 60000000
 /*
@@ -100,7 +100,7 @@ Cheats Activated.
 */
 #
 Disable Intelligence
-0 
+0
 Hiei-YYH
 0 00CDCF50 60000000
 /*
@@ -109,7 +109,7 @@ Cheats Activated.
 */
 #
 Disable Vitality
-0 
+0
 Hiei-YYH
 0 00CDCF5C 60000000
 /*
@@ -118,7 +118,7 @@ Cheats Activated.
 */
 #
 Disable Gold Find
-0 
+0
 Hiei-YYH
 0 00CDCF68 60000000
 /*
@@ -127,7 +127,7 @@ Cheats Activated.
 */
 #
 Disable Magic Find
-0 
+0
 Hiei-YYH
 0 00CDCF74 60000000
 /*
@@ -136,7 +136,7 @@ Cheats Activated.
 */
 #
 Disable Level Up
-0 
+0
 Hiei-YYH
 0 00CDCF80 60000000
 /*
@@ -145,7 +145,7 @@ Cheats Activated.
 */
 #
 Disable Level Up
-0 
+0
 Hiei-YYH
 0 00CDCF8C 60000000
 /*
@@ -154,7 +154,7 @@ Cheats Activated.
 */
 #
 Disable HP
-0 
+0
 Hiei-YYH
 0 00CDCFA0 60000000
 /*
@@ -163,7 +163,7 @@ Cheats Activated.
 */
 #
 Disable Mana
-0 
+0
 Hiei-YYH
 0 00CDCFAC 60000000
 /*
@@ -172,7 +172,7 @@ Cheats Activated.
 */
 #
 Disable Arcane Power
-0 
+0
 Hiei-YYH
 0 00CDCFB8 60000000
 /*
@@ -181,7 +181,7 @@ Cheats Activated.
 */
 #
 Disable Fury
-0 
+0
 Hiei-YYH
 0 00CDCFC4 60000000
 /*
@@ -190,7 +190,7 @@ Cheats Activated.
 */
 #
 Disable Spirit
-0 
+0
 Hiei-YYH
 0 00CDCFD0 60000000
 /*
@@ -199,7 +199,7 @@ Cheats Activated.
 */
 #
 Disable Hatred
-0 
+0
 Hiei-YYH
 0 00CDCFDC 60000000
 /*
@@ -208,7 +208,7 @@ Cheats Activated.
 */
 #
 Disable Discipline
-0 
+0
 Hiei-YYH
 0 00CDCFE8 60000000
 /*
@@ -217,7 +217,7 @@ Cheats Activated.
 */
 #
 Disable Speed Of Movement
-0 
+0
 Hiei-YYH
 0 00CDCFF4 60000000
 /*

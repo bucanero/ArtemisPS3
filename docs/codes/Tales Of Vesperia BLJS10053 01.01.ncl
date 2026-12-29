@@ -136,8 +136,8 @@ mutuki1406.moraimon.com/code/etc/tov_ps3.html
 9999 Enemies Defeated For Magic Brace 2
 0
 mutuki1406.moraimon.com/code/etc/tov_ps3.html
-0 002E9708-7CA32B78
-0 002E9680-7CA32B78
+0 002E9708 7CA32B78
+0 002E9680 7CA32B78
 #
 Fast Magic Casting
 0
@@ -337,7 +337,7 @@ The items you get you can
 use for anything to gain
 levels or whatever and save
 and keep those levels or
-whatever you gained from 
+whatever you gained from
 using the items.
 
 You can synthesize items and

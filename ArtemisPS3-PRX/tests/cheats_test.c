@@ -5,6 +5,7 @@
  * and checks what the engine would get: cheats, runnable lines (ncl.c's
  * check), and option placeholders left unfilled.
  *   cheats_test ../../docs/codes
+ * First, a made-up file with headings (a name with no code) and a doubled '#'.
  */
 #include <dirent.h>
 #include <stdio.h>
@@ -13,6 +14,34 @@
 #include "cheats.h"
 #include "ncl.h"
 
+/* Returns the number of differences from what it should give. */
+static int check_headings(void)
+{
+	static const char text[] = "Heading\n#\nOne\n1\n0 00A1B2C4 00000063\n#\n#\nTwo\n0\n0 00A1B2C8 Z \n[Z]01=a;02=b[/Z]\n#\n";
+	static const char *const want[] = { "Heading\n1\n", "One\n1\n0 00A1B2C4 00000063\n", "Two\n1\n0 00A1B2C8 01\n" };
+	const char *path = "headings_test.tmp";
+	FILE *f = fopen(path, "wb");
+	int n, i, bad = 0;
+
+	if (!f)
+		return 1;
+	fwrite(text, 1, sizeof(text) - 1, f);
+	fclose(f);
+	n = cheats_load_ncl(path);
+	for (i = 0; i < 3; i++) {
+		cheat_t *c = cheats_get(i);
+
+		if (!c || strncmp(c->list, want[i], strlen(want[i])) != 0 || c->constant != (i == 1)) {
+			printf("headings: cheat %d is wrong:\n%s\n", i, c ? c->list : "(none)");
+			bad++;
+		}
+	}
+	cheats_free();
+	remove(path);
+	printf("headings: %d cheats, %d wrong\n", n, bad + (n != 3));
+	return bad + (n != 3);
+}
+
 int main(int argc, char **argv)
 {
 	const char *dir = argc > 1 ? argv[1] : "../../docs/codes";
@@ -20,6 +49,8 @@ int main(int argc, char **argv)
 	struct dirent *e;
 	long files = 0, big = 0, cheats = 0, lines = 0, empty = 0, leftz = 0;
 
+	if (check_headings() != 0)
+		return 1;
 	if (!d) {
 		perror(dir);
 		return 1;

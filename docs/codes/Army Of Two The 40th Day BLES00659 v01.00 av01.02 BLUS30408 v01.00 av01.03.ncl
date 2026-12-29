@@ -5,7 +5,7 @@ Eboot.Elf
 Decrypt this file instead.
 
 AO3Game-PS3ReleaseFinal_SNC.elf
-/*
+*/
 #
 God Mode
 0

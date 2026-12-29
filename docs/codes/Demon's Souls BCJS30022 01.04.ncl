@@ -20,7 +20,7 @@ CodeFreak/PS3UserCheat
 0 301E8040 0001869F
 #
 Stamina 99999
-0 
+0
 CodeFreak/PS3UserCheat
 0 301E8050 0001869F
 #

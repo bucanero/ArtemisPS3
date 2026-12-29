@@ -470,7 +470,6 @@ exit and re-enter the
 menu to fix that.
 */
 Code:
-
 /*-----------------------
 This is the big list of
 Item IDs and their order:
@@ -1032,16 +1031,14 @@ Accessories
 0212 = 7AF97B63 = Berserker's Badge
 0213 = 064CE511 = Omniseal
 */
-
 Code:
-
 /*-----------------------
 This is the big list of
 IDs for Tricks, Spells,
 Songs, and Trickshots,
 and their order:
 
-# = List ID = Command ID = Title
+No. = List ID = Command ID = Title
 0000 = 2E1908CC = 7148D42E = Slice 'n' Dice
 0001 = 591E385A = 064FE4B8 = Smash Hit
 0002 = C01769E0 = 9F46B502 = Roly-Poly
@@ -1449,7 +1446,7 @@ Enable Code to be active
 or nothing will happen
 when you press the button
 combo.
-/*
+*/
 #
 Toggle Anything That Is Not One Of Your Characters Is Stuck In Place With L2 + >
 0
@@ -1477,7 +1474,7 @@ Enable Code to be active
 or nothing will happen
 when you press the button
 combo.
-/*
+*/
 #
 Have All Alchemy Formulae
 0
@@ -1671,7 +1668,6 @@ exit and re-enter the
 menu to fix that.
 */
 Code:
-
 /*-----------------------
 This is the big list of
 Item IDs and their order:
@@ -2233,16 +2229,14 @@ Accessories
 0212 = 7AF97B63 = Berserker's Badge
 0213 = 064CE511 = Omniseal
 */
-
 Code:
-
 /*-----------------------
 This is the big list of
 IDs for Tricks, Spells,
 Songs, and Trickshots,
 and their order:
 
-# = List ID = Command ID = Title
+No. = List ID = Command ID = Title
 0000 = 2E1908CC = 7148D42E = Slice 'n' Dice
 0001 = 591E385A = 064FE4B8 = Smash Hit
 0002 = C01769E0 = 9F46B502 = Roly-Poly
@@ -2570,7 +2564,7 @@ Enable Code to be active
 or nothing will happen
 when you press the button
 combo.
-/*
+*/
 #
 AoB Toggle Anything That Is Not One Of Your Characters Is Stuck In Place With L2 + >
 0
@@ -2583,7 +2577,7 @@ Enable Code to be active
 or nothing will happen
 when you press the button
 combo.
-/*
+*/
 #
 AoB Have All Alchemy Formulae
 0

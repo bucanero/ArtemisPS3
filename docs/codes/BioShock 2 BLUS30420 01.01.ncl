@@ -17,7 +17,7 @@ it.
 */
 #
 Infinite Ammo + Items
-0 
+0
 CodeFreak/PS3UserCheat
 0 001DE03C 60000000
 #

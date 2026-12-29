@@ -544,10 +544,8 @@ int ReadOptionFromLine(char * line, struct option_entry * options, int ind)
         x++;
     }
     
-    options[ind].value = malloc (sizeof(char *) * c);
-    options[ind].name = malloc (sizeof(char *) * c);
-    memset(options[ind].value, 0, (sizeof(char *) * c));
-    memset(options[ind].name, 0, (sizeof(char *) * c));
+    options[ind].value = calloc(c + 1, sizeof(char *));
+    options[ind].name = calloc(c + 1, sizeof(char *));
     
     x = 0;
     while (x < len)
@@ -561,7 +559,7 @@ int ReadOptionFromLine(char * line, struct option_entry * options, int ind)
         
         if (line[x] == '=')
             options[ind].value[i] = (char*)&line[oldX];
-        else
+        else if (options[ind].value[i])     // a part without '=' isn't an option
         {
             options[ind].name[i] = (char*)&line[oldX];
             i++;
@@ -572,7 +570,7 @@ int ReadOptionFromLine(char * line, struct option_entry * options, int ind)
         x++;
     }
     
-    return c;
+    return i;
 }
 
 /*
@@ -614,7 +612,7 @@ struct option_entry * ReadOptions(struct code_entry code, int * count)
         
         y = findNextEndTag(buffer, x);
         
-        int xOff = (x + id - 1);
+        int xOff = (buffer[x] == ']') ? x + 1 : x;      // after the tag
         char * line = malloc(y - xOff + 1);
         memcpy(line, &buffer[xOff], y - xOff);
         line[y - xOff] = 0;
@@ -626,7 +624,12 @@ struct option_entry * ReadOptions(struct code_entry code, int * count)
         c++;
     }
     
-    *count = cnt;
+    if (c == 0)
+    {
+        free(ret);
+        return NULL;
+    }
+    *count = c;
     return ret;
 }
 
@@ -1729,14 +1732,14 @@ void StripMultilineComments(char * buffer)
         int start = p - buffer;
         int end = len;
         
-        p = strstr(buffer, "*/");
+        p = strstr(p + 2, "*/");
         if (p)
         {
             end = (p - buffer) + 2;
         }
             
         if (end < len)
-            memcpy(&buffer[start], &buffer[end], len - end);
+            memmove(&buffer[start], &buffer[end], len - end);
         
         buffer[start + (len - end)] = 0;
         len = start + (len - end);
@@ -1769,6 +1772,17 @@ void ShrinkCode(char * buffer)
     {
         if (buffer[x] == '\n')
         {
+            // Spaces at the end of the line, such as before a comment (the text of a type 1 line can have them)
+            if (strncmp(&buffer[lineStart], "1 ", 2) != 0)
+            {
+                int end = x;
+                while (end > lineStart && (buffer[end-1] == ' ' || buffer[end-1] == '\t'))
+                    end--;
+                memmove(&buffer[end], &buffer[x], max - x);
+                max -= (x - end);
+                x = end;
+            }
+            
             if ((x - lineStart) > 2)
             {
                 memcpy(line, &buffer[lineStart], x - lineStart);
@@ -1782,7 +1796,7 @@ void ShrinkCode(char * buffer)
                     
                     //sprintf(buffer+(p-buffer), "%s%s", rep, p+strlen(orig));
                     
-                    memcpy(&buffer[lineStart], &buffer[x+1], max - x - 1);
+                    memmove(&buffer[lineStart], &buffer[x+1], max - x - 1);
                     max -= (x - lineStart) + 1;
                     x = lineStart - 1;
                 }
@@ -1798,7 +1812,7 @@ void ShrinkCode(char * buffer)
                     
                     if (spaceCnt > 2)
                     {
-                        memcpy(&buffer[start], &buffer[x], max - x);
+                        memmove(&buffer[start], &buffer[x], max - x);
                         max -= (x - start);
                     }
                 }
@@ -1820,47 +1834,34 @@ void ShrinkCode(char * buffer)
  * Project:			ArtemisPS3-GUI
  * Description:		Appends a condensed version of the code as a NCL formatted code
  * Arguments:
- *	buffer:			String
+ *	buffer:			String (allocated), or NULL to start one
+ *	len:			Its length, updated
  *	code:			Code to convert to NCL code format
- * Return:			void
+ * Return:			The buffer, moved to a larger one (as it was, if there's no memory)
  */
-void AppendCode(char * buffer, struct code_entry code)
+char * AppendCode(char * buffer, size_t * len, struct code_entry code)
 {
-    int len = strlen(buffer);
-    
-    //Name
-    memcpy(&buffer[len], code.name, strlen(code.name));
-    len += strlen(code.name);
-    
-    memcpy(&buffer[len], "\n", 1);
-    len += 1;
-    
-    //Constant write
-    memcpy(&buffer[len], code.cwrite ? "1\n" : "0\n", 2);
-    len += 2;
-    
-    //Codes
-    char * tCodeBuf = (char *)malloc(strlen(code.codes) + 1);
-    memcpy(tCodeBuf, code.codes, strlen(code.codes));
-    tCodeBuf[strlen(code.codes)] = 0;
-    tCodeBuf = ParseOptionsCode(code, tCodeBuf);
-    ShrinkCode(tCodeBuf);
-    memcpy(&buffer[len], tCodeBuf, strlen(tCodeBuf));
-    len += strlen(tCodeBuf);
-    //free (tCodeBuf);
-    
-    //End of code
-    if (buffer[len-1] == '\n')
+    char * codes, * ret;
+    size_t size;
+
+    if (!code.name || !code.codes || !(codes = strdup(code.codes)))
+        return buffer;
+    codes = ParseOptionsCode(code, codes);
+    if (!codes)
+        return buffer;
+    ShrinkCode(codes);
+
+    // name, constant write, codes and end of code
+    size = strlen(code.name) + strlen(codes) + sizeof("\n1\n\n#\n");
+    ret = (char *)realloc(buffer, *len + size);
+    if (ret)
     {
-        memcpy(&buffer[len], "#\n", 2);
-        len += 2;
+        buffer = ret;
+        *len += snprintf(buffer + *len, size, "%s\n%d\n%s%s#\n", code.name, code.cwrite ? 1 : 0, codes,
+                         (*codes && codes[strlen(codes) - 1] != '\n') ? "\n" : "");
     }
-    else
-    {
-        memcpy(&buffer[len], "\n#\n", 3);
-        len += 3;
-    }
-    buffer[len] = 0;
+    free(codes);
+    return buffer;
 }
 
 /*
@@ -1875,7 +1876,8 @@ void AppendCode(char * buffer, struct code_entry code)
  */
 char * ParseActivatedGameList(struct game_entry * list, int count)
 {
-    char * ret = (char *)calloc(1, 5000); //Max
+    char * ret = (char *)calloc(1, 1);
+    size_t len = 0;
     
     if (list)
     {
@@ -1888,7 +1890,7 @@ char * ParseActivatedGameList(struct game_entry * list, int count)
 				{
 					if (list[x].codes[y].activated)
 					{
-						AppendCode(ret, list[x].codes[y]);
+						ret = AppendCode(ret, &len, list[x].codes[y]);
 					}
 				}
 			}

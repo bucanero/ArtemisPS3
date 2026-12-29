@@ -153,7 +153,7 @@ Tzzar
 33FC46ED 63 Level 99 (1 byte)
 33FC46EE 270F Skill point 9999 (code with 2 byte)
 
-? The level is for taking skills so if you set it to 99 you will be able to take all. 
+? The level is for taking skills so if you set it to 99 you will be able to take all.
 
 
 
@@ -205,7 +205,7 @@ Mr. Nanashi @ stomach full.
 DQH 2 v 1.03 Telecia weapon skill level 20
 33FC403C 77777777 One handed sword skill level 20
 33FC404C 77777777 Spear skill level 20
-For the time being, I went up to 20 ?, I do not know the value well. 
+For the time being, I went up to 20 ?, I do not know the value well.
 
 
 

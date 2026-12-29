@@ -134,7 +134,7 @@ AoB Grenades Never Decrease
 0
 bungholio
 B 00010000 04000000
-B 
+B
 #
 AoB Rapid Fire Most Primary Fire
 0

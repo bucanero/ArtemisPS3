@@ -215,7 +215,6 @@ bungholio
 0 0088A548 E861FFF8
 0 0088A54C 4E800020
 0 000E9104 487A1425
-#
 /*
 Requires the button
 enable code to be
@@ -256,7 +255,8 @@ bungholio
 No Opponent Drivers
 0
 bungholio
-0 0051B3A4 4E800020 // 38000090
+0 0051B3A4 4E800020
+/* 38000090 */
 /*
 1 side effect of this is
 that if you crash into

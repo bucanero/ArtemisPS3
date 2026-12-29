@@ -48,7 +48,8 @@ jgduff1
 0 3301A07C 00000601
 0 3301A090 00000000
 0 3301A094 00000005
-0 3301A0B0 3301A0AC // Looks like a normally risky pointer but its value is -0x4 less than its current address.
+0 3301A0B0 3301A0AC
+/* Looks like a normally risky pointer but its value is -0x4 less than its current address. */
 0 3301A0C0 00000000
 0 3301A0C8 00000000
 0 3382507C BC8883F3

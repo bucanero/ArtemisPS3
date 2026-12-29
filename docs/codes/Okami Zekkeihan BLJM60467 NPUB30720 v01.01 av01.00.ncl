@@ -938,7 +938,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 Always Have Steel Fist Sake Active
 0
@@ -960,7 +960,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 Always Have Steel Soul Sake Active
 0
@@ -981,7 +981,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 Non Brushed-Based Attack Damage Multiplier
 0
@@ -2066,7 +2066,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 AoB Always Have Steel Fist Sake Active
 0
@@ -2087,7 +2087,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 AoB Always Have Steel Soul Sake Active
 0
@@ -2108,7 +2108,7 @@ B 00010000 04000000
 B COP because
 you might have already
 applied it.
-/*
+*/
 #
 AoB Non Brushed-Based Attack Damage Multiplier
 0

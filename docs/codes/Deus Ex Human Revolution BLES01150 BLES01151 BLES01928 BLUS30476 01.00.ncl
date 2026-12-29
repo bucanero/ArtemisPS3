@@ -206,7 +206,7 @@ bungholio
 Needs to be turned on for
 freezing enemies and
 flying by jumping to work.
-/*
+*/
 #
 Hold X To Fly
 0

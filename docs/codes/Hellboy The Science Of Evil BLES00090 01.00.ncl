@@ -19,7 +19,7 @@ Randy97Killa
 /*
 Still requires Infinite
 Ammo.
-/*
+*/
 #
 AoB Infinite HP
 0
@@ -43,5 +43,5 @@ B 409D00107D29FE707C8048389003003481230008 419D00107D29FE707C8048389003003481230
 /*
 Still requires Infinite
 Ammo.
-/*
+*/
 #

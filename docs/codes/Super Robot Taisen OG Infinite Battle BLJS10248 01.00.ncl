@@ -223,7 +223,7 @@ Also, the special skill
 with "*" on the left of
 the skill name now does
 not go through the memory
-manually. This also 
+manually. This also
 requires analysis because
 it can not be erased
 (it can not be
@@ -502,6 +502,7 @@ aircraft ID in nnn.
 Please also check the
 aircraft ID with "Cheat
 Room".
+*/
 #
 AoB Infinite Ammo
 0

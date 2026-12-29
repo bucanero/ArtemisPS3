@@ -15,12 +15,18 @@ jgduff1
 ASM Stars Never Increase
 0
 jgduff1
-0 0022B88C Z /*Ballad Of Gay Tony + The Lost & Damned*/
-0 0022B8CC Z /*Ballad Of Gay Tony + The Lost & Damned*/
-0 0022B95C Z /*Ballad Of Gay Tony + The Lost & Damned*/
-0 0022B9BC Z /*Ballad Of Gay Tony + The Lost & Damned*/
-0 0022B9E4 Z /*GTA IV Original*/
-0 0022BA7C Z /*Ballad Of Gay Tony + The Lost & Damned*/
+0 0022B88C Z
+/*Ballad Of Gay Tony + The Lost & Damned*/
+0 0022B8CC Z
+/*Ballad Of Gay Tony + The Lost & Damned*/
+0 0022B95C Z
+/*Ballad Of Gay Tony + The Lost & Damned*/
+0 0022B9BC Z
+/*Ballad Of Gay Tony + The Lost & Damned*/
+0 0022B9E4 Z
+/*GTA IV Original*/
+0 0022BA7C Z
+/*Ballad Of Gay Tony + The Lost & Damned*/
 [Z]60000000=On;917F0068=Off[/Z]
 /*
 Deactivate if the mission

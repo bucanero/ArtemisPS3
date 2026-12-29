@@ -13,7 +13,7 @@ games24.blog.fc2.com/blog-entry-263.html
 Max Citizens
 0
 games24.blog.fc2.com/blog-entry-263.html
-0 01F8DED 0 60000000
+0 01F8DED0 60000000
 #
 Power Never Changes
 0
