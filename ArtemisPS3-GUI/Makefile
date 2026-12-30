@@ -44,7 +44,7 @@ DATA		:=	data
 INCLUDES	:=	include
 PKGFILES	:=	$(CURDIR)/pkgfiles
 
-TITLE		:=	Artemis PS3
+TITLE		:=	Artemis 
 APPID		:=	ARTPS3001
 CONTENTID	:=	UP0001-$(APPID)_00-0000000000000000
 
