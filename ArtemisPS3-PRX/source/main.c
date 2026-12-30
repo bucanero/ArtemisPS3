@@ -62,7 +62,7 @@ SYS_MODULE_INFO(ART, 0, 1, 0);
 SYS_MODULE_START(art_start);
 SYS_MODULE_STOP(art_stop);
 
-#define VERSION         "Artemis r7 (2027-01-01)"
+#define VERSION         "Artemis plugin r7 (2027-01-01)"
 #define CODES_PATH      "/dev_hdd0/tmp/art.txt"
 #define CONFIG_PATH     "/dev_hdd0/game/ARTPS3001/USRDIR/plugin.cfg"   /* written by the GUI: see config_on */
 #define TURNOFF_PATH    "/dev_hdd0/tmp/turnoff"
