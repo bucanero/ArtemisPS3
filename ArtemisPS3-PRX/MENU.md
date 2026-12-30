@@ -97,10 +97,15 @@ The GUI works as before: pick the game and its codes, Start (it writes
   The buttons also reach the game. Without the menu (XMB widgets not found)
   they work with the setting off too.
 - The GUI's settings for the plugin are in
-  `/dev_hdd0/game/ARTPS3001/USRDIR/art.cfg`, two lines: `hotkeys=0` or `1`, and
-  `silent=0` or `1`. The GUI writes it when leaving the Options menu and on
-  Start. The plugin reads it when a game starts and when a button has been held,
-  so a change needs no restart. Without the file both are off.
+  `/dev_hdd0/game/ARTPS3001/USRDIR/plugin.cfg`, three lines: `hotkeys=0` or `1`,
+  `silent=0` or `1`, and `log=0` or `1`. The GUI writes it when leaving the
+  Options menu and on Start. The plugin reads the first two when a game starts
+  and when a button has been held, so a change needs no restart; `log` only when
+  the plugin starts. Without the file all are off.
+- `log=1` turns on the debug logs, for bug reports. It has no option in the GUI
+  (which keeps the line as it is): edit the file and restart the PS3. The logs
+  are `/dev_hdd0/tmp/artemis_plugin.log`, new on each start, and
+  `/dev_hdd0/tmp/artemis_trophy.log`, new each time the trophy agent is loaded.
 - In game, after 10 s, a notification shows "Artemis [PS3] / Open XMB [PS] then L1 + R1: menu"
   with the glyphs (PS3 logo U+F897, PS U+F892, L1 U+F888, R1 U+F88B;
   checked in RPCS3): the combo only works in the XMB, not in the game
@@ -213,7 +218,8 @@ How it works (TROPHY-MENU.md has the details and the measurements):
   found.  Hidden trophies show their real names, locked or not (on
   purpose: the screen is for picking the trophy to unlock).
 - Logs: the plugin's ("trophies: ..."), and the agent's
-  `/dev_hdd0/tmp/artemis_trophy.log`.
+  `/dev_hdd0/tmp/artemis_trophy.log`, both only with `log=1` (above). The agent
+  never creates its log: the plugin makes an empty one before loading it.
 
 ## Code
 
@@ -250,9 +256,7 @@ How it works (TROPHY-MENU.md has the details and the measurements):
   they aren't: the in-game XMB lays out in 720p units whatever the game's
   surface (1280x720, 1280x1080 for 1080p games, 1920x1080). Checked on a
   PS3 at 720p and 1080p, home screen and in game.
-- Log: `/dev_hdd0/tmp/artemis_plugin.log`.
-- Test build without a pad: `-DART_MENU_AUTO` plays a scripted session
-  (used in RPCS3).
+- Log: `/dev_hdd0/tmp/artemis_plugin.log`, with `log=1` or in test builds.
 - Size: built with the current PSL1GHT, the stubs of every function of
   each imported library are linked (248 imports, ~100 KB in memory). With
   the gc-stubs PSL1GHT branch only the 35 functions it calls are imported

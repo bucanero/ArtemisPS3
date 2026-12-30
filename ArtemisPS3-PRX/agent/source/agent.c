@@ -7,7 +7,8 @@
  * context and handle the game uses, reads the game's trophy set into the
  * mailbox (trophy_mailbox.h), and runs the plugin's commands from there.
  * It writes the mailbox's address to TM_ADDR_PATH in module_start, so the
- * plugin can find it, and a short log to /dev_hdd0/tmp/artemis_trophy.log.
+ * plugin can find it, and a short log to TM_LOG_PATH if that file exists
+ * (the plugin makes it when logging is on).
  *
  * It runs in the game's process, so it uses only lv2 syscalls,
  * sysPrxForUser (threads) and sceNpTrophy (which every game with trophies
@@ -29,7 +30,6 @@ SYS_MODULE_INFO(ARTTROPHY, 0, 1, 0);
 SYS_MODULE_START(agent_start);
 SYS_MODULE_STOP(agent_stop);
 
-#define LOG_PATH        "/dev_hdd0/tmp/artemis_trophy.log"
 #define ID_MAX          16      /* contexts and handles tried: 1..ID_MAX */
 #define SEARCH_TRIES    60      /* 1 s apart: the game may not have registered yet */
 #define POLL_US         50000   /* commands */
@@ -66,7 +66,9 @@ static void wipe(void *p, u32 n)
 		*b++ = 0;
 }
 
-/* The log: each line written and the file closed at once. */
+/* The log: each line written and the file closed at once.  Never creates the
+   file: without it, no log. */
+static int log_on;
 static char line[256];
 static u32 line_len;
 
@@ -77,7 +79,7 @@ static void flush(void)
 
 	if (!line_len)
 		return;
-	if (sysLv2FsOpen(LOG_PATH, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_APPEND, &fd, 0666, NULL, 0) == 0) {
+	if (log_on && sysLv2FsOpen(TM_LOG_PATH, SYS_O_WRONLY | SYS_O_APPEND, &fd, 0, NULL, 0) == 0) {
 		sysLv2FsWrite(fd, line, line_len, &written);
 		sysLv2FsClose(fd);
 	}
@@ -403,8 +405,10 @@ int agent_start(size_t args, void *argp)
 	s32 fd, r;
 	u32 i;
 
-	if (sysLv2FsOpen(LOG_PATH, SYS_O_WRONLY | SYS_O_CREAT | SYS_O_TRUNC, &fd, 0666, NULL, 0) == 0)
+	if (sysLv2FsOpen(TM_LOG_PATH, SYS_O_WRONLY, &fd, 0, NULL, 0) == 0) {
+		log_on = 1;
 		sysLv2FsClose(fd);
+	}
 	for (i = 0; i < 8; i++)
 		mb.magic[i] = TM_MAGIC[i];
 	mb.version = TM_VERSION;

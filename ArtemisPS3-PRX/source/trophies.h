@@ -15,8 +15,9 @@
 typedef void (*trophies_log_fn)(const char *fmt, ...);
 typedef void (*trophies_notify_fn)(const char *text, int warning);
 
-/* log: the plugin's log; notify: an XMB notification (unlock results). */
-void trophies_init(trophies_log_fn log, trophies_notify_fn notify);
+/* log: the plugin's log; notify: an XMB notification (unlock results);
+   agent_log: the agent keeps a log too (TM_LOG_PATH). */
+void trophies_init(trophies_log_fn log, trophies_notify_fn notify, int agent_log);
 
 /* The Trophies screen opens for game process pid (title_id: "BLUS30287",
    or "" if unknown): trophies_work then reads the set's TROPCONF.SFM (names
