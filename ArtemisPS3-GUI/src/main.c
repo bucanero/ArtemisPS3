@@ -181,7 +181,7 @@ const char * menu_main_description = "PlayStation 3 Hacking System";
 const char * menu_about_strings[] = { "Berion", "Designer",
 									"NzV", "PS3MAPI",
 									"Dnawrkshp", "Programmer",
-									"Bucanero", "Network / Plugins",
+									"Bucanero", "Network & Plugins",
 									NULL, NULL };
 
 const char * menu_about_strings_project[] = { "Lazy Bastard", "Project Founder",
