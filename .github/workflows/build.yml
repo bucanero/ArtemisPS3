@@ -18,6 +18,11 @@ jobs:
         sudo apt-get update
         sudo apt-get -y install zip
 
+      # The code engine, cheat files, backups, TROPCONF.SFM, UTF-8 and finder:
+      # built with the runner's own compiler, no PS3 SDK needed.
+    - name: Test Artemis plugin code
+      run: make -C ArtemisPS3-PRX/tests
+
       # Pre-built SDK: the newest ps3dev/ps3dev nightly (a pre-release) with a
       # package for this runner: GCC 13 toolchain, PSL1GHT and portlibs.
       # Needs nightly-2026-12-18 or later: PSL1GHT with PRX modules, libvsh,

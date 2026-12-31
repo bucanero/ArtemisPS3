@@ -4,7 +4,7 @@ All notable changes to the `ArtemisPS3` project will be documented in this file.
 
 Releases `r1` to `r5` are the original ones by [Dnawrkshp](https://github.com/Dnawrkshp/ArtemisPS3). Development continues in [this fork](https://github.com/bucanero/ArtemisPS3) since `r6.net`.
 
-## [Unreleased]() - r7.0
+## [r7](https://github.com/bucanero/ArtemisPS3/releases/tag/r7) - 2027-01-01
 
 ### Added
 
